@@ -16,7 +16,7 @@ export default async function Questions() {
         <div key={q.id} className="glass p-4 flex gap-3 items-center justify-between flex-wrap">
           <div className="min-w-0" style={{ flex: '1 1 260px' }}>
             <p className="font-medium">{q.text}</p>
-            <p className="muted text-sm">{q.category} · {T[q.qtype]} · difficulté {q.difficulty}/3{q.is_demo ? ' · exemple' : ''}</p>
+            <p className="muted text-sm">{q.category} · {T[q.qtype]}{q.is_demo ? ' · exemple' : ''}</p>
           </div>
           <div className="flex gap-2">
             <Link href={`/admin/questions/${q.id}`} className="btn btn-ghost">Modifier</Link>

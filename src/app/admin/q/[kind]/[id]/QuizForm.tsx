@@ -15,7 +15,7 @@ export default function QuizForm({ quiz, all, selected, media, action }: { quiz:
         {f('Titre', <input className="input" name="title" defaultValue={quiz.title} required />)}
         {f('Description', <textarea className="input" name="description" rows={2} defaultValue={quiz.description} />)}
         <div className="grid gap-3 sm:grid-cols-3">{f('Catégorie', <input className="input" name="category" defaultValue={quiz.category} />)}
-          {f('Difficulté', <select className="input" name="difficulty" defaultValue={quiz.difficulty}><option value={1}>1 - Facile</option><option value={2}>2 - Moyenne</option><option value={3}>3 - Difficile</option></select>)}
+          
           {exam && f('Durée (minutes)', <input className="input" type="number" min={1} name="duration_min" defaultValue={quiz.duration_min ?? 20} />)}</div>
         {exam && f('Score minimum de réussite (%)', <input className="input" type="number" min={0} max={100} name="pass_score" defaultValue={quiz.pass_score} />)}
         {!exam && <>{f('Message d’introduction', <textarea className="input" name="intro_text" rows={2} defaultValue={quiz.intro_text} />)}{f('Message de fin', <textarea className="input" name="outro_text" rows={2} defaultValue={quiz.outro_text} />)}{f('Audio d’introduction', au('intro_audio_id', quiz.intro_audio_id))}{f('Audio de fin', au('outro_audio_id', quiz.outro_audio_id))}</>}

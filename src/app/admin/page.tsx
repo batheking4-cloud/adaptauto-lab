@@ -19,8 +19,7 @@ export default async function Admin() {
   const L = (last.data ?? []) as any[]; const ids = [...new Set(L.map(x => x.user_id))]
   const { data: pr } = ids.length ? await sb.from('profiles').select('id, full_name').in('id', ids) : { data: [] as any[] }
   const nm = (id: string) => (pr ?? []).find((p: any) => p.id === id)?.full_name || 'Élève'
-  const todo: [string, boolean, string][] = [['Inscrire un élève', (st.count ?? 0) > 0, '/admin/eleves'], ['Créer des questions', (qs.count ?? 0) > 0, '/admin/questions'], 
-    ['Publier un examen blanc', (pe.count ?? 0) > 0, '/admin/q/examens'], ['Publier un parcours', (pp.count ?? 0) > 0, '/admin/parcours']]
+  const todo: [string, boolean, string][] = [['Inscrire un élève', (st.count ?? 0) > 0, '/admin/eleves'], ['Publier un examen blanc', (pe.count ?? 0) > 0, '/admin/q/examens']]
   const nd = todo.filter(t => t[1]).length, first = (profile.full_name || 'administrateur').split(' ')[0]
   const week = ((rec.data ?? []) as any[]).map(x => x.created_at)
   const ringAvg = <div className="glass p-5 grid place-items-center gap-2"><p className="muted text-sm justify-self-start">Moyenne générale</p><Ring value={avg} label="de réussite" size={150} /><p className="muted text-sm">{A.length} partie{A.length > 1 ? 's' : ''} jouée{A.length > 1 ? 's' : ''}</p></div>
@@ -29,7 +28,7 @@ export default async function Admin() {
   const checklist = <div className="glass accentcard p-5 grid content-start gap-1"><div className="flex justify-between items-baseline"><h2 className="text-xl font-semibold">Mise en ligne</h2><span className="font-semibold">{nd}/{todo.length}</span></div>
     <div style={{ height: 8, borderRadius: 99, background: 'rgba(255,255,255,.25)', margin: '6px 0 10px' }}><div style={{ height: 8, borderRadius: 99, background: '#fff', width: `${100 * nd / todo.length}%`, transition: 'width .6s' }} /></div>
     {todo.map(([l, ok, h]) => <Link key={l} href={h} className="todo"><span className={`dot${ok ? ' on' : ''}`}>{ok ? '✓' : ''}</span><span>{l}</span></Link>)}</div>
-  const hardCard = <div className="glass p-5 grid content-start gap-2"><h2 className="font-semibold">Points difficiles</h2>{hard.length ? hard.map(x => <p key={x.t} className="text-sm">{x.t} <span className="muted">· {Math.round(100 * x.w / x.n)} % d’erreurs</span></p>) : <p className="muted text-sm">Pas encore de données.</p>}
+  const hardCard = <div className="glass p-5 grid content-start gap-2"><h2 className="font-semibold">Points faibles</h2>{hard.length ? hard.map(x => <p key={x.t} className="text-sm">{x.t} <span className="muted">· {Math.round(100 * x.w / x.n)} % d’erreurs</span></p>) : <p className="muted text-sm">Pas encore de données.</p>}
     {hardC.length > 0 && <p className="muted text-xs pt-1">Catégories : {hardC.map(([k, x]) => `${k} (${Math.round(100 * x.w / x.n)} %)`).join(' · ')}</p>}</div>
   const recent = <div className="glass p-5"><h2 className="font-semibold mb-2">Activité récente</h2>{L.length ? L.map((a, i) => <div key={i} className="flex justify-between gap-3 text-sm py-2" style={{ borderBottom: '1px solid var(--line)' }}><span>{nm(a.user_id)} <span className="muted">· {a.quizzes?.title ?? (a.kind === 'practice' ? 'Entraînement' : 'Contenu supprimé')}</span></span><span className="font-semibold">{a.score_pct} %</span></div>) : <p className="muted text-sm">Aucune activité pour l’instant.</p>}</div>
   const chips: [string, number, string][] = [['Élèves', st.count ?? 0, '🎓'], ['Questions', qs.count ?? 0, '❓'], ['Examens', ex.count ?? 0, '📝']]
@@ -40,8 +39,8 @@ export default async function Admin() {
       <section className="grid gap-4 grid-cols-12">
         <div className="col-span-4 grid">{ringAvg}</div><div className="col-span-4 grid">{activity}</div><div className="col-span-4 row-span-2 grid">{checklist}</div>
         <div className="col-span-4 grid">{examRing}</div><div className="col-span-4 grid">{hardCard}</div>
-        <div className="col-span-4 self-start glass p-4"><details className="acc" open><summary>Contenus <span>▾</span></summary><Link href="/admin/questions">Banque de questions</Link><Link href="/admin/diapositives">Examen écrit (diapositives)</Link><Link href="/admin/q/examens">Examens blancs</Link><Link href="/admin/parcours">Parcours</Link></details>
-          <details className="acc"><summary>Médias <span>▾</span></summary><Link href="/admin/images">Bibliothèque d’images</Link><Link href="/admin/mixage">MIXAGE</Link></details>
+        <div className="col-span-4 self-start glass p-4"><details className="acc" open><summary>Contenus <span>▾</span></summary><Link href="/admin/diapositives">Examen écrit (diapositives)</Link><Link href="/admin/q/examens">Examens blancs</Link></details>
+          <details className="acc"><summary>Médias <span>▾</span></summary><Link href="/admin/mixage">MIXAGE</Link></details>
           <details className="acc"><summary>Gestion <span>▾</span></summary><Link href="/admin/eleves">Élèves</Link><Link href="/admin/reglages">Paramètres et apparence</Link></details></div>
         <div className="col-span-8 grid">{recent}</div></section></div>
     <div className="lg:hidden grid gap-5">
@@ -51,6 +50,6 @@ export default async function Admin() {
       <div className="hscroll"><div className="snapc">{ringAvg}</div><div className="snapc">{activity}</div><div className="snapc">{examRing}</div></div>
       {checklist}
       <div className="secthead"><h2 className="font-semibold">Actions rapides</h2></div>
-      <div className="grid grid-cols-2 gap-3">{[['❓', 'Nouvelle question', '/admin/questions/new'], ['🔊', 'Audios de l’examen', '/admin/mixage'], ['📝', 'Nouvel examen', '/admin/q/examens/new'], ['🧭', 'Nouveau parcours', '/admin/parcours/new']].map(([i, l, h]) => <Link key={h} href={h} className="glass mact"><span aria-hidden="true">{i}</span>{l}</Link>)}</div>
+      <div className="grid grid-cols-2 gap-3">{[['🔊', 'Audios de l’examen', '/admin/mixage'], ['📝', 'Nouvel examen', '/admin/q/examens/new']].map(([i, l, h]) => <Link key={h} href={h} className="glass mact"><span aria-hidden="true">{i}</span>{l}</Link>)}</div>
       {hardCard}{recent}</div></>)
 }

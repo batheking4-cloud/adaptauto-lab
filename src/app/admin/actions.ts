@@ -1,6 +1,6 @@
 'use server'
 import { redirect } from 'next/navigation'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { requireRole } from '@/lib/auth'
 
 export async function deleteQuestion(fd: FormData) {
@@ -45,6 +45,6 @@ export async function saveSettings(fd: FormData): Promise<{ ok: boolean; error?:
   if (u.error) return { ok: false, error: u.error.message }
   if (!u.data?.length) { const ins = await sb.from('app_settings').insert({ id: 1, ...row }); if (ins.error) return { ok: false, error: ins.error.message } }
   if (fd.has('wa')) { const r = await sb.from('app_settings').update({ whatsapp_number: String(fd.get('wa') ?? '').replace(/[^0-9+]/g, '').slice(0, 16) }).eq('id', 1); if (r.error && !/whatsapp_number/.test(r.error.message)) return { ok: false, error: r.error.message } }
-  revalidatePath('/', 'layout')
+  revalidatePath('/', 'layout'); revalidateTag('settings')
   return { ok: true }
 }

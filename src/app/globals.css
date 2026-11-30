@@ -202,3 +202,19 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--acce
 .wafab.sm{width:40px;height:40px;right:12px;bottom:100px;opacity:.88;box-shadow:0 4px 10px rgba(37,211,102,.35)}
 .wafab.sm::after{display:none}
 @media(min-width:1024px){.wafab.sm{bottom:20px;right:20px}}
+/* ===== Retours « Bravo / Oups » : dans la carte de correction, bien espacés ===== */
+.gchip{display:inline-block;margin-bottom:10px;padding:5px 18px;border-radius:99px;font-weight:900;color:#fff;animation:pop .35s ease both}
+.gchip.ok{background:#2fbf71}.gchip.ko{background:#ff5d5d}
+.gfb{margin-top:26px;padding:14px 20px}
+.gcta{margin-top:30px;margin-bottom:14px}
+@media(max-width:640px){.gfb{margin-top:20px}.gcta{margin-top:22px}}
+/* ===== WhatsApp élève : taille réduite conservée, animation restaurée (discrète) ===== */
+@keyframes ping-sm{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.5);opacity:0}}
+.wafab.sm::after{display:block;animation:ping-sm 2.8s ease-out infinite}
+.wafab.sm:hover{transform:scale(1.1) rotate(-6deg)}
+/* ===== Bouton de déconnexion (icône) ===== */
+.iconbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:0;background:var(--bg);color:var(--text);box-shadow:var(--out);cursor:pointer;transition:transform .2s,box-shadow .2s,color .2s}
+.iconbtn:hover{transform:translateY(-2px);box-shadow:var(--out-h);color:#ff6b6b}.iconbtn:active{box-shadow:var(--in)}
+/* ===== Squelettes de chargement (navigation instantanée) ===== */
+@keyframes skel{50%{opacity:.5}}
+.skel{animation:skel 1.2s ease-in-out infinite}

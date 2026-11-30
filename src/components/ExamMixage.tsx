@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 type Media = { id: string; name: string; path: string }
 type Q = { id: string; pos: number; label: string; image: string | null; audio_id: string | null; statement: string }
-type Slide = { n: number; series: string; status: string; expected: number; quiz: { id: string; intro_text: string; audio_id: string | null } | null; qs: Q[] }
+type Slide = { n: number; series: string; status: string; expected: number; quiz: { id: string; statement_text: string; audio_id: string | null } | null; qs: Q[] }
 type Other = { id: string; name: string; path: string; used: boolean }
 const MIME: Record<string, string> = { mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4' }
 function Slot({ label, m, busy, base, onPick, onDel }: { label: string; m: Media | null; busy: boolean; base: string; onPick: (f?: File) => void; onDel: () => void }) {
@@ -48,7 +48,7 @@ export default function ExamMixage({ slides: s0, media: m0, others: o0 }: { slid
     if (r.error) setMsg(r.error.message); else { if (kind === 'q') setQ(n, id, { audio_id: null }); else setQuiz(n, { audio_id: null }); await cleanup(old) }
     setBusy('')
   }
-  const saveText = async (kind: 'q' | 'z', id: string, v: string) => { const r = kind === 'q' ? await sb.from('questions').update({ statement_text: v }).eq('id', id) : await sb.from('quizzes').update({ intro_text: v }).eq('id', id); if (r.error) setMsg(r.error.message) }
+  const saveText = async (kind: 'q' | 'z', id: string, v: string) => { const r = kind === 'q' ? await sb.from('questions').update({ statement_text: v }).eq('id', id) : await sb.from('quizzes').update({ statement_text: v }).eq('id', id); if (r.error) setMsg(r.error.message) }
   async function delOther(o: Other) { if (!confirm(`Supprimer « ${o.name} » ? ${o.used ? 'Il est encore utilisé : il sera retiré des contenus liés.' : ''}`)) return; await sb.storage.from('media').remove([o.path]); const r = await sb.from('media').delete().eq('id', o.id); if (r.error) return setMsg(r.error.message); setOthers(a => a.filter(x => x.id !== o.id)) }
   const st = useMemo(() => { let expected = 0, added = 0, pending = 0
     for (const s of slides) { if (!s.quiz) { pending += 1 + s.expected; continue } expected += 1 + s.qs.length; added += (s.quiz.audio_id ? 1 : 0) + s.qs.filter(q => q.audio_id).length; pending += Math.max(0, s.expected - s.qs.length) }
@@ -58,7 +58,7 @@ export default function ExamMixage({ slides: s0, media: m0, others: o0 }: { slid
   return (<div className="grid gap-5">
     <div className="glass p-5 grid gap-2"><p className="font-semibold">Comment ça marche ?</p>
       <p className="muted text-sm" style={{ lineHeight: 1.6 }}>Les questions viennent directement de la rubrique <b>Examen blanc</b> : rien n’est recopié. Chaque diapositive et chaque question a son propre emplacement audio, relié à son identifiant : modifier un texte ne casse jamais l’association. Générez la voix sur ElevenLabs, téléchargez le fichier (MP3, WAV ou M4A), puis ajoutez-le ici.</p>
-      <p className="text-sm" style={{ color: '#ff9f0a', lineHeight: 1.6 }}>Important : les énoncés de l’examen écrit sont des <b>images</b> (vos diapositives). Le texte exact se lit dans l’image affichée ; aucun texte séparé n’est enregistré. Vous pouvez saisir ou coller le texte à faire lire dans le champ prévu : il est relié à la question et s’affiche à l’élève sous l’image.</p></div>
+      <p className="text-sm" style={{ color: '#ff9f0a', lineHeight: 1.6 }}>Les textes sont déjà remplis : ils ont été transcrits à partir de l’image de chaque question (c’est l’image qui fait foi). Comparez le texte avec l’image avant de générer la voix et corrigez si nécessaire : votre saisie n’est jamais écrasée. Il ne reste qu’à ajouter les fichiers audio.</p></div>
     <div className="glass p-5 grid gap-3"><div className="flex justify-between items-baseline gap-3 flex-wrap"><p className="font-semibold">Avancement des audios</p><span className="text-2xl font-semibold">{st.pct} %</span></div>
       <div className="pbar"><i style={{ width: `${st.pct}%` }} /></div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center"><div><p className="muted text-xs">Audios attendus</p><b className="text-xl">{st.expected}</b></div><div><p className="muted text-xs">Ajoutés</p><b className="text-xl" style={{ color: '#30d158' }}>{st.added}</b></div><div><p className="muted text-xs">Sans audio</p><b className="text-xl" style={{ color: '#ff9f0a' }}>{st.missing}</b></div><div><p className="muted text-xs">En attente de fichiers</p><b className="text-xl">{st.pending}</b></div></div>
@@ -69,12 +69,14 @@ export default function ExamMixage({ slides: s0, media: m0, others: o0 }: { slid
         <span className="text-sm" style={{ color: i.col }}>● {i.label}{s.quiz ? ` · ${i.a}/${i.t}` : ''}</span></summary>
         {!s.quiz ? <p className="muted text-sm mt-3">Indisponible : le fichier de questions de cette diapositive n’a pas encore été reçu. Aucun emplacement n’est créé tant que rien n’est importé.</p> : (<div className="grid gap-4 mt-4">
           <div className="grid gap-3"><p className="font-semibold">Énoncé de la diapositive</p>
-            <textarea className="input" rows={2} defaultValue={s.quiz.intro_text} placeholder="Texte de l’énoncé (facultatif). Aucun énoncé écrit n’existe dans le fichier source : saisissez-le ici si vous voulez le faire lire." onBlur={e => e.target.value !== s.quiz!.intro_text && (setQuiz(s.n, { intro_text: e.target.value }), saveText('z', s.quiz!.id, e.target.value))} />
+            <textarea className="input" rows={2} defaultValue={s.quiz.statement_text} placeholder="Énoncé de la diapositive (le fichier source ne contient que son titre : modifiable)" onBlur={e => e.target.value !== s.quiz!.statement_text && (setQuiz(s.n, { statement_text: e.target.value }), saveText('z', s.quiz!.id, e.target.value))} />
+            {s.quiz.statement_text && <button type="button" className="btn btn-ghost" style={{ width: 'fit-content' }} onClick={() => navigator.clipboard?.writeText(s.quiz!.statement_text)}>Copier le texte</button>}
             <Slot label="Audio de l’énoncé de la diapositive" m={s.quiz.audio_id ? media[s.quiz.audio_id] ?? null : null} busy={busy === 'z' + s.n} base={base} onPick={f => attach('z' + s.n, f, 'z', s.n, s.quiz!.id, s.quiz!.audio_id)} onDel={() => detach('z' + s.n, 'z', s.n, s.quiz!.id, s.quiz!.audio_id)} /></div>
           {s.qs.filter(q => !only || !q.audio_id).map(q => (<div key={q.id} className="grid gap-3 sm:grid-cols-[minmax(0,260px)_1fr]" style={{ paddingTop: 12, borderTop: '1px solid var(--line)' }}>
             {q.image ? <a href={q.image} target="_blank" rel="noreferrer" aria-label={`Agrandir ${q.label}`}><img src={q.image} alt={q.label} loading="lazy" style={{ width: '100%', borderRadius: 14 }} /></a> : <span />}
             <div className="grid gap-2 content-start"><p className="font-semibold">{q.label}</p>
               <textarea className="input" rows={2} defaultValue={q.statement} placeholder="Texte de la question (facultatif) : collez ici le texte exact à faire lire" onBlur={e => e.target.value !== q.statement && (setQ(s.n, q.id, { statement: e.target.value }), saveText('q', q.id, e.target.value))} />
+              {q.statement && <button type="button" className="btn btn-ghost" style={{ width: 'fit-content' }} onClick={() => navigator.clipboard?.writeText(q.statement)}>Copier le texte</button>}
               <Slot label="Audio de la question" m={q.audio_id ? media[q.audio_id] ?? null : null} busy={busy === q.id} base={base} onPick={f => attach(q.id, f, 'q', s.n, q.id, q.audio_id)} onDel={() => detach(q.id, 'q', s.n, q.id, q.audio_id)} /></div></div>))}
           {s.qs.length < s.expected && <p className="text-sm" style={{ color: '#ff9f0a' }}>⚠ Questions {s.qs.length + 1} à {s.expected} : fichiers non reçus, en attente (aucun emplacement créé).</p>}</div>)}</details>) })}</div>
     {others.length > 0 && <div className="glass p-5 grid gap-3"><p className="font-semibold">Autres fichiers audio (hors examen écrit)</p><p className="muted text-sm">Anciens audios : ils continuent de fonctionner là où ils sont utilisés.</p>

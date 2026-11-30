@@ -33,8 +33,7 @@ export default function QuestionForm({ q, opts, media, action }: { q: Q; opts: O
         <label className="grid gap-1"><span className="muted text-sm">Énoncé</span><textarea className="input" name="text" rows={3} defaultValue={q.text} required /></label>
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="grid gap-1"><span className="muted text-sm">Catégorie</span><input className="input" name="category" defaultValue={q.category} /></label>
-          <label className="grid gap-1"><span className="muted text-sm">Difficulté</span>
-            <select className="input" name="difficulty" defaultValue={q.difficulty}><option value={1}>1 - Facile</option><option value={2}>2 - Moyenne</option><option value={3}>3 - Difficile</option></select></label>
+          
           <label className="grid gap-1"><span className="muted text-sm">Type de réponse</span>
             <select className="input" name="qtype" value={type} onChange={e => changeType(e.target.value)}><option value="single">Réponse unique</option><option value="multiple">Réponses multiples</option><option value="truefalse">Vrai ou faux</option></select></label>
         </div>

@@ -3,14 +3,18 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 type Slide = { slide_no: number; series: string; quiz_id: string | null; status: string; question_count: number }
 type Best = { correct: number; total: number; passed: boolean | null; n: number }
-const RULES: [string, string, string, string, string][] = [
-  ['info', '🪑', 'Ta place = ta diapositive', 'La salle est organisée en 12 rangées de chaises. Chaque candidat a une place déterminée, et la diapositive qu’il reçoit correspond à sa position : place n°7 = diapositive n°7.', 'RÈGLE 1'],
-  ['info', '📚', 'Maîtrise les 12 diapositives', 'Tu ne sais pas à l’avance laquelle te sera attribuée : tu dois connaître les 12.', 'RÈGLE 2'],
-  ['info', '📝', '25 questions par diapositive', 'Chaque diapositive comporte exactement 25 questions.', 'RÈGLE 3'],
-  ['must', '📵', 'Téléphone éteint, complètement', 'Avant d’entrer dans la salle, le téléphone doit être totalement éteint.', 'RÈGLE 4'],
-  ['must', '✈️', 'Mode avion : interdit', 'Le mode avion ne remplace pas l’extinction. Un téléphone allumé est strictement interdit, même en mode avion.', 'RÈGLE 5'],
-  ['must', '🕐', 'Interdit de consulter l’heure sur ton téléphone', 'Le téléphone est censé être éteint : tu ne peux donc pas t’en servir pour voir l’heure pendant l’épreuve.', 'RÈGLE 6'],
-  ['fail', '❌', 'À partir de 5 erreurs, tu as échoué', 'Maximum 4 erreurs pour réussir : il faut au minimum 21 bonnes réponses sur 25.', 'RÈGLE 7'],
+const WARN: [string, string, string][] = [
+  ['📵', 'Le téléphone doit être complètement éteint', 'Avant d’entrer dans la salle, le téléphone doit être totalement éteint.'],
+  ['✈️', 'Le mode avion ne suffit pas', 'Le mode avion ne remplace pas l’extinction : un téléphone allumé est strictement interdit, même en mode avion.'],
+  ['🕐', 'Ne consulte jamais l’heure sur ton téléphone', 'Le téléphone est censé être éteint : tu ne peux donc pas t’en servir pour voir l’heure pendant l’épreuve.'],
+]
+const STEPS: [string, string, string, string][] = [
+  ['🏫', 'Organisation de la salle', 'La salle d’examen est organisée en 12 rangées de chaises.', 'info'],
+  ['🪑', 'Ton numéro de place = ta diapositive', 'Chaque candidat a une place déterminée. La diapositive qu’il reçoit correspond à sa position : place n°7 = diapositive n°7.', 'info'],
+  ['📚', 'Le déroulement des diapositives', 'Tu ne sais pas à l’avance laquelle te sera attribuée : tu dois maîtriser les 12 diapositives.', 'info'],
+  ['📝', 'Nombre de questions par diapositive', 'Chaque diapositive comporte exactement 25 questions.', 'info'],
+  ['⚠️', 'Nombre de fautes autorisées', 'Tu peux faire au maximum 4 erreurs.', 'must'],
+  ['🏁', 'Réussite ou échec', 'Admis : de 0 à 4 erreurs, soit au minimum 21 bonnes réponses sur 25. Échoué : dès 5 erreurs.', 'fail'],
 ]
 function Room() {
   const order = [7, 3, 11, 5, 9, 1, 12, 4, 8, 2, 10, 6]; const [k, setK] = useState(0)
@@ -28,15 +32,17 @@ export default function ExamenEcrit({ slides, best, accepted, others = [] }: { s
   const [step, setStep] = useState<'intro' | 'grid'>(accepted ? 'grid' : 'intro')
   function start() { document.cookie = 'ecrit_ok=1; path=/; max-age=7200; samesite=lax'; setStep('grid'); window.scrollTo({ top: 0, behavior: 'smooth' }) }
   const list: Slide[] = Array.from({ length: 12 }, (_, i) => slides.find(s => s.slide_no === i + 1) ?? { slide_no: i + 1, series: `B${i + 1}`, quiz_id: null, status: 'soon', question_count: 0 })
+  const card = ([ic, t, d, k]: [string, string, string, string], n: number) => (<div key={t} className={`glass rule ${k}`} style={{ animationDelay: `${n * .07}s` }}><span className="ri" aria-hidden="true">{ic}</span>
+    <div><p className="muted" style={{ fontSize: 11, letterSpacing: '.12em' }}>ÉTAPE {n + 1}</p><p className="font-semibold">{t}</p><p className="muted text-sm" style={{ lineHeight: 1.6 }}>{d}</p></div></div>)
   if (step === 'intro') return (
-    <main className="max-w-4xl mx-auto p-3 sm:p-5 pb-8 grid gap-5">
+    <main className="max-w-4xl mx-auto p-3 sm:p-5 pb-8 grid gap-6">
       <Link href="/eleve" className="back">← Retour</Link>
       <header className="grid gap-2 text-center"><p className="muted text-sm" style={{ letterSpacing: '.14em' }}>EXAMEN BLANC · ÉPREUVE ÉCRITE</p>
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight" style={{ textTransform: 'uppercase' }}>Conditions de l’examen écrit au Sénégal</h1>
-        <p className="muted">Ce sont les conditions réelles de l’épreuve. Lis-les avant de commencer.</p></header>
-      <Room />
-      <section className="grid gap-3">{RULES.map(([k, ic, t, d, tag], i) => (<div key={t} className={`glass rule ${k}`} style={{ animationDelay: `${i * .08}s` }}><span className="ri" aria-hidden="true">{ic}</span>
-        <div><p className="muted" style={{ fontSize: 11, letterSpacing: '.12em' }}>{tag}</p><p className="font-semibold">{t}</p><p className="muted text-sm" style={{ lineHeight: 1.6 }}>{d}</p></div></div>))}</section>
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight" style={{ textTransform: 'uppercase' }}>Conditions de l’examen écrit au Sénégal</h1></header>
+      <section aria-labelledby="warn" className="grid gap-3"><h2 id="warn" className="font-semibold" style={{ color: '#ff453a', letterSpacing: '.06em' }}>⚠ AVERTISSEMENTS IMPORTANTS : À NE JAMAIS OUBLIER</h2>
+        {WARN.map(([ic, t, d], i) => <div key={t} className="glass rule fail" style={{ animationDelay: `${i * .08}s` }}><span className="ri" aria-hidden="true">{ic}</span><div><p className="font-semibold">{t}</p><p className="muted text-sm" style={{ lineHeight: 1.6 }}>{d}</p></div></div>)}</section>
+      <section aria-labelledby="flow" className="grid gap-3"><h2 id="flow" className="font-semibold" style={{ letterSpacing: '.06em' }}>DÉROULEMENT DE L’ÉPREUVE</h2>
+        {STEPS.slice(0, 2).map((r, i) => card(r, i))}<Room />{STEPS.slice(2).map((r, i) => card(r, i + 2))}</section>
       <button className="btn" onClick={start} style={{ fontSize: 17, padding: '16px 22px' }}>J’AI COMPRIS — COMMENCER</button></main>)
   return (
     <main className="max-w-5xl mx-auto p-3 sm:p-5 pb-8 grid gap-5">
