@@ -1,11 +1,12 @@
 'use client'
 import Link from 'next/link'
 import { useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Ring } from './Viz'
 type S = { id: string; title: string; min: number; done: boolean }
 type C = { id: string; title: string; icon: string; summary: string; status: string; sections: S[] }
 export default function CourseHome({ chapters }: { chapters: C[] }) {
-  const [q, setQ] = useState('')
+  const sp = useSearchParams(); const [q, setQ] = useState(sp.get('q') ?? '')
   const all = chapters.flatMap(c => c.sections.map(s => ({ ...s, cid: c.id, ct: c.title })))
   const total = all.length, done = all.filter(s => s.done).length, pct = total ? Math.round(100 * done / total) : 0
   const next = all.find(s => !s.done) ?? all[0]

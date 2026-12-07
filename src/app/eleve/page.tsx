@@ -1,43 +1,61 @@
 import Link from 'next/link'
 import { requireRole } from '@/lib/auth'
 import { Ring, Bars, lastDays } from '@/components/Viz'
-import Logo from '@/components/Logo'
-import TopNav from '@/components/TopNav'
-const NAV: [string, string][] = [['Accueil', '/eleve'], ['Cours', '/eleve/cours'], ['Examen blanc', '/eleve/examen-ecrit'], ['S’entraîner', '/eleve/s-entrainer'], ['Résultats', '/eleve/resultats'], ['Mes erreurs', '/eleve/erreurs']]
+import { Gauge, Spark, Wave, Equalizer, MiniBars } from '@/components/Dash'
+import Avatar, { avatarUrl } from '@/components/Avatar'
+import AvatarUploader from '@/components/AvatarUploader'
+import { Ico } from '@/components/Shell'
+const CH = ({ ic, t, s }: { ic: string; t: string; s?: string }) => <div className="chd"><span className="chi" aria-hidden="true">{ic}</span><b>{t}</b>{s && <small>{s}</small>}</div>
 export default async function Eleve() {
   const { sb, user, profile } = await requireRole('student')
-  const [{ data: att }, { data: pub }, { data: err }] = await Promise.all([
-    sb.from('attempts').select('quiz_id, score_pct, correct, wrong, kind, created_at, quizzes(title)').eq('user_id', user.id).order('created_at', { ascending: false }),
-    sb.from('quizzes').select('id, title, kind').eq('status', 'published').is('slide_no', null).eq('kind', 'exam').order('created_at'), sb.rpc('get_error_questions')])
+  const [{ data: att }, { data: pub }, { data: err }, { data: secs }, { data: cprog }, { data: st }] = await Promise.all([
+    sb.from('attempts').select('quiz_id, score_pct, correct, wrong, kind, passed, created_at, quizzes(title)').eq('user_id', user.id).order('created_at', { ascending: false }),
+    sb.from('quizzes').select('id, title, kind').eq('status', 'published').is('slide_no', null).eq('kind', 'exam').order('created_at'), sb.rpc('get_error_questions'),
+    sb.from('course_sections').select('id, chapter_id'), sb.from('course_progress').select('section_id').eq('user_id', user.id), sb.from('app_settings').select('students_can_edit_avatar').eq('id', 1).maybeSingle()])
   const a = (att ?? []) as any[], p = pub ?? [], done = new Set(a.map(x => x.quiz_id))
+  const exams = a.filter(x => x.kind === 'exam'), sc = secs ?? [], secIds = new Set(sc.map(s => s.id)), doneSec = new Set((cprog ?? []).map(r => r.section_id).filter(id => secIds.has(id)))
+  const avg = a.length ? Math.round(a.reduce((s, x) => s + x.score_pct, 0) / a.length) : 0
+  const rate = exams.length ? Math.round(100 * exams.filter(x => x.passed).length / exams.length) : avg
+  const coursePct = sc.length ? Math.round(100 * doneSec.size / sc.length) : 0
+  const chVals = [...new Set(sc.map(s => s.chapter_id))].map(c => { const all = sc.filter(s => s.chapter_id === c); return Math.round(100 * all.filter(s => doneSec.has(s.id)).length / all.length) })
   const prog = p.length ? Math.round(100 * p.filter(x => done.has(x.id)).length / p.length) : 0
   const next = p.find(x => !done.has(x.id)) ?? p[0], nerr = Array.isArray(err) ? err.length : 0
-  const todo = p.filter(x => !done.has(x.id)).slice(0, 5), best = a.length ? Math.max(...a.map(x => x.score_pct)) : 0
-  const nq = a.filter(x => x.kind === 'practice' || x.kind === 'game').length, ne = a.filter(x => x.kind === 'exam').length, first = (profile.full_name || '').split(' ')[0]
+  const nq = a.filter(x => x.kind === 'practice' || x.kind === 'game').length, ne = exams.length, best = a.length ? Math.max(...a.map(x => x.score_pct)) : 0
+  const first = (profile.full_name || '').split(' ')[0] || 'à toi', url = avatarUrl(profile.avatar_path), canEdit = st?.students_can_edit_avatar ?? true
+  const days = lastDays(a.map(x => x.created_at)), trend = a.slice(0, 8).reverse().map(x => x.score_pct), exScores = exams.slice(0, 7).reverse().map(x => x.score_pct)
+  const upl = <AvatarUploader userId={user.id} path={profile.avatar_path ?? null} name={profile.full_name} canEdit={canEdit} />
   const cont = <div className="glass accentcard p-5 grid content-between gap-4" style={{ minHeight: 170 }}>{next ? <><div><p className="muted text-sm">{done.has(next.id) ? 'À rejouer' : 'Pour continuer'}</p><p className="text-2xl font-semibold">{next.title}</p></div>
-    <Link href={`/eleve/jouer/${next.id}`} className="btn" style={{ background: '#fff', color: 'var(--accent)', width: 'fit-content' }}>{next.kind === 'exam' ? 'Passer l’examen' : 'Jouer'} →</Link></> : <><div><p className="muted text-sm">Prêt à progresser ?</p><p className="text-2xl font-semibold">S’entraîner avec correction immédiate</p></div><Link href="/eleve/s-entrainer" className="btn" style={{ background: '#fff', color: 'var(--accent)', width: 'fit-content' }}>S’entraîner →</Link></>}</div>
-  const activity = <div className="glass p-5 grid gap-3"><div><p className="muted text-sm">Mon activité</p><p className="text-4xl font-semibold">{a.length}<span className="muted text-base font-normal"> parties</span></p></div><Bars data={lastDays(a.map(x => x.created_at))} /></div>
-  const ringProg = <div className="glass p-5 grid place-items-center gap-2"><p className="muted text-sm justify-self-start">Ma progression</p><Ring value={prog} label="des contenus" size={150} /></div>
-  const errCard = <div className="glass p-5 grid content-between gap-3"><div><p className="muted text-sm">Mes erreurs à revoir</p><p className="text-4xl font-semibold">{nerr}</p></div><Link href="/eleve/erreurs" className="btn" style={{ width: 'fit-content' }}>M’entraîner sur mes erreurs</Link></div>
-  const todoCard = <div className="glass p-5 grid content-start gap-1"><div className="flex justify-between items-baseline"><h2 className="text-xl font-semibold">À faire</h2><span className="muted">{todo.length} restant{todo.length > 1 ? 's' : ''}</span></div>
-    {todo.length ? todo.map(x => <Link key={x.id} href={`/eleve/jouer/${x.id}`} className="flex items-center gap-3 py-3" style={{ borderTop: '1px solid var(--line)', color: 'inherit', textDecoration: 'none' }}><span className="ico" aria-hidden="true">{x.kind === 'exam' ? '📝' : '🎮'}</span><span>{x.title}</span></Link>) : <p className="muted text-sm pt-2">Tout est fait, bravo !</p>}</div>
-  const recent = <div className="glass p-5"><h2 className="font-semibold mb-2">Derniers résultats</h2>{a.length ? a.slice(0, 5).map((x, i) => <div key={i} className="flex justify-between gap-3 text-sm py-2" style={{ borderBottom: '1px solid var(--line)' }}><span>{x.quizzes?.title ?? (x.kind === 'practice' ? 'Entraînement (S’entraîner)' : 'Contenu supprimé')} <span className="muted">· {x.correct} bonnes / {x.wrong} mauvaises</span></span><span className="font-semibold">{x.score_pct} %</span></div>) : <p className="muted text-sm">Pas encore de résultat. Lancez un premier quiz !</p>}</div>
-  const chips: [string, string | number, string][] = [['Entraînements', nq, '🎯'], ['Examens', ne, '📝'], ['Meilleur score', best + ' %', '🏆']]
-  return <main className="max-w-6xl mx-auto p-3 sm:p-5 pb-8"><div className="panel grid gap-5">
-    <div className="hidden lg:grid gap-5">
-      <header className="flex items-center justify-between gap-3"><Logo height={42} /><div className="min-w-0"><TopNav items={NAV} /></div><form action="/auth/signout" method="post"><button className="btn btn-ghost">Se déconnecter</button></form></header>
-      <section className="grid gap-4 grid-cols-[1fr_auto] items-end"><div><p className="muted text-sm">Mon espace</p><h1 className="text-4xl font-semibold tracking-tight">Bonjour {profile.full_name || ''}</h1></div>
-        <div className="grid grid-cols-3 gap-3">{chips.map(([l, v, i]) => <div key={l} className="glass chip"><span className="ico" aria-hidden="true">{i}</span><div><p className="muted text-xs">{l}</p><p className="text-2xl font-semibold">{v}</p></div></div>)}</div></section>
-      <section className="grid gap-4 grid-cols-12"><div className="col-span-4 grid">{cont}</div><div className="col-span-4 grid">{activity}</div><div className="col-span-4 row-span-2 grid content-start">{todoCard}</div>
-        <div className="col-span-4 grid">{ringProg}</div><div className="col-span-4 grid">{errCard}</div><div className="col-span-12 grid">{recent}</div></section></div>
+    <Link href={`/eleve/jouer/${next.id}`} className="btn" style={{ background: '#fff', color: 'var(--accent)', width: 'fit-content' }}>Passer l’examen →</Link></> : <><div><p className="muted text-sm">Prêt à progresser ?</p><p className="text-2xl font-semibold">S’entraîner avec correction immédiate</p></div>
+    <Link href="/eleve/s-entrainer" className="btn" style={{ background: '#fff', color: 'var(--accent)', width: 'fit-content' }}>S’entraîner →</Link></>}</div>
+  const recent = <div className="glass p-5"><h2 className="font-semibold mb-2">Derniers résultats</h2>{a.length ? a.slice(0, 5).map((x, i) => <div key={i} className="flex justify-between gap-3 text-sm py-2" style={{ borderBottom: '1px solid var(--line)' }}><span>{x.quizzes?.title ?? (x.kind === 'practice' ? 'Entraînement (S’entraîner)' : 'Contenu supprimé')} <span className="muted">· {x.correct} bonnes / {x.wrong} mauvaises</span></span><span className="font-semibold">{x.score_pct} %</span></div>) : <p className="muted text-sm">Pas encore de résultat. Lance un premier entraînement !</p>}</div>
+  return (<>
+    <div className="hidden lg:block">
+      <section className={`hero${url ? '' : ' nophoto'}`}>
+        <div className="hero-ph" style={url ? { backgroundImage: `url(${url})` } : undefined} aria-hidden="true">{!url && <span className="hero-sil"><Avatar size={200} /></span>}</div>
+        <div className="hero-in"><h1>Bonjour {first} 👋</h1><p className="hero-sub">Prêt à t’entraîner ?</p>
+          <form action="/eleve/cours" className="hero-search" role="search"><input name="q" className="input" placeholder="Rechercher une leçon : feux, priorité, ligne continue…" aria-label="Rechercher une leçon" /></form></div>
+        <div className="hero-edit"><details><summary className="pill">📷 Ma photo</summary><div className="gl hero-pop">{upl}</div></details></div>
+      </section>
+      <div className="pills"><Link href="/eleve/s-entrainer" className="pill pri">🎯 S’entraîner</Link><Link href="/eleve/examen-ecrit" className="pill">📝 Examen blanc</Link><Link href="/eleve/erreurs" className="pill">↺ Mes erreurs ({nerr})</Link></div>
+      <section className="dash">
+        <div className="gl c3"><CH ic="🎯" t="Activité" s="7 derniers jours" /><MiniBars values={days.map(d => d.v)} labels={days.map(d => d.l)} /><div className="big"><b>{a.length}</b><small>parties</small></div></div>
+        <div className="gl c3"><CH ic="📈" t="Progression" s="derniers scores" /><Spark values={trend} /><div className="big"><b>{avg}%</b><small>score moyen</small></div></div>
+        <div className="gl c3"><CH ic="📝" t="Examens" s="7 derniers" /><MiniBars values={exScores} labels={exScores.map(x => String(x))} /><div className="big"><b>{ne}</b><small>examens passés</small></div></div>
+        <div className="gl c3 r2 gcol"><div className="gtabs">{([['book', 'Cours', '/eleve/cours'], ['exam', 'Examen blanc', '/eleve/examen-ecrit'], ['target', 'S’entraîner', '/eleve/s-entrainer'], ['chart', 'Résultats', '/eleve/resultats']] as const).map(([k, l, h]) => <Link key={h} href={h} className="ric" title={l} aria-label={l}><Ico k={k} size={20} /></Link>)}</div>
+          <Gauge value={rate} label="Taux de réussite" /><p className="gcap"><b>Prêt pour l’examen ?</b><small>{exams.length ? 'Réussite aux examens blancs' : 'Score moyen (aucun examen passé)'}</small></p></div>
+        <div className="gl c5"><CH ic="⭐" t="Score global" /><Wave amp={avg} /><div className="trio"><div><b>{a.reduce((s, x) => s + x.correct, 0)}</b><small>bonnes réponses</small></div><div><b>{a.reduce((s, x) => s + x.wrong, 0)}</b><small>mauvaises</small></div><div><b>{best}%</b><small>meilleur score</small></div></div></div>
+        <div className="gl c4"><CH ic="📖" t="Cours" s="par chapitre" /><Equalizer values={chVals} /><div className="big"><b>{coursePct}%</b><small>du cours terminé</small></div><Link href="/eleve/cours" className="link" style={{ width: 'fit-content' }}>Reprendre le cours →</Link></div>
+      </section>
+    </div>
     <div className="lg:hidden grid gap-5">
-      <div className="mhead"><Logo height={36} /><span className="avatar" aria-hidden="true">{(first[0] || 'É').toUpperCase()}</span></div>
-      <div><p className="muted text-sm">Mon espace</p><h1 className="text-2xl font-semibold tracking-tight">Bonjour {first}</h1></div>
+      <section className={`mhero${url ? '' : ' nophoto'}`}><div className="hero-ph" style={url ? { backgroundImage: `url(${url})` } : undefined} aria-hidden="true" /><div style={{ position: 'relative' }}><p className="hero-sub">Mon espace</p><h1 className="text-2xl font-semibold" style={{ color: url ? '#fff' : undefined }}>Bonjour {first} 👋</h1></div></section>
+      <details className="glass p-4"><summary className="cursor-pointer font-semibold">📷 Ma photo</summary><div className="mt-3">{upl}</div></details>
       {cont}
       <div className="mtiles">{([['Entraînements', nq, '🎯', '/eleve/s-entrainer'], ['Examens', ne, '📝', '/eleve/examen-ecrit'], ['Meilleur score', best + ' %', '🏆', '/eleve/resultats'], ['Erreurs', nerr, '🎯', '/eleve/erreurs']] as [string, string | number, string, string][]).map(([l, v, i, h]) =>
         <Link key={l} href={h} className="glass mtile"><span className="ico" aria-hidden="true">{i}</span><b>{v}</b><span className="muted text-sm">{l}</span></Link>)}</div>
-      <div className="hscroll"><div className="snapc">{ringProg}</div><div className="snapc">{activity}</div></div>
+      <div className="hscroll"><div className="snapc"><div className="glass p-5 grid place-items-center gap-2"><p className="muted text-sm justify-self-start">Ma progression</p><Ring value={prog} label="des contenus" size={150} /></div></div>
+        <div className="snapc"><div className="glass p-5 grid gap-3"><div><p className="muted text-sm">Mon activité</p><p className="text-4xl font-semibold">{a.length}<span className="muted text-base font-normal"> parties</span></p></div><Bars data={days} /></div></div></div>
       <div className="secthead"><h2 className="font-semibold">Accès rapide</h2></div>
       <div className="grid grid-cols-2 gap-3">{[['📝', 'Examen blanc', '/eleve/examen-ecrit'], ['🎯', 'S’entraîner', '/eleve/s-entrainer'], ['📖', 'Mes cours', '/eleve/cours'], ['📊', 'Résultats', '/eleve/resultats'], ['🎯', 'Mes erreurs', '/eleve/erreurs']].map(([i, l, h]) => <Link key={h} href={h} className="glass mact"><span aria-hidden="true">{i}</span>{l}</Link>)}</div>
-      {todoCard}{recent}</div></div></main>
+      {recent}</div></>)
 }

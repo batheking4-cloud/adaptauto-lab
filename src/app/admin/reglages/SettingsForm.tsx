@@ -4,8 +4,8 @@ const PRESETS: [string, string][] = [['Bleu', '#1a8cff'], ['Rouge ADAPT’AUTO',
 const DEF = { mode: 'dark', color: '#1a8cff' }
 type Res = { ok: boolean; error?: string }
 const apply = (mode: string, color: string) => { document.documentElement.setAttribute('data-mode', mode); document.body.style.setProperty('--accent', color) }
-export default function SettingsForm({ mode: m0, color: c0, wa: w0, action }: { mode: string; color: string; wa: string; action: (fd: FormData) => Promise<Res> }) {
-  const [mode, setMode] = useState(m0), [color, setColor] = useState(c0), [hex, setHex] = useState(c0), [wa, setWa] = useState(w0)
+export default function SettingsForm({ mode: m0, color: c0, wa: w0, avatarEdit: ae0, action }: { mode: string; color: string; wa: string; avatarEdit: boolean; action: (fd: FormData) => Promise<Res> }) {
+  const [mode, setMode] = useState(m0), [color, setColor] = useState(c0), [hex, setHex] = useState(c0), [wa, setWa] = useState(w0), [avatarEdit, setAvatarEdit] = useState(ae0)
   const saved = useRef({ mode: m0, color: c0 }); const [msg, setMsg] = useState<{ t: 'ok' | 'err'; m: string } | null>(null); const [pending, start] = useTransition()
   const dirty = mode !== saved.current.mode || color !== saved.current.color
   useEffect(() => { apply(mode, color) }, [mode, color])                      // aperçu immédiat sur toute l'interface
@@ -14,7 +14,7 @@ export default function SettingsForm({ mode: m0, color: c0, wa: w0, action }: { 
   const onHex = (v: string) => { setHex(v); const x = v.startsWith('#') ? v : '#' + v; if (/^#[0-9a-fA-F]{6}$/.test(x)) setColor(x.toLowerCase()) }
   const hexOk = /^#?[0-9a-fA-F]{6}$/.test(hex)
   function save(reset = false) {
-    const fd = new FormData(); fd.set('mode', reset ? DEF.mode : mode); fd.set('color', reset ? DEF.color : color); fd.set('wa', wa); if (reset) fd.set('reset', '1')
+    const fd = new FormData(); fd.set('mode', reset ? DEF.mode : mode); fd.set('color', reset ? DEF.color : color); fd.set('wa', wa); fd.set('avatar_edit', avatarEdit ? '1' : '0'); if (reset) fd.set('reset', '1')
     start(async () => { const r = await action(fd)
       if (r.ok) { const m = reset ? DEF.mode : mode, c = reset ? DEF.color : color; saved.current = { mode: m, color: c }; if (reset) { setMode(m); setColor(c); setHex(c) } setMsg({ t: 'ok', m: reset ? 'Thème par défaut restauré ✓' : 'Apparence enregistrée ✓ Elle est conservée pour tous les utilisateurs, même après déconnexion.' }) }
       else setMsg({ t: 'err', m: r.error || 'Erreur inconnue' }) })
@@ -31,6 +31,7 @@ export default function SettingsForm({ mode: m0, color: c0, wa: w0, action }: { 
             {!hexOk && <span className="text-sm" style={{ color: '#ff6b6b' }}>6 caractères, ex. #1A8CFF</span>}</div></div>
         <p className="muted text-sm">Les changements s’appliquent tout de suite à l’écran (aperçu). Ils ne sont conservés pour tout le monde qu’après « Enregistrer ».{dirty && <b style={{ color: '#ff9f0a' }}> · Modifications non enregistrées</b>}</p></div>
       <div className="glass p-5 grid gap-2"><p className="font-semibold">WhatsApp de l’auto-école</p><input className="input" type="tel" value={wa} onChange={e => setWa(e.target.value)} placeholder="+221 77 000 00 00" /><p className="muted text-sm">Bouton WhatsApp vert affiché sur le site. Laissez vide pour le masquer.</p></div>
+      <div className="glass p-5 grid gap-2"><p className="font-semibold">Photos de profil</p><label className="flex items-center gap-3"><input type="checkbox" checked={avatarEdit} onChange={e => setAvatarEdit(e.target.checked)} style={{ width: 22, height: 22 }} /> Les élèves peuvent modifier leur propre photo</label><p className="muted text-sm">Décochez pour réserver les changements de photo à l’administration. Vous pouvez toujours consulter, remplacer ou supprimer la photo de chaque élève depuis sa fiche.</p></div>
       <div data-mode={mode} style={{ ['--accent' as string]: color, color: 'var(--text)', background: 'var(--bg)', borderRadius: 28, padding: 16 }}>
         <p className="muted text-sm" style={{ marginBottom: 8 }}>Aperçu de composants</p>
         <div className="glass p-5 grid gap-3"><p className="font-semibold">Question d’exemple</p><p className="muted">Que faire devant un feu rouge fixe ?</p><span className="btn" style={{ pointerEvents: 'none' }}>Valider ma réponse</span></div></div>

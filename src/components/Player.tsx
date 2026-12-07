@@ -24,34 +24,48 @@ export default function Player({ quiz, practice = false, preview = false, back =
   const [fb, setFb] = useState<Fb | null>(null); const answers = useRef<any[]>([]); const [res, setRes] = useState<Res | null>(null)
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false); const [left, setLeft] = useState((quiz.duration_min ?? 0) * 60)
   const [paused, setPaused] = useState(false); const [mood, setMood] = useState<'idle' | 'happy' | 'sad'>('idle'); const done = useRef(false)
+  const [locked, setLocked] = useState(false); const lockRef = useRef(false); const [audioNote, setAudioNote] = useState(''); const curSrc = useRef<string | null>(null); const failedFor = useRef<string | null>(null); const watchdog = useRef<any>(null)
   const q = quiz.questions[i]
   const isSlideQ = !!q?.image_path?.startsWith('/diapos/')
   const base = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media/`
-  // Audio automatique : file d'attente (énoncé de la diapositive puis question), un seul fichier à la fois, pause et reprise possibles
+  // Audio automatique : file d'attente (audio de présentation de la diapositive, puis audio de la question), un seul fichier à la fois.
+  // Pendant l'audio de présentation les réponses sont verrouillées ; elles ne se débloquent qu'à sa fin effective (ou en cas d'erreur, pour ne jamais bloquer l'élève).
   const aud = useRef<HTMLAudioElement | null>(null); const queue = useRef<string[]>([]); const skipFirst = useRef(false); const [audioState, setAudioState] = useState<'none' | 'playing' | 'paused'>('none')
+  const introPath = quiz.intro_audio ?? null
+  const unlock = () => { lockRef.current = false; setLocked(false); clearTimeout(watchdog.current) }
+  const lockForIntro = () => { lockRef.current = true; setLocked(true); clearTimeout(watchdog.current); watchdog.current = setTimeout(() => { setAudioNote('L’audio n’a pas démarré : tu peux continuer.'); unlock() }, 8000) }
+  const attemptRef = useRef(0)
+  function playSrc(a: HTMLAudioElement, path: string) { curSrc.current = path; failedFor.current = null; const my = ++attemptRef.current; a.src = base + path; a.currentTime = 0; a.play().catch(() => { if (my === attemptRef.current) failCurrent() }) } // un rejet tardif d'une ancienne lecture est ignoré
+  function failCurrent() {
+    if (failedFor.current === curSrc.current) return; failedFor.current = curSrc.current
+    setAudioNote('Audio indisponible : tu peux continuer.'); if (curSrc.current === introPath) unlock()
+    const a = aud.current; const nx = queue.current.shift(); if (a && nx) playSrc(a, nx); else setAudioState('none')
+  }
   function ensureAudio() {
     if (!aud.current) {
       const a = new Audio()
-      a.onplay = () => setAudioState('playing')
+      a.onplay = () => setAudioState('playing'); a.onplaying = () => clearTimeout(watchdog.current)
       a.onpause = () => setAudioState(a.ended ? 'none' : 'paused')
-      a.onended = () => { const nx = queue.current.shift(); if (nx) { a.src = base + nx; a.play().catch(() => setAudioState('none')) } else setAudioState('none') }
+      a.onerror = () => failCurrent()
+      a.onended = () => { if (curSrc.current === introPath) unlock(); const nx = queue.current.shift(); if (nx) playSrc(a, nx); else setAudioState('none') }
       aud.current = a
     }
     return aud.current
   }
   function playList(paths: (string | null | undefined)[]) {
     const a = ensureAudio(); const list = paths.filter(Boolean) as string[]
-    queue.current = []; a.pause()
-    if (!list.length) { setAudioState('none'); return }
-    queue.current = list.slice(1); a.src = base + list[0]; a.currentTime = 0; a.play().catch(() => setAudioState('none'))
+    queue.current = []; a.pause(); setAudioNote('')
+    if (!list.length) { setAudioState('none'); unlock(); return }
+    if (introPath && list[0] === introPath) lockForIntro(); else unlock()
+    queue.current = list.slice(1); playSrc(a, list[0])
   }
-  const stopAudio = () => { queue.current = []; aud.current?.pause(); setAudioState('none') }
-  const togglePause = () => { const a = aud.current; if (!a) return; if (a.paused) a.play().catch(() => setAudioState('none')); else a.pause() }
+  const stopAudio = () => { queue.current = []; aud.current?.pause(); setAudioState('none'); clearTimeout(watchdog.current) }
+  const togglePause = () => { const a = aud.current; if (!a) return; if (a.paused) a.play().catch(() => failCurrent()); else a.pause() }
   const PlayBtn = (path: string | null | undefined, label: string) => path ? <button type="button" className="gpill" onClick={() => playList([path])}>🔊 {label}</button> : null
   const pauseCtl = audioState !== 'none' ? <button type="button" className="gpill" onClick={togglePause} aria-label={audioState === 'playing' ? 'Mettre l’audio en pause' : 'Reprendre l’audio'}>{audioState === 'playing' ? '⏸ Pause audio' : '▶ Reprendre l’audio'}</button> : null
   useEffect(() => { if (phase !== 'play') return; if (skipFirst.current) { skipFirst.current = false; return } playList([q?.audio_path]) }, [i, phase])
   useEffect(() => { if (phase === 'end') stopAudio() }, [phase])
-  useEffect(() => () => { aud.current?.pause() }, [])
+  useEffect(() => () => { aud.current?.pause(); clearTimeout(watchdog.current) }, [])
   useEffect(() => { if (phase !== 'play') return; for (const k of [i + 1, i + 2]) { const p = quiz.questions[k]?.image_path; if (p) { const im = new Image(); im.src = p.startsWith('/') ? p : base + p } } }, [i, phase])
   async function finish() {
     if (done.current) return; done.current = true; setBusy(true); stopAudio()
@@ -68,22 +82,26 @@ export default function Player({ quiz, practice = false, preview = false, back =
   useEffect(() => { if (phase !== 'play' || !exam || !quiz.duration_min) return; const t = setInterval(() => setLeft(l => l - 1), 1000); return () => clearInterval(t) }, [phase])
   useEffect(() => { if (phase === 'play' && exam && quiz.duration_min && left <= 0) { answers.current = withCurrent(); finish() } }, [left])
   function withCurrent() { const a = answers.current.filter(x => x.question_id !== q?.id); return q ? [...a, { question_id: q.id, selected: sel }] : a }
-  const toggle = (id: string) => { if (fb || paused) return; setSel(q.qtype === 'multiple' ? (sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id]) : [id]) }
+  const toggle = (id: string) => { if (fb || paused || lockRef.current) return; setSel(q.qtype === 'multiple' ? (sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id]) : [id]) }
   async function validate() {
+    if (lockRef.current) return
     setBusy(true); setErr(''); const { data, error } = await sb.rpc('check_answer', { p_question: q.id, p_selected: sel, p_record: practice && !session }); setBusy(false)
     if (error) return setErr(error.message)
     setFb(data); setMood(data.is_correct ? 'happy' : 'sad')
     answers.current = [...answers.current.filter(x => x.question_id !== q.id), { question_id: q.id, selected: sel, ok: data.is_correct }]
   }
   function next() {
+    if (lockRef.current) return
     setMood('idle')
     if (!exam) { setFb(null); setSel([]); if (i + 1 >= quiz.questions.length) return void finish(); return setI(i + 1) }
     answers.current = withCurrent()
     if (i + 1 >= quiz.questions.length) { const un = quiz.questions.filter(x => !(answers.current.find(a => a.question_id === x.id)?.selected?.length)).length; if (confirm(un ? `Valider définitivement ? ${un} question(s) sans réponse compteront comme erreurs.` : 'Valider définitivement vos réponses ?')) finish(); return }
     setI(i + 1); setSel(answers.current.find(x => x.question_id === quiz.questions[i + 1].id)?.selected ?? [])
   }
-  function jump(k: number) { answers.current = withCurrent(); setI(k); setSel(answers.current.find(x => x.question_id === quiz.questions[k].id)?.selected ?? []) }
-  function prev() { answers.current = withCurrent(); setI(i - 1); setSel(answers.current.find(x => x.question_id === quiz.questions[i - 1].id)?.selected ?? []) }
+  function jump(k: number) {
+    if (lockRef.current) return answers.current = withCurrent(); setI(k); setSel(answers.current.find(x => x.question_id === quiz.questions[k].id)?.selected ?? []) }
+  function prev() {
+    if (lockRef.current) return answers.current = withCurrent(); setI(i - 1); setSel(answers.current.find(x => x.question_id === quiz.questions[i - 1].id)?.selected ?? []) }
   function start() { skipFirst.current = true; playList([quiz.intro_audio, quiz.questions[0]?.audio_path]); setPhase('play') }
   const mm = String(Math.max(0, Math.floor(left / 60))).padStart(2, '0') + ':' + String(Math.max(0, left % 60)).padStart(2, '0')
   const win = !!res && (res.passed ?? res.score_pct >= 70)
@@ -104,7 +122,7 @@ export default function Player({ quiz, practice = false, preview = false, back =
   if (phase === 'end' && res) return scene(<div className="grid gap-3 justify-items-center">
     {win && <div className="confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, k) => <i key={k} style={{ ['--l' as string]: `${(k * 37) % 100}%`, ['--h' as string]: (k * 47) % 360, ['--d' as string]: `${(k % 6) * .35}s` }} />)}</div>}
     <p className="gcount" style={slide ? { fontSize: 30, fontWeight: 900, color: win ? '#2fbf71' : '#e5383b' } : undefined}>{slide ? (res.passed ? 'ADMIS' : 'ÉCHOUÉ') : session ? 'ENTRAÎNEMENT TERMINÉ' : res.passed === null ? 'RÉSULTAT' : res.passed ? 'EXAMEN RÉUSSI' : 'EXAMEN NON RÉUSSI'}</p>
-    <p style={{ fontSize: 'clamp(54px,12vw,96px)', fontWeight: 900, color: win ? '#2fbf71' : '#e5383b', lineHeight: 1, animation: 'pop .6s ease both' }}>{slide ? `${res.correct} / ${res.total}` : `${res.score_pct} %`}</p>
+    <p style={{ fontSize: 'clamp(40px,10vh,84px)', fontWeight: 900, color: win ? '#2fbf71' : '#e5383b', lineHeight: 1, animation: 'pop .6s ease both' }}>{slide ? `${res.correct} / ${res.total}` : `${res.score_pct} %`}</p>
     <p className="gq" style={{ margin: 0 }}>{res.correct} bonnes · {res.wrong} mauvaises · {res.total} questions</p>
     {session && <p className="gq" style={{ margin: 0, fontSize: 20 }}>Score : {res.correct} / {res.total} · réussite : {res.score_pct} %</p>}
     {slide && <p className="gq" style={{ margin: 0, fontSize: 20 }}>{res.wrong} erreur{res.wrong > 1 ? 's' : ''} · limite : {maxErr} erreurs maximum</p>}{res.passed !== null && !slide && <p className="gcount">SEUIL {res.pass_score} %</p>}
@@ -117,22 +135,25 @@ export default function Player({ quiz, practice = false, preview = false, back =
       {d.options.map(o => { const good = d.correct_ids.includes(o.id), pick = d.selected.includes(o.id); return <p key={o.id} style={{ color: good ? '#1f9d55' : pick ? '#e5383b' : 'inherit' }}>{good ? '✓' : pick ? '✗' : '•'} {o.text}{pick ? ' (votre réponse)' : ''}</p> })}
       <p style={{ color: '#6b7280', fontSize: 14 }}>{d.is_correct ? 'Bonne réponse.' : 'Réponse incorrecte.'} {d.explanation}</p></div>)}</div>)
   const goodLetters = fb ? q.options.filter(o => fb.correct_ids.includes(o.id)).map(o => o.text).join(', ') : ''
-  return scene(<>
-    {exam && quiz.duration_min ? <span className="gcorner" role="timer">⏱ {mm}</span> : !exam && <button className="gcorner" onClick={() => setPaused(true)} aria-label="Pause">❚❚</button>}
-    <p className="gcount">{i + 1} / {quiz.questions.length}</p><div className="gbar"><i style={{ width: `${(i + (fb ? 1 : 0)) / quiz.questions.length * 100}%` }} /></div>{exam && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center', maxWidth: 560, margin: '0 auto 16px' }}>{quiz.questions.map((x, k) => { const a = k === i ? sel.length > 0 : answers.current.some(r => r.question_id === x.id && r.selected.length > 0); return <button key={x.id} type="button" onClick={() => jump(k)} aria-label={`Question ${k + 1}${a ? ' (répondue)' : ''}`} style={{ width: 34, height: 34, borderRadius: 12, border: 0, cursor: 'pointer', fontWeight: 800, background: k === i ? 'var(--accent)' : a ? '#c8f0d8' : '#fff', color: k === i ? '#fff' : '#27567f', boxShadow: '0 3px 0 rgba(0,0,0,.12)' }}>{k + 1}</button> })}</div>}
-    {q.image_path && <img src={q.image_path.startsWith('/') ? q.image_path : base + q.image_path} alt={isSlideQ ? 'Diapositive de la question : lisez les propositions A, B, C, D' : 'Illustration de la question'} style={isSlideQ ? { width: '100%', maxWidth: 780, margin: '0 auto 14px', borderRadius: 18, boxShadow: '0 6px 0 rgba(0,0,0,.1)' } : { maxHeight: 200, margin: '0 auto 14px', borderRadius: 20, objectFit: 'contain', maxWidth: '100%' }} />}
-    {isSlideQ ? <p className="gcount" key={q.id} style={{ marginBottom: 10 }}>{q.text.toUpperCase()}</p> : <h2 className="gq" key={q.id} style={{ animation: 'rise .4s ease both' }}>{q.text}</h2>}
-    {q.statement_text && <p style={{ maxWidth: 700, margin: '0 auto 10px', fontWeight: 700, color: '#33415c', whiteSpace: 'pre-line', fontSize: 15 }}>{q.statement_text}</p>}
-    {pauseCtl && <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>{pauseCtl}</div>}
-    {q.audio_text && <details style={{ marginBottom: 10, color: '#475569', fontSize: 14 }}><summary style={{ cursor: 'pointer' }}>Voir le texte de l’audio</summary><p>{q.audio_text}</p></details>}
-    {q.qtype === 'multiple' && <p className="gcount" style={{ marginBottom: 10 }}>{isSlideQ ? 'COCHEZ TOUTES LES LETTRES CORRECTES' : 'PLUSIEURS RÉPONSES POSSIBLES'}</p>}
+  const lockNote = locked ? <p className="gnote" role="status">🔊 Écoute l’énoncé : les réponses seront disponibles à la fin de l’audio.</p> : audioNote ? <p className="gnote warn" role="status">{audioNote}</p> : null
+  return scene(<div className="gq-wrap">
+    <div className="ghead"><span className="gcount">{i + 1} / {quiz.questions.length}</span><div className="gbar"><i style={{ width: `${(i + (fb ? 1 : 0)) / quiz.questions.length * 100}%` }} /></div>{pauseCtl}
+      {exam && quiz.duration_min ? <span className="gcorner" role="timer">⏱ {mm}</span> : !exam && <button className="gcorner" onClick={() => setPaused(true)} aria-label="Pause">❚❚</button>}</div>
+    {exam && <div className="gnav" role="group" aria-label="Navigation entre les questions">{quiz.questions.map((x, k) => { const a = k === i ? sel.length > 0 : answers.current.some(r => r.question_id === x.id && r.selected.length > 0); return <button key={x.id} type="button" disabled={locked} ref={el => { if (el && k === i) el.scrollIntoView({ inline: 'center', block: 'nearest' }) }} onClick={() => jump(k)} aria-label={`Question ${k + 1}${a ? ' (répondue)' : ''}`} className={`gchipn${k === i ? ' cur' : a ? ' ans' : ''}`}>{k + 1}</button> })}</div>}
+    {lockNote}
+    <div className="gstage">{q.image_path ? <img src={q.image_path.startsWith('/') ? q.image_path : base + q.image_path} alt={isSlideQ ? `${q.text} : lisez les propositions A, B, C, D` : 'Illustration de la question'} /> : <h2 className="gq" key={q.id}>{q.text}</h2>}</div>
+    {(q.statement_text || q.audio_text) && <div className="gdet">
+      {q.statement_text && <details className="gtxt"><summary>Voir le texte de la question</summary><p style={{ whiteSpace: 'pre-line' }}>{q.statement_text}</p></details>}
+      {q.audio_text && <details className="gtxt"><summary>Voir le texte de l’audio</summary><p>{q.audio_text}</p></details>}
+    </div>}
+    {q.qtype === 'multiple' && <p className="gcount">{isSlideQ ? 'COCHEZ TOUTES LES LETTRES CORRECTES' : 'PLUSIEURS RÉPONSES POSSIBLES'}</p>}
     <div className="gans" style={isSlideQ ? { gridTemplateColumns: 'repeat(4,1fr)', maxWidth: 520 } : undefined}>{q.options.map((o, k) => { const on = sel.includes(o.id), good = fb?.correct_ids.includes(o.id)
-      return <button key={o.id} type="button" disabled={!!fb} aria-pressed={on} onClick={() => toggle(o.id)} className={`gbtn${fb ? (good ? ' ok' : on ? ' ko' : '') : on ? ' sel' : ''}`} style={{ animation: `rise .4s ease ${k * .07}s both` }}>{q.qtype === 'multiple' ? (on ? '☑ ' : '☐ ') : ''}{o.text}</button> })}</div>
-    {fb && <div className="gfb"><span className={`gchip ${fb.is_correct ? 'ok' : 'ko'}`} role="status">{fb.is_correct ? 'Bravo !' : 'Oups !'}</span><p style={{ fontWeight: 900, color: fb.is_correct ? '#1f9d55' : '#e5383b' }}>{fb.is_correct ? 'Bonne réponse !' : 'Ce n’est pas la bonne réponse.'}</p>
-      {!fb.is_correct && <p style={{ fontWeight: 700, marginTop: 4 }}>Bonne réponse : {goodLetters}</p>}{fb.explanation && <p style={{ color: '#475569', marginTop: 4 }}>{fb.explanation}</p>}{PlayBtn(fb.correction_audio_path, 'Écouter la correction')}</div>}
-    {err && <p role="alert" style={{ color: '#e5383b', marginTop: 8 }}>{err}</p>}
-    <div className="gcta">{exam && i > 0 && <button className="gpill" onClick={prev}>Précédente</button>}
-      {!exam && !fb && <button className="gprimary" disabled={!sel.length || busy} onClick={validate}>Valider</button>}
-      {(exam || fb) && <button className="gprimary" disabled={busy} onClick={next}>{i + 1 >= quiz.questions.length ? (exam ? 'Terminer' : 'Résultat') : 'Suivant'}</button>}</div>
-    {paused && <div className="gpause"><div className="grid gap-4 justify-items-center"><p className="gq" style={{ margin: 0 }}>Pause</p><button className="gprimary" onClick={() => setPaused(false)}>Reprendre</button></div></div>}</>)
+      return <button key={o.id} type="button" disabled={!!fb || locked} aria-pressed={on} onClick={() => toggle(o.id)} className={`gbtn${fb ? (good ? ' ok' : on ? ' ko' : '') : on ? ' sel' : ''}`} style={{ animation: `rise .4s ease ${k * .05}s both` }}>{q.qtype === 'multiple' ? (on ? '☑ ' : '☐ ') : ''}{o.text}</button> })}</div>
+    {fb && <div className="gfb"><span className={`gchip ${fb.is_correct ? 'ok' : 'ko'}`} role="status">{fb.is_correct ? 'Bravo !' : 'Oups !'}</span><div><p style={{ fontWeight: 900, color: fb.is_correct ? '#1f9d55' : '#e5383b' }}>{fb.is_correct ? 'Bonne réponse !' : 'Ce n’est pas la bonne réponse.'}{!fb.is_correct && <span style={{ color: '#1f2a37' }}> Bonne réponse : {goodLetters}</span>}</p>
+      {fb.explanation && <p style={{ color: '#475569', fontSize: 14 }}>{fb.explanation}</p>}{PlayBtn(fb.correction_audio_path, 'Écouter la correction')}</div></div>}
+    {err && <p role="alert" style={{ color: '#e5383b' }}>{err}</p>}
+    <div className="gcta">{exam && i > 0 && <button className="gpill" disabled={locked} onClick={prev}>Précédente</button>}
+      {!exam && !fb && <button className="gprimary" disabled={!sel.length || busy || locked} onClick={validate}>Valider</button>}
+      {(exam || fb) && <button className="gprimary" disabled={busy || locked} onClick={next}>{i + 1 >= quiz.questions.length ? (exam ? 'Terminer' : 'Résultat') : 'Suivant'}</button>}</div>
+    {paused && <div className="gpause"><div className="grid gap-4 justify-items-center"><p className="gq" style={{ margin: 0 }}>Pause</p><button className="gprimary" onClick={() => setPaused(false)}>Reprendre</button></div></div>}</div>)
 }
