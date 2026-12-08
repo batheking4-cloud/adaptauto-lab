@@ -26,7 +26,7 @@ export default async function Diapo({ params, searchParams }: { params: Promise<
           return (<div key={q.id} className="glass p-4 grid gap-3 sm:grid-cols-[minmax(0,320px)_1fr]">
             <a href={q.image_path} target="_blank" rel="noreferrer"><img src={q.image_path} alt={`Question ${i + 1}`} loading="lazy" style={{ width: '100%', borderRadius: 14 }} /></a>
             <div className="grid gap-2 content-start"><p className="font-semibold">Question {i + 1} <span className="muted text-sm font-normal">· document {s.series} : <b>{doc || '—'}</b>{diff && <span style={{ color: '#ff9f0a' }}> · ⚠ différent (actuellement {cur})</span>}</span></p>
-              <div className="flex gap-3 flex-wrap">{['A', 'B', 'C', 'D'].map(L => <label key={L} className="flex items-center gap-2 font-semibold"><input type="checkbox" name={`a_${q.id}`} value={L} defaultChecked={cur.includes(L)} style={{ width: 22, height: 22 }} />{L}</label>)}</div>
+              <div className="flex gap-3 flex-wrap">{['A', 'B', 'C', 'D'].filter(L => (q.question_options as any[]).some(o => o.text === L)).map(L => <label key={L} className="flex items-center gap-2 font-semibold"><input type="checkbox" name={`a_${q.id}`} value={L} defaultChecked={cur.includes(L)} style={{ width: 22, height: 22 }} />{L}</label>)}</div>
               <textarea className="input" name={`e_${q.id}`} rows={2} defaultValue={q.explanation} placeholder="Explication ou observation (facultatif, affichée dans la correction)" /></div></div>) })}
         <button className="btn" style={{ width: 'fit-content' }}>Enregistrer les corrections</button></form></>)}
     <Link href="/admin/diapositives" className="back">← Toutes les diapositives</Link></>)

@@ -13,6 +13,7 @@ const STEPS: [string, string, string, string][] = [
   ['🪑', 'Ton numéro de place = ta diapositive', 'Chaque candidat a une place déterminée. La diapositive qu’il reçoit correspond à sa position : place n°7 = diapositive n°7.', 'info'],
   ['📚', 'Le déroulement des diapositives', 'Tu ne sais pas à l’avance laquelle te sera attribuée : tu dois maîtriser les 12 diapositives.', 'info'],
   ['📝', 'Nombre de questions par diapositive', 'Chaque diapositive comporte exactement 25 questions.', 'info'],
+  ['⏱️', 'Durée de l’épreuve : 15 minutes', 'Un chronomètre général démarre dès le début de l’examen. Il ne peut pas être arrêté (même si tu actualises la page ou mets l’audio en pause) et l’examen se termine automatiquement à 0.', 'must'],
   ['⚠️', 'Nombre de fautes autorisées', 'Tu peux faire au maximum 4 erreurs.', 'must'],
   ['🏁', 'Réussite ou échec', 'Admis : de 0 à 4 erreurs, soit au minimum 21 bonnes réponses sur 25. Échoué : dès 5 erreurs.', 'fail'],
 ]
