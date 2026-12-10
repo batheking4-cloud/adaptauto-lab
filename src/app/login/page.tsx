@@ -13,6 +13,7 @@ function Toast({ note, onClose }: { note: { t: 'ok' | 'err'; m: string } | null;
 export default function Login() {
   const router = useRouter(); const sb = createClient()
   const [mode, setMode] = useState<Mode>('login'); const [name, setName] = useState(''); const [phone, setPhone] = useState(''); const [email, setEmail] = useState(''); const [pw, setPw] = useState('')
+  useEffect(() => { if (new URLSearchParams(location.search).get('mode') === 'signup') setMode('signup') }, [])
   const [note, setNote] = useState<{ t: 'ok' | 'err'; m: string } | null>(null); const [busy, setBusy] = useState(false)
   const explain = (e: any): string => {
     const m = String(e?.message ?? ''), st = Number(e?.status ?? 0)
@@ -33,14 +34,14 @@ export default function Login() {
       if (res.error || !res.data?.session) { fail(explain(res.error ?? { message: 'Aucune session reçue.' })); return setBusy(false) }
       const prof = await sb.from('profiles').select('role').eq('id', res.data.user.id).single()
       if (prof.error || !prof.data) { await sb.auth.signOut(); fail('votre profil n’a pas pu être chargé (serveur indisponible ou compte incomplet).'); return setBusy(false) }
-      setNote({ t: 'ok', m: 'Connexion réussie. Bienvenue !' }); setTimeout(() => { router.replace('/'); router.refresh() }, 900); return
+      setNote({ t: 'ok', m: 'Connexion réussie. Bienvenue !' }); setTimeout(() => { router.replace('/espace'); router.refresh() }, 900); return
     }
     if (mode === 'signup') {
       if (pw.length < 8) { setNote({ t: 'err', m: '✗ Inscription impossible : 8 caractères minimum pour le mot de passe.' }); return setBusy(false) }
       if (!/^\+?[0-9][0-9 ]{7,17}$/.test(phone.trim())) { setNote({ t: 'err', m: '✗ Inscription impossible : numéro WhatsApp invalide (ex. +221 77 000 00 00).' }); return setBusy(false) }
       const { data, error } = await sb.auth.signUp({ email, password: pw, options: { data: { full_name: name, phone }, emailRedirectTo: `${location.origin}/auth/callback` } })
       if (error) { setNote({ t: 'err', m: `✗ Inscription impossible : ${error.message}` }); return setBusy(false) }
-      if (data.session) { setNote({ t: 'ok', m: '✓ Compte créé. Redirection…' }); setTimeout(() => { router.replace('/'); router.refresh() }, 900); return }
+      if (data.session) { setNote({ t: 'ok', m: '✓ Compte créé. Redirection…' }); setTimeout(() => { router.replace('/espace'); router.refresh() }, 900); return }
       setNote({ t: 'ok', m: '✓ Compte créé. Vérifiez votre e-mail pour confirmer, puis connectez-vous.' }); return setBusy(false)
     }
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/auth/callback?next=/reset-password` })

@@ -10,11 +10,12 @@ const P: Record<string, React.ReactNode> = {
   redo: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></>, users: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M17 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6" /></>,
   file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></>, mic: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></>,
   sliders: <><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></>,
+  globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>,
   out: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></>,
 }
 export const Ico = ({ k, size = 22 }: { k: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{P[k]}</svg>
 const STUDENT: [string, string, string][] = [['Accueil', '/eleve', 'home'], ['Cours', '/eleve/cours', 'book'], ['Examen blanc', '/eleve/examen-ecrit', 'exam'], ['S’entraîner', '/eleve/s-entrainer', 'target'], ['Résultats', '/eleve/resultats', 'chart'], ['Mes erreurs', '/eleve/erreurs', 'redo']]
-const ADMIN: [string, string, string][] = [['Tableau de bord', '/admin', 'home'], ['Élèves', '/admin/eleves', 'users'], ['Examens', '/admin/q/examens', 'exam'], ['Cours', '/admin/cours', 'book'], ['Examen écrit', '/admin/diapositives', 'file'], ['MIXAGE', '/admin/mixage', 'mic'], ['Réglages', '/admin/reglages', 'sliders']]
+const ADMIN: [string, string, string][] = [['Tableau de bord', '/admin', 'home'], ['Élèves', '/admin/eleves', 'users'], ['Examens', '/admin/q/examens', 'exam'], ['Cours', '/admin/cours', 'book'], ['Examen écrit', '/admin/diapositives', 'file'], ['MIXAGE', '/admin/mixage', 'mic'], ['Site public', '/admin/site', 'globe'], ['Réglages', '/admin/reglages', 'sliders']]
 export default function Shell({ role, name, avatar, children }: { role: 'admin' | 'student'; name: string; avatar: string | null; children: React.ReactNode }) {
   const p = usePathname() ?? ''
   if (p.startsWith('/eleve/jouer') || p.startsWith('/eleve/erreurs') || p.startsWith('/eleve/s-entrainer/jouer')) return <>{children}</>

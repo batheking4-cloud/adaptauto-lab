@@ -7,5 +7,5 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (<>
     <Shell role="admin" name={profile.full_name || 'Administrateur'} avatar={profile.avatar_path ?? null}><div className="grid gap-5 max-w-6xl"><BackButton />{children}</div></Shell>
     <TabBar items={[['Accueil', '/admin', '🏠'], ['Élèves', '/admin/eleves', '🎓'], ['Examen', '/admin/diapositives', '📝'], ['MIXAGE', '/admin/mixage', '🔊']]}
-      more={[['Examens blancs', '/admin/q/examens'], ['Cours (apprentissage)', '/admin/cours'], ['Réglages', '/admin/reglages']]} /></>)
+      more={[['Examens blancs', '/admin/q/examens'], ['Cours (apprentissage)', '/admin/cours'], ['Site public', '/admin/site'], ['Réglages', '/admin/reglages']]} /></>)
 }
