@@ -20,11 +20,11 @@ export default function Shell({ role, name, avatar, children }: { role: 'admin' 
   const p = usePathname() ?? ''
   if (p.startsWith('/eleve/jouer') || p.startsWith('/eleve/erreurs') || p.startsWith('/eleve/s-entrainer/jouer')) return <>{children}</>
   const items = role === 'admin' ? ADMIN : STUDENT, home = items[0][1]
-  return (<div className="shell">
+  return (<div className={`shell${role === 'admin' ? ' admin' : ''}`}>
     <aside className="rail" aria-label="Navigation principale">
       <Link href={home} aria-label="Accueil ADAPT’AUTO"><Logo round height={48} /></Link>
-      <nav>{items.map(([l, h, k], i) => { const on = i === 0 ? p === h : p.startsWith(h); return <Link key={h} href={h} className={`ric${on ? ' on' : ''}`} title={l} aria-label={l} aria-current={on ? 'page' : undefined}><Ico k={k} /></Link> })}</nav>
-      <form action="/auth/signout" method="post" className="rail-out"><button className="ric" title="Se déconnecter" aria-label="Se déconnecter"><Ico k="out" /></button></form>
+      <nav>{items.map(([l, h, k], i) => { const on = i === 0 ? p === h : p.startsWith(h); return <Link key={h} href={h} className={`ric lbl${on ? ' on' : ''}`} title={l} aria-label={l} aria-current={on ? 'page' : undefined}><Ico k={k} /><span>{l}</span></Link> })}</nav>
+      <form action="/auth/signout" method="post" className="rail-out"><button className="ric lbl" title="Se déconnecter" aria-label="Se déconnecter"><Ico k="out" /><span>Se déconnecter</span></button></form>
     </aside>
     <div className="shell-main">
       <div className="topuser"><span style={{ textAlign: 'right' }}><b>{name}</b><small>{role === 'admin' ? 'Administrateur' : 'Élève'}</small></span><Avatar path={avatar} name={name} size={44} /></div>

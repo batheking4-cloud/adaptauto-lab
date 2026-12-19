@@ -13,7 +13,6 @@ function Toast({ note, onClose }: { note: { t: 'ok' | 'err'; m: string } | null;
 export default function Login() {
   const router = useRouter(); const sb = createClient()
   const [mode, setMode] = useState<Mode>('login'); const [name, setName] = useState(''); const [phone, setPhone] = useState(''); const [email, setEmail] = useState(''); const [pw, setPw] = useState('')
-  useEffect(() => { if (new URLSearchParams(location.search).get('mode') === 'signup') setMode('signup') }, [])
   const [note, setNote] = useState<{ t: 'ok' | 'err'; m: string } | null>(null); const [busy, setBusy] = useState(false)
   const explain = (e: any): string => {
     const m = String(e?.message ?? ''), st = Number(e?.status ?? 0)
@@ -71,7 +70,7 @@ export default function Login() {
           <button className="btn" disabled={busy}>{busy ? 'Un instant…' : mode === 'login' ? 'Se connecter' : mode === 'signup' ? 'Créer mon compte' : 'Envoyer le lien'}</button>
           <div className="grid gap-2 justify-items-center">{mode === 'login' && <button type="button" className="link" style={{ textDecoration: 'underline', color: 'var(--muted)' }} onClick={() => { setMode('forgot'); setNote(null) }}>Mot de passe oublié ?</button>}
             {mode !== 'login' && <button type="button" className="link" onClick={() => { setMode('login'); setNote(null) }}>← Retour à la connexion</button>}</div></div>
-        <div className="grid gap-3 justify-items-center">{mode === 'login' && <p className="muted text-sm">Pas encore de compte ? <button type="button" className="link" style={{ textDecoration: 'underline' }} onClick={() => { setMode('signup'); setNote(null) }}>Créer un compte</button></p>}<div className="home" /></div>
+        <div className="grid gap-3 justify-items-center">{mode === 'login' && <p className="muted text-sm text-center">Pas encore élève ? L’inscription se fait à l’agence : <a className="link" style={{ textDecoration: 'underline' }} href="/#contact">prendre rendez-vous</a>.</p>}<div className="home" /></div>
       </form>
     </div></div>)
 }

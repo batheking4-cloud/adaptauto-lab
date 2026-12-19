@@ -62,6 +62,9 @@ export default function Player({ quiz, practice = false, preview = false, back =
     queue.current = list.slice(1); playSrc(a, list[0])
   }
   const stopAudio = () => { queue.current = []; aud.current?.pause(); setAudioState('none'); clearTimeout(watchdog.current) }
+  const navRef = useRef<HTMLDivElement>(null)
+  // Centre la pastille de la question courante UNIQUEMENT dans la barre de navigation (jamais dans la page ni dans la carte)
+  useEffect(() => { const n = navRef.current, c = n?.querySelector<HTMLElement>('[data-cur]'); if (n && c && n.scrollWidth > n.clientWidth + 1) n.scrollTo({ left: c.offsetLeft - n.clientWidth / 2 + c.offsetWidth / 2, behavior: 'smooth' }) }, [i, phase])
   const togglePause = () => { const a = aud.current; if (!a) return; if (a.paused) a.play().catch(() => failCurrent()); else a.pause() }
   const PlayBtn = (path: string | null | undefined, label: string) => path ? <button type="button" className="gpill" onClick={() => playList([path])}>🔊 {label}</button> : null
   const pauseCtl = audioState !== 'none' ? <button type="button" className="gpill" onClick={togglePause} aria-label={audioState === 'playing' ? 'Mettre l’audio en pause' : 'Reprendre l’audio'}>{audioState === 'playing' ? '⏸ Pause audio' : '▶ Reprendre l’audio'}</button> : null
@@ -144,7 +147,7 @@ export default function Player({ quiz, practice = false, preview = false, back =
   return scene(<div className="gq-wrap">
     <div className="ghead"><span className="gcount">{i + 1} / {quiz.questions.length}</span><div className="gbar"><i style={{ width: `${(i + (fb ? 1 : 0)) / quiz.questions.length * 100}%` }} /></div>{pauseCtl}
       {exam && quiz.duration_min ? <span className={`gcorner gtimer${left <= 120 ? ' low' : ''}`} role="timer" aria-label="Temps restant">⏱ {mm}</span> : !exam && <button className="gcorner" onClick={() => setPaused(true)} aria-label="Pause">❚❚</button>}</div>
-    {exam && <div className="gnav" role="group" aria-label="Navigation entre les questions">{quiz.questions.map((x, k) => { const a = k === i ? sel.length > 0 : answers.current.some(r => r.question_id === x.id && r.selected.length > 0); return <button key={x.id} type="button" disabled={locked} ref={el => { if (el && k === i) el.scrollIntoView({ inline: 'center', block: 'nearest' }) }} onClick={() => jump(k)} aria-label={`Question ${k + 1}${a ? ' (répondue)' : ''}`} className={`gchipn${k === i ? ' cur' : a ? ' ans' : ''}`}>{k + 1}</button> })}</div>}
+    {exam && <div className="gnav" ref={navRef} role="group" aria-label="Navigation entre les questions">{quiz.questions.map((x, k) => { const a = k === i ? sel.length > 0 : answers.current.some(r => r.question_id === x.id && r.selected.length > 0); return <button key={x.id} type="button" disabled={locked} data-cur={k === i ? '1' : undefined} onClick={() => jump(k)} aria-label={`Question ${k + 1}${a ? ' (répondue)' : ''}`} className={`gchipn${k === i ? ' cur' : a ? ' ans' : ''}`}>{k + 1}</button> })}</div>}
     {lockNote}
     <div className="gstage">{q.image_path ? <img src={q.image_path.startsWith('/') ? q.image_path : base + q.image_path} alt={isSlideQ ? `${q.text} : lisez les propositions A, B, C, D` : 'Illustration de la question'} /> : <h2 className="gq" key={q.id}>{q.text}</h2>}</div>
     {(q.statement_text || q.audio_text) && <div className="gdet">
