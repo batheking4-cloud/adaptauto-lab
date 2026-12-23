@@ -1,4 +1,4 @@
-# ADAPT'AUTO LAB — Phase 1
+# AUTO’NOMIE LAB — Phase 1
 
 ## 1. Base de données (Supabase)
 1. Supabase → SQL Editor → New query : collez tout `supabase/01_phase1.sql` → Run.
