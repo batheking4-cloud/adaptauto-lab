@@ -1,5 +1,8 @@
 // Logo : « round » = cadre circulaire entièrement rempli par le dessin ; sinon cadrage serré sans marge. Le favicon (/logo.png) n'est jamais touché.
 export default function Logo({ height = 48, float = false, round = false }: { height?: number; float?: boolean; round?: boolean }) {
   if (round) return <span className={`logo-round${float ? ' logo-float' : ''}`} style={{ width: height, height }}><img src="/logo-rond.png" alt="AUTO’NOMIE" width={height} height={height} /></span>
-  return <span className={`logo-wrap${float ? ' logo-float' : ''}`}><span className="logo-anim" style={{ width: Math.round(height * 905 / 810), height }}><img src="/logo-route.png" alt="AUTO’NOMIE – École de conduite" /><img className="logo-car" src="/logo-voiture.png" alt="" aria-hidden="true" /></span></span>
+  return <span className={`logo-wrap${float ? ' logo-float' : ''}`}><span className="logo-anim" style={{ width: Math.round(height * 905 / 810), height }}><img src="/logo-route.png" alt="AUTO’NOMIE – École de conduite" /><svg className="logo-loop" viewBox="0 0 905 810" aria-hidden="true"><g>
+<animateMotion dur="7s" repeatCount="indefinite" rotate="auto" calcMode="linear" path="M485 45 L790 590 L990 945 M-80 945 L120 590 L415 45 Q450 5 485 45" keyPoints="0;.38;.5;.5;.62;.95;1" keyTimes="0;.36;.48;.52;.62;.94;1" />
+<g><animateTransform attributeName="transform" type="scale" dur="7s" repeatCount="indefinite" values=".55;1.25;1.6;1.6;1.25;.55;.55" keyTimes="0;.36;.48;.52;.62;.94;1" />
+<rect x="-42" y="-23" width="84" height="46" rx="18" fill="#00c862" stroke="#fff" strokeWidth="5" /><rect x="0" y="-16" width="20" height="32" rx="7" fill="#08130d" /></g></g></svg><img className="logo-car" src="/logo-voiture.png" alt="" aria-hidden="true" /></span></span>
 }

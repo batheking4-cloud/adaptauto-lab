@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import Logo from '@/components/Logo'
-import RoadScene from '@/components/RoadScene'
 type Mode = 'login' | 'signup' | 'forgot'
 function Toast({ note, onClose }: { note: { t: 'ok' | 'err'; m: string } | null; onClose: () => void }) {
   useEffect(() => { if (!note || note.t === 'ok') return; const t = setTimeout(onClose, 8000); return () => clearTimeout(t) }, [note])
@@ -55,7 +54,7 @@ export default function Login() {
           <p className="kick">Apprentissage du Code de la route</p><h2>La conduite accessible à tous.</h2>
           <p className="lead">Cours, entraînement avec correction immédiate et examens blancs pour préparer le Code de la route à votre rythme.</p>
           <div className="flex flex-wrap gap-3">{[['📚', 'Cours et parcours'], ['🎯', 'S’entraîner avec correction'], ['📝', 'Examens blancs'], ['🔊', 'Audio et accessibilité']].map(([i, l], k) => <span key={l} className="hpill" style={{ animationDelay: `${k * .6}s` }}><span aria-hidden="true">{i}</span>{l}</span>)}</div></div>
-        <RoadScene /></div>
+        </div>
       <form onSubmit={submit} className="phone" aria-label={title}>
         <div className="notch" />
         <div className="grid gap-5 justify-items-center py-3">

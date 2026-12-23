@@ -357,3 +357,28 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--acce
 .logo-anim .logo-car{position:absolute;left:56.35%;top:26.8%;width:19.23%;height:auto;animation:logodrive 6s ease-in-out infinite}
 @keyframes logodrive{0%,15%{transform:none;opacity:1}45%{transform:translate(-64%,-165%) scale(.25);opacity:0}46%{transform:translate(71%,244%) scale(1.7);opacity:0}60%{opacity:1}80%,100%{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.logo-anim .logo-car{animation:none}}
+
+/* ===== Lot 7 : style Tesla, noir / blanc / vert ===== */
+:root,[data-mode="dark"]{--bg:#000;--text:#fff;--muted:#a2a3a5;--line:rgba(255,255,255,.14);--surf:#141416}
+[data-mode="light"]{--bg:#fff;--text:#171a20;--muted:#5c5e62;--line:rgba(0,0,0,.12);--surf:#f4f4f4}
+:root{--out:none;--out-h:none;--in:inset 0 0 0 1px var(--line);--glass:var(--surf)}
+.shell,.shell.admin{background:var(--bg)}
+.shell .glass,.shell.admin .glass,.shell.admin .gl,[data-mode="light"] .shell .glass{background:var(--surf);border:0;box-shadow:none;border-radius:8px;backdrop-filter:none}
+.shell a.glass:hover,.shell.admin .gl:hover{box-shadow:inset 0 0 0 1px var(--accent);translate:none}
+.shell .btn,.shell.admin .btn{border-radius:4px;box-shadow:none;text-transform:none}.shell .btn:hover,.shell.admin .btn:hover{transform:none;filter:brightness(1.12)}
+.shell .input,.shell.admin .input{border-radius:4px;box-shadow:var(--in)}
+.shell h1,.shell h2{font-weight:600;letter-spacing:-.02em}
+.shell table{width:100%;border-collapse:collapse}.shell th,.shell td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+.tabbar{left:0;right:0;bottom:0;border-radius:0;padding-bottom:calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:none}.tabbar>*{border-radius:4px}.tabbar>.on{box-shadow:none}
+@media(min-width:1024px){.shell,.shell.admin{grid-template-columns:232px 1fr}.rail{align-items:stretch;padding:18px 12px;border-right:1px solid var(--line)}
+.rail .ric.lbl,.rail:hover .ric.lbl,.rail:focus-within .ric.lbl{width:100%;border:0;border-radius:4px;background:transparent;color:var(--muted);box-shadow:none;transform:none}
+.rail .ric.lbl>span{opacity:1}.rail nav .ric.lbl:hover,.rail .rail-out .ric.lbl:hover{background:var(--surf);color:var(--text)}.rail nav .ric.lbl.on{background:var(--surf);color:var(--text)}}
+.logo-anim .logo-car{display:none;animation:none}.logo-loop{position:absolute;inset:0;width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){.logo-loop{display:none}.logo-anim .logo-car{display:block}}
+@media(max-width:760px){.reveal{opacity:1;transform:none}.zimg{min-height:80px;height:auto}
+.gstage{min-height:220px}.gstage img{position:static;width:100%;height:auto;max-height:46vh}}
+a.link,.back,a.link:hover,.back:hover{box-shadow:inset 0 0 0 1px var(--line);border-radius:4px}
+.homelink{position:fixed;z-index:50;left:12px;top:calc(12px + env(safe-area-inset-top));padding:8px 14px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;text-decoration:none}
+@media(max-width:420px){.mtop b{display:none}}
+.groad,.gcar,.gsign{display:none}
+@media(max-width:1023px){.hero.hidden{display:none}}

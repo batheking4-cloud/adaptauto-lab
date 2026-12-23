@@ -7,8 +7,16 @@ import MiniMap from './MiniMap'
 const v = (o: Record<string, string | number>) => o as unknown as React.CSSProperties
 const NOPRICE = 'Tarif à confirmer auprès de l’agence'
 function Car() {
-  return (<div className="sx-carbox"><img className="sx-body" src="/eos/side.webp" alt="Volkswagen EOS, vue de profil" width={656} height={227} />
+  return (<div className="sx-carbox"><img loading="eager" className="sx-body" src="/eos/side.webp" alt="Volkswagen EOS, vue de profil" width={656} height={227} />
     <img className="sx-wheel w1" src="/eos/wheel.webp" alt="" width={74} height={74} aria-hidden="true" /><img className="sx-wheel w2" src="/eos/wheel.webp" alt="" width={74} height={74} aria-hidden="true" /></div>)
+}
+const DEMO: [string, string, string][] = [['Cours', 'STOP', 'Je marque l’arrêt, puis je cède le passage.'], ['Quiz', '50', 'Vitesse maximale : 50 km/h.'], ['Examen blanc', '!', 'Danger : je ralentis et j’observe.']]
+function Trailer() {
+  const [i, setI] = useState(0), [tab, sign, text] = DEMO[i]
+  return (<section className="sx-trailer" id="espace"><h2>Votre cockpit d’apprentissage</h2>
+    <div className="tabs" role="tablist">{DEMO.map((d, n) => <button key={d[0]} type="button" role="tab" aria-selected={n === i} onClick={() => setI(n)}>{d[0]}</button>)}</div>
+    <div className="screen" key={tab}><b className={`sign s${i}`}>{sign}</b><p>{text}</p></div>
+    <a className="sx-pill pri" href="/login">Ouvrir mon espace</a></section>)
 }
 export default function SiteStory({ content: c, photos, mediaBase }: { content: SiteContent; photos: Photo[]; mediaBase: string }) {
   const root = useRef<HTMLDivElement>(null), [light, setLight] = useState<number | null>(null), [reg, setReg] = useState(false), [placeSel, setPlaceSel] = useState<string | null>(null), [dark, setDark] = useState(true)
@@ -27,13 +35,14 @@ export default function SiteStory({ content: c, photos, mediaBase }: { content: 
       <div className="sx-sky" /><div className="sx-sun" /><div className="sx-cloud c1" /><div className="sx-cloud c2" /><div className="sx-hills" />
       <div className="sx-copy"><p className="sx-eyebrow">AUTO-ÉCOLE MODERNE ET INCLUSIVE</p><h1>{c.hero.title}</h1><p className="sx-sub">{c.hero.subtitle}</p>
         <div className="sx-cta"><a className="sx-pill pri" href="#vehicule">Découvrir</a><button type="button" className="sx-pill" onClick={() => setReg(true)}>S’inscrire</button></div></div>
-      <div className="sx-road"><i className="sx-lane" /></div><div className="sx-car"><Car /><i className="sx-shadow" /></div><div className="sx-hint" aria-hidden="true">Faites défiler ↓</div>
+      <div className="sx-feu" aria-hidden="true"><i /><i /><i /></div><div className="sx-road"><i className="sx-lane" /></div><div className="sx-car"><Car /><i className="sx-shadow" /></div><div className="sx-hint" aria-hidden="true">Faites défiler ↓</div>
     </div></section>
+    <Trailer />
     {/* 2 · LA VOLKSWAGEN EOS */}
     <section id="vehicule" className="sx-scene sx-tour" data-scene><div className="sx-stick">
       <div className="sx-spot" />
       <header className="sx-tourhead"><p className="sx-eyebrow">NOTRE VOITURE OFFICIELLE</p><h2>{c.vehicle.title}</h2><p>{c.vehicle.text}</p></header>
-      <div className="sx-views"><img className="sx-v side" src="/eos/side.webp" alt="Volkswagen EOS, vue de profil" width={656} height={227} /><img className="sx-v front" src="/eos/front.webp" alt="Volkswagen EOS, vue de face" width={499} height={387} /><img className="sx-v rear" src="/eos/rear.webp" alt="Volkswagen EOS, vue arrière" width={471} height={385} /></div>
+      <div className="sx-views"><img loading="eager" className="sx-v side" src="/eos/side.webp" alt="Volkswagen EOS, vue de profil" width={656} height={227} /><img loading="eager" className="sx-v front" src="/eos/front.webp" alt="Volkswagen EOS, vue de face" width={499} height={387} /><img loading="eager" className="sx-v rear" src="/eos/rear.webp" alt="Volkswagen EOS, vue arrière" width={471} height={385} /></div>
       <div className="sx-labels" aria-hidden="true"><span className="l1">Vue de profil</span><span className="l2">Vue de face</span><span className="l3">Vue arrière</span></div>
       <ul className="sx-feats">{feats.map((f, i) => <li key={i} style={v({ '--s': (i / feats.length).toFixed(3), '--e': ((i + 1) / feats.length).toFixed(3) })}>{f}</li>)}</ul>
       <div className="sx-prog" aria-hidden="true"><i /></div>
@@ -54,7 +63,7 @@ export default function SiteStory({ content: c, photos, mediaBase }: { content: 
       {P.info && <p className="sx-note" data-reveal>{P.info}</p>}<div data-reveal><button type="button" className="sx-pill pri" onClick={() => setReg(true)}>Prendre rendez-vous</button></div></section>}
     {/* 6 · PARCOURS */}
     <section id="parcours" className="sx-scene sx-path" data-scene><div className="sx-stick"><header className="sx-sechead"><p className="sx-eyebrow">VOTRE PARCOURS</p><h2>De l’inscription au permis</h2></header>
-      <div className="sx-line"><i className="bar" /><div className="sx-mcar"><Car /></div></div>
+      <div className="sx-line"><i className="bar" /><div className="sx-mcar"><img src="/eos/front.webp" alt="" width={499} height={387} /></div></div>
       <ol className="sx-steps">{c.steps.map((s, i) => <li key={s.id ?? i} style={v({ '--t': ((i + .5) / c.steps.length).toFixed(3) })}><b>{i + 1}</b><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>
       <div className="sx-final"><button type="button" className="sx-pill pri" onClick={() => setReg(true)}>S’inscrire</button></div></div></section>
     {/* 7 · TARIFS DÉTAILLÉS */}
@@ -77,7 +86,7 @@ export default function SiteStory({ content: c, photos, mediaBase }: { content: 
         <MiniMap dark={dark} height={420} label="Carte des lieux" markers={mapped.map(p => ({ id: p.id, lat: p.pt!.lat, lng: p.pt!.lng, label: p.name, sub: p.address, n: p.n }))} selected={placeSel} onSelect={setPlaceSel} /></div></section>}
     {/* 10 · GALERIE */}
     <section id="galerie" className="sx-block"><header className="sx-sechead" data-reveal><p className="sx-eyebrow">GALERIE</p><h2>La vie à l’auto-école</h2></header>
-      {photos.length ? <div className="sx-gal">{photos.map((p, i) => <button key={p.id} type="button" className="sx-ph" data-reveal onClick={() => setLight(i)} aria-label={`Agrandir la photo${p.caption ? ' : ' + p.caption : ''}`}><img src={ph(p)} alt={p.caption || 'Photo de l’auto-école'} loading="lazy" decoding="async" />{p.caption && <span>{p.caption}</span>}</button>)}</div>
+      {photos.length ? <div className="sx-gal">{photos.map((p, i) => <button key={p.id} type="button" className="sx-ph" onClick={() => setLight(i)} aria-label={`Agrandir la photo${p.caption ? ' : ' + p.caption : ''}`}><img src={ph(p)} alt={p.caption || 'Photo de l’auto-école'} loading="eager" decoding="async" />{p.caption && <span>{p.caption}</span>}</button>)}</div>
         : <p className="sx-empty" data-reveal>La galerie de l’auto-école est en préparation : les photos arrivent bientôt.</p>}</section>
     {/* 11 · CONTACT : prendre rendez-vous */}
     <section id="contact" className="sx-block sx-contact"><header className="sx-sechead" data-reveal><p className="sx-eyebrow">CONTACT</p><h2>Prenons rendez-vous</h2><p>{c.appointment.text}</p></header>

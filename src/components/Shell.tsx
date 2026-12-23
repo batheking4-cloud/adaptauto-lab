@@ -24,11 +24,12 @@ export default function Shell({ role, name, avatar, children }: { role: 'admin' 
     <aside className="rail" aria-label="Navigation principale">
       <Link href={home} aria-label="Accueil AUTO’NOMIE"><Logo round height={48} /></Link>
       <nav>{items.map(([l, h, k], i) => { const on = i === 0 ? p === h : p.startsWith(h); return <Link key={h} href={h} className={`ric lbl${on ? ' on' : ''}`} title={l} aria-label={l} aria-current={on ? 'page' : undefined}><Ico k={k} /><span>{l}</span></Link> })}</nav>
-      <form action="/auth/signout" method="post" className="rail-out"><button className="ric lbl" title="Se déconnecter" aria-label="Se déconnecter"><Ico k="out" /><span>Se déconnecter</span></button></form>
+      <Link href="/" className="ric lbl rail-out" title="Site d’accueil"><Ico k="globe" /><span>Site d’accueil</span></Link>
+      <form action="/auth/signout" method="post" ><button className="ric lbl" title="Se déconnecter" aria-label="Se déconnecter"><Ico k="out" /><span>Se déconnecter</span></button></form>
     </aside>
     <div className="shell-main">
       <div className="topuser"><span style={{ textAlign: 'right' }}><b>{name}</b><small>{role === 'admin' ? 'Administrateur' : 'Élève'}</small></span><Avatar path={avatar} name={name} size={44} /></div>
-      <div className="mtop"><Logo round height={38} /><span className="flex items-center gap-2"><b className="text-sm">{name}</b><Avatar path={avatar} name={name} size={36} /></span></div>
+      <div className="mtop"><Logo round height={38} /><span className="flex items-center gap-2"><Link href="/" className="back" aria-label="Site d’accueil"><Ico k="globe" size={16} />Accueil</Link><b className="text-sm">{name}</b><Avatar path={avatar} name={name} size={36} /></span></div>
       {children}
     </div></div>)
 }

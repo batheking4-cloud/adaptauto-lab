@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 function Reveal({ children }: { children: React.ReactNode }) {
   const r = useRef<HTMLDivElement>(null); const [on, setOn] = useState(false)
-  useEffect(() => { const el = r.current; if (!el) return; const io = new IntersectionObserver(e => { if (e[0].isIntersecting) { setOn(true); io.disconnect() } }, { threshold: .08 }); io.observe(el); return () => io.disconnect() }, [])
+  useEffect(() => { const el = r.current; if (!el) return; const io = new IntersectionObserver(e => { if (e[0].isIntersecting) { setOn(true); io.disconnect() } }, { threshold: 0 }); io.observe(el); return () => io.disconnect() }, [])
   return <div ref={r} className={`reveal${on ? ' in' : ''}`}>{children}</div>
 }
 function Quiz({ b, report, review }: { b: any; report: (ok: boolean) => void; review: () => void }) {
@@ -27,7 +27,7 @@ function Block({ b, zoom, report, review }: { b: any; zoom: (s: string) => void;
     case 'ol': return <ol className="grid gap-2">{b.x.map((x: string, i: number) => <li key={i} className="flex gap-3"><b style={{ color: 'var(--accent)', minWidth: 24 }}>{i + 1}.</b><span>{x}</span></li>)}</ol>
     case 'key': return <div className="keybox"><p className="text-xs muted" style={{ letterSpacing: '.1em' }}>💡 À RETENIR</p><p className="font-semibold" style={{ lineHeight: 1.6 }}>{b.x}</p></div>
     case 'def': return <div className="grid gap-2">{b.x.map((d: string[], i: number) => <details key={i} className="glass p-4 acc"><summary><span>{d[0]}</span><span>▾</span></summary><p className="muted" style={{ lineHeight: 1.7, padding: '4px 4px 6px' }}>{d[1]}</p></details>)}</div>
-    case 'img': return <figure className="grid gap-2"><img className="zimg" src={b.src} alt={b.cap || 'Illustration du cours'} loading="lazy" onClick={() => zoom(b.src)} />{b.cap && <figcaption className="muted text-sm text-center">🔍 {b.cap} (touchez pour agrandir)</figcaption>}</figure>
+    case 'img': return <figure className="grid gap-2"><img className="zimg" src={b.src} alt={b.cap || 'Illustration du cours'} loading="eager" decoding="async" onClick={() => zoom(b.src)} />{b.cap && <figcaption className="muted text-sm text-center">🔍 {b.cap} (touchez pour agrandir)</figcaption>}</figure>
     case 'tbl': return <div className="tblwrap"><table><thead><tr>{b.h.map((h: string, i: number) => <th key={i}>{h}</th>)}</tr></thead><tbody>{b.r.map((r: string[], i: number) => <tr key={i}>{r.map((c, j) => <td key={j} style={j === 0 ? { fontWeight: 600 } : {}}>{c}</td>)}</tr>)}</tbody></table></div>
     case 'cmp': return <div className="grid gap-3 sm:grid-cols-2">{[b.l, b.r].map((c: string[], i: number) => <div key={i} className="glass p-5 grid gap-2"><p className="font-semibold" style={{ color: 'var(--accent)' }}>{c[0]}</p><p style={{ lineHeight: 1.6 }}>{c[1]}</p></div>)}</div>
     case 'flip': return <Flip b={b} />
