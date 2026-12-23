@@ -4,7 +4,7 @@ import { requireRole } from '@/lib/auth'
 import { deleteQuiz } from '../../quizActions'
 export default async function List({ params }: { params: Promise<{ kind: string }> }) {
   const { kind } = await params; if (kind !== 'examens') notFound()
-  const { sb } = await requireRole('admin'); const k = kind === 'jeux' ? 'game' : 'exam'
+  const { sb } = await requireRole('admin'); const k: string = 'exam'
   const { data } = await sb.from('quizzes').select('id, title, category, status, is_demo').eq('kind', k).order('created_at', { ascending: false })
   return (<>
     <div className="flex items-center justify-between gap-3 flex-wrap"><h1 className="text-3xl font-semibold tracking-tight">{k === 'game' ? 'Mini-jeux' : 'Examens blancs'}</h1>

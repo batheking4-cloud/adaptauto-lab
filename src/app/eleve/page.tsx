@@ -1,3 +1,4 @@
+import StudentDocs from '@/components/StudentDocs'
 import Link from 'next/link'
 import { requireRole } from '@/lib/auth'
 import { Ring, Bars, lastDays } from '@/components/Viz'
@@ -57,5 +58,5 @@ export default async function Eleve() {
         <div className="snapc"><div className="glass p-5 grid gap-3"><div><p className="muted text-sm">Mon activité</p><p className="text-4xl font-semibold">{a.length}<span className="muted text-base font-normal"> parties</span></p></div><Bars data={days} /></div></div></div>
       <div className="secthead"><h2 className="font-semibold">Accès rapide</h2></div>
       <div className="grid grid-cols-2 gap-3">{[['📝', 'Examen blanc', '/eleve/examen-ecrit'], ['🎯', 'S’entraîner', '/eleve/s-entrainer'], ['📖', 'Mes cours', '/eleve/cours'], ['📊', 'Résultats', '/eleve/resultats'], ['🎯', 'Mes erreurs', '/eleve/erreurs']].map(([i, l, h]) => <Link key={h} href={h} className="glass mact"><span aria-hidden="true">{i}</span>{l}</Link>)}</div>
-      {recent}</div></>)
+      {recent}<StudentDocs userId={user.id} /></div></>)
 }

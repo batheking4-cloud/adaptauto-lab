@@ -22,7 +22,7 @@ export default function Shell({ role, name, avatar, children }: { role: 'admin' 
   const items = role === 'admin' ? ADMIN : STUDENT, home = items[0][1]
   return (<div className={`shell${role === 'admin' ? ' admin' : ''}`}>
     <aside className="rail" aria-label="Navigation principale">
-      <Link href={home} aria-label="Accueil ADAPT’AUTO"><Logo round height={48} /></Link>
+      <Link href={home} aria-label="Accueil AUTO’NOMIE"><Logo round height={48} /></Link>
       <nav>{items.map(([l, h, k], i) => { const on = i === 0 ? p === h : p.startsWith(h); return <Link key={h} href={h} className={`ric lbl${on ? ' on' : ''}`} title={l} aria-label={l} aria-current={on ? 'page' : undefined}><Ico k={k} /><span>{l}</span></Link> })}</nav>
       <form action="/auth/signout" method="post" className="rail-out"><button className="ric lbl" title="Se déconnecter" aria-label="Se déconnecter"><Ico k="out" /><span>Se déconnecter</span></button></form>
     </aside>

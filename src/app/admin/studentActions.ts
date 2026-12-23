@@ -30,6 +30,10 @@ export async function deleteStudent(fd: FormData) {
   const { data: p } = await sb.from('profiles').select('role').eq('id', id).single()
   if (p?.role !== 'student') return done('Seuls les comptes élèves peuvent être supprimés ici.', false)
   let msg = ''
+  // les PDF sont effacés avant le compte ; en cas d'échec, le compte est conservé
+  const docs = sb.storage.from('documents'); const { data: files, error: le } = await docs.list(id, { limit: 1000 })
+  if (le) return done(le.message, false)
+  if (files?.length) { const { error: re } = await docs.remove(files.map(f => `${id}/${f.name}`)); if (re) return done(re.message, false) }
   try { const { error } = await adminClient().auth.admin.deleteUser(id); if (error) msg = error.message } catch (e: any) { msg = e.message }
   return msg ? done(msg, false) : done('Compte supprimé.')
 }

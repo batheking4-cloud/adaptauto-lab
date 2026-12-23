@@ -9,7 +9,7 @@ export default function SiteNav() {
   useEffect(() => { let off = false; import('@/lib/supabase/client').then(m => m.createClient().auth.getSession()).then(r => { if (!off && r.data.session) setLogged(true) }).catch(() => {}); return () => { off = true } }, [])
   return (<>
     <nav className={`sx-nav${solid || open ? ' solid' : ''}`} aria-label="Navigation du site">
-      <a href="#top" className="sx-brand" aria-label="ADAPT’AUTO, accueil"><Logo round height={38} /><span>ADAPT’AUTO</span></a>
+      <a href="#top" className="sx-brand" aria-label="AUTO’NOMIE, accueil"><Logo round height={38} /><span>AUTO’NOMIE</span></a>
       <div className="sx-links">{LINKS.map(([l, h]) => <a key={h} href={h}>{l}</a>)}</div>
       <div className="sx-right">
         <button type="button" className="sx-mini hide-m sx-btnlink" onClick={openRegister}>S’inscrire</button>

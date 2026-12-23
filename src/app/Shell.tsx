@@ -3,7 +3,7 @@ export default function Shell({ title, name, items, children }: { title: string;
   return (
     <main className="max-w-5xl mx-auto p-5 pb-16 grid gap-5">
       <header className="flex items-center justify-between gap-3">
-        <div><p style={{color:'var(--muted)'}} className="text-sm">ADAPT’AUTO LAB</p><h1 className="text-3xl font-semibold tracking-tight">{title}</h1><p style={{color:'var(--muted)'}}>Bonjour {name || 'à vous'}</p></div>
+        <div><p style={{color:'var(--muted)'}} className="text-sm">AUTO’NOMIE LAB</p><h1 className="text-3xl font-semibold tracking-tight">{title}</h1><p style={{color:'var(--muted)'}}>Bonjour {name || 'à vous'}</p></div>
         <form action="/auth/signout" method="post"><button className="btn btn-ghost">Se déconnecter</button></form>
       </header>
       {children}

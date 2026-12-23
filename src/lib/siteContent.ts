@@ -10,4 +10,4 @@ export const getSite = unstable_cache(async () => {
     const content = mergeContent(c.data as any); if (!content.contact.whatsapp && (s.data as any)?.whatsapp_number) content.contact.whatsapp = (s.data as any).whatsapp_number
     return { content, photos: ((g.data ?? []) as Photo[]) }
   } catch { return { content: mergeContent(null), photos: [] as Photo[] } }
-}, ['site-content-v2'], { tags: ['site'], revalidate: 300 })
+}, ['site-content-v2-lot7'], { tags: ['site'], revalidate: 300 })

@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { unstable_cache } from 'next/cache'
 import { createClient as createJs } from '@supabase/supabase-js'
 import WaFab from '@/components/WaFab'
-export const metadata: Metadata = { title: "ADAPT'AUTO LAB", description: "Apprentissage du Code de la route (prototype)", icons: { icon: "/logo.png" } }
+export const metadata: Metadata = { title: "AUTO’NOMIE LAB", description: "Apprentissage du Code de la route (prototype)", icons: { icon: "/logo.png" } }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 }
 // Réglages d'apparence mis en cache (rafraîchis immédiatement à l'enregistrement via la balise « settings »)
 const getSettings = unstable_cache(async () => {

@@ -1,5 +1,6 @@
 import { requireRole } from '@/lib/auth'
 import { createStudent, updateStudent, deleteStudent } from '../studentActions'
+import StudentDocs from '@/components/StudentDocs'
 import WaContact from '@/components/WaContact'
 import Avatar from '@/components/Avatar'
 import AvatarUploader from '@/components/AvatarUploader'
@@ -35,6 +36,6 @@ export default async function Eleves({ searchParams }: { searchParams: Promise<{
             <label className="grid gap-1"><span className="muted text-sm">Nom</span><input className="input" name="name" defaultValue={p.full_name} /></label>
             <label className="grid gap-1"><span className="muted text-sm">Numéro WhatsApp</span><input className="input" type="tel" name="phone" defaultValue={p.phone ?? ''} placeholder="+221 77 000 00 00" /></label>
             <label className="grid gap-1"><span className="muted text-sm">Nouveau mot de passe (facultatif)</span><input className="input" name="password" type="text" /></label><button className="btn">Enregistrer</button></form>
-            <form action={deleteStudent}><input type="hidden" name="id" value={p.id} /><button className="btn-danger">Supprimer ce compte</button></form></div></div>}
+            <form action={deleteStudent}><input type="hidden" name="id" value={p.id} /><button className="btn-danger">Supprimer ce compte</button></form></div><div className="lg:col-span-2"><StudentDocs userId={p.id} admin /></div></div>}
       </details>))}</div></>)
 }

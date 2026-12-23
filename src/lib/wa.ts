@@ -1,9 +1,9 @@
 // WhatsApp gratuit : simples liens wa.me, aucun envoi automatique, aucune API payante.
 export const TEMPLATES: Record<string, { label: string; text: string }> = {
-  bienvenue: { label: 'Bienvenue', text: 'Bonjour {prenom}, bienvenue sur ADAPT’AUTO LAB ! Connecte-toi ici pour commencer tes cours : {site}' },
-  relance: { label: 'Relance (inactif)', text: 'Bonjour {prenom}, on ne t’a pas vu depuis un moment sur ADAPT’AUTO LAB. Une petite session de quiz aujourd’hui ? {site}' },
-  felicitations: { label: 'Félicitations', text: 'Bravo {prenom} ! Tu progresses très bien sur ADAPT’AUTO LAB. Continue comme ça 💪' },
-  examen: { label: 'Nouvel examen blanc', text: 'Bonjour {prenom}, un nouvel examen blanc est disponible sur ADAPT’AUTO LAB. Bonne chance ! {site}' },
+  bienvenue: { label: 'Bienvenue', text: 'Bonjour {prenom}, bienvenue sur AUTO’NOMIE LAB ! Connecte-toi ici pour commencer tes cours : {site}' },
+  relance: { label: 'Relance (inactif)', text: 'Bonjour {prenom}, on ne t’a pas vu depuis un moment sur AUTO’NOMIE LAB. Une petite session de quiz aujourd’hui ? {site}' },
+  felicitations: { label: 'Félicitations', text: 'Bravo {prenom} ! Tu progresses très bien sur AUTO’NOMIE LAB. Continue comme ça 💪' },
+  examen: { label: 'Nouvel examen blanc', text: 'Bonjour {prenom}, un nouvel examen blanc est disponible sur AUTO’NOMIE LAB. Bonne chance ! {site}' },
   libre: { label: 'Message libre', text: '' },
 }
 export function waNumber(p?: string | null) {

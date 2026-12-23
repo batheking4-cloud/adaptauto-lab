@@ -7,8 +7,8 @@ import MiniMap from './MiniMap'
 const v = (o: Record<string, string | number>) => o as unknown as React.CSSProperties
 const NOPRICE = 'Tarif à confirmer auprès de l’agence'
 function Car() {
-  return (<div className="sx-carbox"><img className="sx-body" src="/eos/side.webp" alt="Volkswagen EOS, vue de profil" width={1790} height={590} />
-    <img className="sx-wheel w1" src="/eos/wheel.webp" alt="" width={279} height={279} aria-hidden="true" /><img className="sx-wheel w2" src="/eos/wheel.webp" alt="" width={279} height={279} aria-hidden="true" /></div>)
+  return (<div className="sx-carbox"><img className="sx-body" src="/eos/side.webp" alt="Volkswagen EOS, vue de profil" width={656} height={227} />
+    <img className="sx-wheel w1" src="/eos/wheel.webp" alt="" width={74} height={74} aria-hidden="true" /><img className="sx-wheel w2" src="/eos/wheel.webp" alt="" width={74} height={74} aria-hidden="true" /></div>)
 }
 export default function SiteStory({ content: c, photos, mediaBase }: { content: SiteContent; photos: Photo[]; mediaBase: string }) {
   const root = useRef<HTMLDivElement>(null), [light, setLight] = useState<number | null>(null), [reg, setReg] = useState(false), [placeSel, setPlaceSel] = useState<string | null>(null), [dark, setDark] = useState(true)
@@ -33,7 +33,7 @@ export default function SiteStory({ content: c, photos, mediaBase }: { content: 
     <section id="vehicule" className="sx-scene sx-tour" data-scene><div className="sx-stick">
       <div className="sx-spot" />
       <header className="sx-tourhead"><p className="sx-eyebrow">NOTRE VOITURE OFFICIELLE</p><h2>{c.vehicle.title}</h2><p>{c.vehicle.text}</p></header>
-      <div className="sx-views"><img className="sx-v side" src="/eos/side.webp" alt="Volkswagen EOS, vue de profil, toit ouvert" width={1790} height={590} /><img className="sx-v front" src="/eos/front.webp" alt="Volkswagen EOS, vue de face" width={796} height={616} /><img className="sx-v rear" src="/eos/rear.webp" alt="Volkswagen EOS, vue arrière" width={775} height={616} /></div>
+      <div className="sx-views"><img className="sx-v side" src="/eos/side.webp" alt="Volkswagen EOS, vue de profil" width={656} height={227} /><img className="sx-v front" src="/eos/front.webp" alt="Volkswagen EOS, vue de face" width={499} height={387} /><img className="sx-v rear" src="/eos/rear.webp" alt="Volkswagen EOS, vue arrière" width={471} height={385} /></div>
       <div className="sx-labels" aria-hidden="true"><span className="l1">Vue de profil</span><span className="l2">Vue de face</span><span className="l3">Vue arrière</span></div>
       <ul className="sx-feats">{feats.map((f, i) => <li key={i} style={v({ '--s': (i / feats.length).toFixed(3), '--e': ((i + 1) / feats.length).toFixed(3) })}>{f}</li>)}</ul>
       <div className="sx-prog" aria-hidden="true"><i /></div>
@@ -45,6 +45,8 @@ export default function SiteStory({ content: c, photos, mediaBase }: { content: 
     <section id="formations" className="sx-scene sx-rail" data-scene><div className="sx-stick"><header className="sx-sechead"><p className="sx-eyebrow">NOS FORMATIONS</p><h2>{c.about.title}</h2><p>{c.about.text}</p></header>
       <div className="sx-trackwrap"><div className="sx-track" data-track>{formations.map((f, i) => <article key={f.id} className="sx-card"><span className="n">0{i + 1}</span><h3>{f.title}</h3><p>{f.desc}</p><div className="meta"><span>{f.duration}</span><b>{f.price || 'Tarif à confirmer'}</b></div><a className="sx-pill" href={f.href}>En savoir plus</a></article>)}</div></div></div></section>
     {/* 5 · COURS DE PERFECTIONNEMENT */}
+    {(c.services ?? []).some(s => s.title) && <section id="services" className="sx-block"><header className="sx-sechead" data-reveal><h2>Services</h2></header>
+      <div className="sx-grid3" data-reveal>{(c.services ?? []).filter(s => s.title).map(s => <div key={s.id} className="sx-info"><b>{s.title}</b><span style={{ whiteSpace: 'pre-line' }}>{s.desc || 'Renseignez-vous auprès de l’agence.'}</span></div>)}</div></section>}
     {P.title && <section id="perfectionnement" className="sx-block"><header className="sx-sechead" data-reveal><p className="sx-eyebrow">NOUVEAU</p><h2>{P.title}</h2><p>{P.text}</p></header>
       <div className="sx-grid3" data-reveal><div className="sx-info"><b>Tarif</b><span>{P.price || NOPRICE}</span></div>
         <div className="sx-info"><b>Modalités de participation</b>{P.modalities.length ? <ul className="sx-ul">{P.modalities.map((m, i) => <li key={i}>{m}</li>)}</ul> : <span>À confirmer auprès de l’agence.</span>}</div>
@@ -80,18 +82,18 @@ export default function SiteStory({ content: c, photos, mediaBase }: { content: 
     {/* 11 · CONTACT : prendre rendez-vous */}
     <section id="contact" className="sx-block sx-contact"><header className="sx-sechead" data-reveal><p className="sx-eyebrow">CONTACT</p><h2>Prenons rendez-vous</h2><p>{c.appointment.text}</p></header>
       <div className="sx-grid3" data-reveal>
-        {wa && <a className="sx-info big" href={waMsg('Bonjour ADAPT’AUTO, je souhaite prendre rendez-vous à l’agence.')} target="_blank" rel="noopener noreferrer"><b>WhatsApp</b><span>Écrire à l’école →</span></a>}
+        {wa && <a className="sx-info big" href={waMsg('Bonjour AUTO’NOMIE, je souhaite prendre rendez-vous à l’agence.')} target="_blank" rel="noopener noreferrer"><b>WhatsApp</b><span>Écrire à l’école →</span></a>}
         {tel && <a className="sx-info big" href={`tel:+${tel}`}><b>Appeler</b><span>{c.contact.phone || `+${tel}`}</span></a>}
         <button type="button" className="sx-info big acc" onClick={() => setReg(true)}><b>Rendez-vous</b><span>Prendre rendez-vous à l’agence →</span></button></div>
       {(c.contact.hours || c.contact.address || c.contact.email) && <div className="sx-note" data-reveal>{c.contact.address && <p>📍 {c.contact.address}</p>}{c.contact.hours && <p style={{ whiteSpace: 'pre-line' }}>🕒 {c.contact.hours}</p>}{c.contact.email && <p>✉️ <a href={`mailto:${c.contact.email}`}>{c.contact.email}</a></p>}</div>}
-      {agencyOn ? <div className="sx-agency" data-reveal><MiniMap dark={dark} height={380} label="Carte de l’agence ADAPT’AUTO" markers={[{ id: 'agency', lat: ag!.lat, lng: ag!.lng, label: c.agency.name || 'ADAPT’AUTO', sub: c.agency.address, kind: 'agency' }]} selected="agency" />
+      {agencyOn ? <div className="sx-agency" data-reveal><MiniMap dark={dark} height={380} label="Carte de l’agence AUTO’NOMIE" markers={[{ id: 'agency', lat: ag!.lat, lng: ag!.lng, label: c.agency.name || 'AUTO’NOMIE', sub: c.agency.address, kind: 'agency' }]} selected="agency" />
         <div className="sx-routes">{c.agency.info && <p>{c.agency.info}</p>}<a className="sx-pill pri" href={`https://www.google.com/maps/dir/?api=1&destination=${ag!.lat},${ag!.lng}`} target="_blank" rel="noopener noreferrer">Ouvrir l’itinéraire</a><a className="sx-pill" href={`https://waze.com/ul?ll=${ag!.lat},${ag!.lng}&navigate=yes`} target="_blank" rel="noopener noreferrer">Waze</a></div></div>
         : <p className="sx-empty" data-reveal>La carte de l’agence sera disponible très bientôt.</p>}</section>
-    <footer className="sx-foot"><Logo round height={34} /><span>© ADAPT’AUTO · Auto-école moderne et inclusive</span><span className="r"><a href="/login">Espace élève</a></span></footer>
+    <footer className="sx-foot"><Logo round height={34} /><span>© AUTO’NOMIE · Auto-école moderne et inclusive</span><span className="r"><a href="/login">Espace élève</a></span></footer>
     {reg && <div className="sx-modal" role="dialog" aria-modal="true" aria-labelledby="regt" onClick={() => setReg(false)}><div className="sx-mbox" onClick={e => e.stopPropagation()}><button type="button" className="x" aria-label="Fermer" onClick={() => setReg(false)}>×</button>
-      <p className="sx-eyebrow">INSCRIPTION</p><h2 id="regt">Rejoignez ADAPT’AUTO</h2><p className="sub">L’inscription se fait à l’agence : présentez-vous avec vos documents et nous créons votre espace élève.</p>
-      <div className="opts"><div className="opt"><span aria-hidden="true">📅</span><h3>Prendre rendez-vous à l’agence</h3><p>Convenons d’un rendez-vous pour vous accueillir, vérifier vos pièces et finaliser votre inscription.</p>{wa ? <a className="sx-pill pri" href={waMsg('Bonjour ADAPT’AUTO, je souhaite prendre rendez-vous à l’agence pour m’inscrire.')} target="_blank" rel="noopener noreferrer">Demander un rendez-vous</a> : tel && <a className="sx-pill pri" href={`tel:+${tel}`}>Appeler l’agence</a>}</div>
-        <div className="opt"><span aria-hidden="true">💬</span><h3>Contacter l’école</h3><p>Une question avant de venir ? Écrivez-nous ou appelez-nous directement.</p><div className="row">{wa && <a className="sx-pill" href={waMsg('Bonjour ADAPT’AUTO, j’ai une question sur les inscriptions.')} target="_blank" rel="noopener noreferrer">WhatsApp</a>}{tel && <a className="sx-pill" href={`tel:+${tel}`}>Appeler</a>}</div></div></div>
+      <p className="sx-eyebrow">INSCRIPTION</p><h2 id="regt">Rejoignez AUTO’NOMIE</h2><p className="sub">L’inscription se fait à l’agence : présentez-vous avec vos documents et nous créons votre espace élève.</p>
+      <div className="opts"><div className="opt"><span aria-hidden="true">📅</span><h3>Prendre rendez-vous à l’agence</h3><p>Convenons d’un rendez-vous pour vous accueillir, vérifier vos pièces et finaliser votre inscription.</p>{wa ? <a className="sx-pill pri" href={waMsg('Bonjour AUTO’NOMIE, je souhaite prendre rendez-vous à l’agence pour m’inscrire.')} target="_blank" rel="noopener noreferrer">Demander un rendez-vous</a> : tel && <a className="sx-pill pri" href={`tel:+${tel}`}>Appeler l’agence</a>}</div>
+        <div className="opt"><span aria-hidden="true">💬</span><h3>Contacter l’école</h3><p>Une question avant de venir ? Écrivez-nous ou appelez-nous directement.</p><div className="row">{wa && <a className="sx-pill" href={waMsg('Bonjour AUTO’NOMIE, j’ai une question sur les inscriptions.')} target="_blank" rel="noopener noreferrer">WhatsApp</a>}{tel && <a className="sx-pill" href={`tel:+${tel}`}>Appeler</a>}</div></div></div>
       <a className="docs" href="#documents" onClick={() => setReg(false)}>Voir les documents à apporter →</a></div></div>}
     {light !== null && photos[light] && <div className="sx-light" role="dialog" aria-modal="true" aria-label="Photo agrandie" onClick={() => setLight(null)}><img src={ph(photos[light])} alt={photos[light].caption || ''} /><button type="button" aria-label="Fermer">×</button>{photos[light].caption && <p>{photos[light].caption}</p>}</div>}
   </div>)

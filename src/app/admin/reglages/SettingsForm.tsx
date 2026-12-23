@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState, useTransition } from 'react'
-const PRESETS: [string, string][] = [['Bleu', '#1a8cff'], ['Rouge ADAPT’AUTO', '#d7191f'], ['Bleu roi', '#0071bc'], ['Vert', '#30d158'], ['Orange', '#ff9f0a'], ['Violet', '#bf5af2'], ['Rose', '#ff375f']]
+const PRESETS: [string, string][] = [['Bleu', '#1a8cff'], ['Rouge AUTO’NOMIE', '#d7191f'], ['Bleu roi', '#0071bc'], ['Vert', '#30d158'], ['Orange', '#ff9f0a'], ['Violet', '#bf5af2'], ['Rose', '#ff375f']]
 const DEF = { mode: 'dark', color: '#1a8cff' }
 type Res = { ok: boolean; error?: string }
 const apply = (mode: string, color: string) => { document.documentElement.setAttribute('data-mode', mode); document.body.style.setProperty('--accent', color) }

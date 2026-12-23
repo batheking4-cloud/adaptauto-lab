@@ -4,7 +4,7 @@ import { useState } from 'react'
 export default function ShareWin({ label, pct, correct, total, exam }: { label: string; pct: number; correct: number; total: number; exam: boolean }) {
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState('')
   const what = exam ? 'mon examen blanc' : 'mon entraînement'
-  const text = () => `🎉🏆 YES ! J’ai réussi ${what} « ${label} » avec ${pct} % (${correct}/${total} bonnes réponses) ! 🚗💨\n💪 Et toi, tu te lances ? 🙌\n👉 ${typeof window !== 'undefined' ? window.location.origin : ''}\n#ADAPTAUTO 🎓✨`
+  const text = () => `🎉🏆 YES ! J’ai réussi ${what} « ${label} » avec ${pct} % (${correct}/${total} bonnes réponses) ! 🚗💨\n💪 Et toi, tu te lances ? 🙌\n👉 ${typeof window !== 'undefined' ? window.location.origin : ''}\n#AUTO’NOMIE 🎓✨`
   async function makeImage(): Promise<Blob | null> {
     const S = 1080, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); if (!x) return null
     const acc = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#1a8cff'
@@ -18,7 +18,7 @@ export default function ShareWin({ label, pct, correct, total, exam }: { label: 
     x.font = '900 230px sans-serif'; x.fillStyle = '#1f9d55'; x.fillText(`${pct} %`, S / 2, 810)
     x.font = '700 48px sans-serif'; x.fillStyle = '#16233b'; x.fillText(`${correct} / ${total} bonnes réponses`, S / 2, 890)
     x.font = '70px sans-serif'; x.fillText('🎉 🚗 💨 🎓 ✨', S / 2, 960)
-    x.font = '900 52px sans-serif'; x.fillStyle = '#fff'; x.fillText('ADAPT’AUTO LAB', S / 2, 1040)
+    x.font = '900 52px sans-serif'; x.fillStyle = '#fff'; x.fillText('AUTO’NOMIE LAB', S / 2, 1040)
     try { const im = new Image(); im.src = '/logo-rond.png'; await new Promise((r, j) => { im.onload = r; im.onerror = j }); x.save(); x.beginPath(); x.arc(S / 2, 100, 70, 0, 7); x.clip(); x.fillStyle = '#fff'; x.fillRect(S / 2 - 70, 30, 140, 140); x.drawImage(im, S / 2 - 70, 30, 140, 140); x.restore() } catch {}
     return await new Promise<Blob | null>(r => c.toBlob(r, 'image/png'))
   }

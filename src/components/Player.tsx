@@ -37,7 +37,7 @@ export default function Player({ quiz, practice = false, preview = false, back =
   const unlock = () => { lockRef.current = false; setLocked(false); clearTimeout(watchdog.current) }
   const lockForIntro = () => { lockRef.current = true; setLocked(true); clearTimeout(watchdog.current); watchdog.current = setTimeout(() => { setAudioNote('L’audio n’a pas démarré : tu peux continuer.'); unlock() }, 8000) }
   const attemptRef = useRef(0)
-  function playSrc(a: HTMLAudioElement, path: string) { curSrc.current = path; failedFor.current = null; const my = ++attemptRef.current; a.src = base + path; a.currentTime = 0; a.play().catch(() => { if (my === attemptRef.current) failCurrent() }) } // un rejet tardif d'une ancienne lecture est ignoré
+  function playSrc(a: HTMLAudioElement, path: string) { curSrc.current = path; failedFor.current = null; const my = ++attemptRef.current; a.src = base + path; a.currentTime = 0; a.play().catch(e => { if (my !== attemptRef.current) return; if (e?.name === 'NotAllowedError') { setAudioState('paused'); setAudioNote('Touche « Reprendre l’audio » pour écouter.'); clearTimeout(watchdog.current); if (path === introPath) unlock() } else failCurrent() }) } // un rejet tardif d'une ancienne lecture est ignoré
   function failCurrent() {
     if (failedFor.current === curSrc.current) return; failedFor.current = curSrc.current
     setAudioNote('Audio indisponible : tu peux continuer.'); if (curSrc.current === introPath) unlock()
@@ -46,10 +46,10 @@ export default function Player({ quiz, practice = false, preview = false, back =
   function ensureAudio() {
     if (!aud.current) {
       const a = new Audio()
-      a.onplay = () => setAudioState('playing'); a.onplaying = () => clearTimeout(watchdog.current)
-      a.onpause = () => setAudioState(a.ended ? 'none' : 'paused')
-      a.onerror = () => failCurrent()
-      a.onended = () => { if (curSrc.current === introPath) unlock(); const nx = queue.current.shift(); if (nx) playSrc(a, nx); else setAudioState('none') }
+      a.onplay = () => { if (!a.src.startsWith('data:')) setAudioState('playing') }; a.onplaying = () => clearTimeout(watchdog.current)
+      a.onpause = () => setAudioState(a.ended || a.src.startsWith('data:') ? 'none' : 'paused')
+      a.onerror = () => { if (!a.src.startsWith('data:')) failCurrent() }
+      a.onended = () => { if (a.src.startsWith('data:')) return; if (curSrc.current === introPath) unlock(); const nx = queue.current.shift(); if (nx) playSrc(a, nx); else setAudioState('none') }
       aud.current = a
     }
     return aud.current
@@ -110,7 +110,7 @@ export default function Player({ quiz, practice = false, preview = false, back =
   function prev() {
     if (lockRef.current) return answers.current = withCurrent(); setI(i - 1); setSel(answers.current.find(x => x.question_id === quiz.questions[i - 1].id)?.selected ?? []) }
   function start() { if (exam && quiz.duration_min) { t0.current = clockStart(preview ? null : window.localStorage, tkey, totalMs, Date.now()); setLeft(clockLeft(t0.current, totalMs, Date.now())) }
-    skipFirst.current = true; playList([quiz.intro_audio, quiz.questions[0]?.audio_path]); setPhase('play') }
+    skipFirst.current = true; if (!quiz.intro_audio && !quiz.questions[0]?.audio_path) { const a = ensureAudio(); a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; a.play().catch(() => {}) } playList([quiz.intro_audio, quiz.questions[0]?.audio_path]); setPhase('play') }
   const mm = String(Math.max(0, Math.floor(left / 60))).padStart(2, '0') + ':' + String(Math.max(0, left % 60)).padStart(2, '0')
   const win = !!res && (res.passed ?? res.score_pct >= 70)
   const slide = !!quiz.slide_no; const maxErr = quiz.questions.length - Math.ceil(quiz.pass_score * quiz.questions.length / 100)
@@ -149,7 +149,7 @@ export default function Player({ quiz, practice = false, preview = false, back =
       {exam && quiz.duration_min ? <span className={`gcorner gtimer${left <= 120 ? ' low' : ''}`} role="timer" aria-label="Temps restant">⏱ {mm}</span> : !exam && <button className="gcorner" onClick={() => setPaused(true)} aria-label="Pause">❚❚</button>}</div>
     {exam && <div className="gnav" ref={navRef} role="group" aria-label="Navigation entre les questions">{quiz.questions.map((x, k) => { const a = k === i ? sel.length > 0 : answers.current.some(r => r.question_id === x.id && r.selected.length > 0); return <button key={x.id} type="button" disabled={locked} data-cur={k === i ? '1' : undefined} onClick={() => jump(k)} aria-label={`Question ${k + 1}${a ? ' (répondue)' : ''}`} className={`gchipn${k === i ? ' cur' : a ? ' ans' : ''}`}>{k + 1}</button> })}</div>}
     {lockNote}
-    <div className="gstage">{q.image_path ? <img src={q.image_path.startsWith('/') ? q.image_path : base + q.image_path} alt={isSlideQ ? `${q.text} : lisez les propositions A, B, C, D` : 'Illustration de la question'} /> : <h2 className="gq" key={q.id}>{q.text}</h2>}</div>
+    <div className="gstage">{q.image_path ? <img key={q.id} onError={e => { const im = e.currentTarget, n = Number(im.dataset.n || 0); if (n < 2) { im.dataset.n = String(n + 1); const u = im.src.split('?')[0]; setTimeout(() => { im.src = `${u}?r=${n + 1}` }, 1200 * (n + 1)) } }} src={q.image_path.startsWith('/') ? q.image_path : base + q.image_path} alt={isSlideQ ? `${q.text} : lisez les propositions A, B, C, D` : 'Illustration de la question'} /> : <h2 className="gq" key={q.id}>{q.text}</h2>}</div>
     {(q.statement_text || q.audio_text) && <div className="gdet">
       {q.statement_text && <details className="gtxt"><summary>Voir le texte de la question</summary><p style={{ whiteSpace: 'pre-line' }}>{q.statement_text}</p></details>}
       {q.audio_text && <details className="gtxt"><summary>Voir le texte de l’audio</summary><p>{q.audio_text}</p></details>}

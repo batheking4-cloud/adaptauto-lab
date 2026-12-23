@@ -23,7 +23,7 @@ export default function AdminLogin() {
   }
   return (<main className="min-h-screen grid place-items-center p-5" style={{ background: 'radial-gradient(900px 500px at 70% -10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent),var(--bg)' }}>
     <form onSubmit={submit} className="glass p-7 grid gap-4" style={{ width: 'min(100%,400px)' }}>
-      <div className="grid gap-3 justify-items-center text-center"><Logo round height={64} /><div><p className="muted text-sm">ADAPT’AUTO</p><h1 className="text-2xl font-semibold">Administration</h1></div></div>
+      <div className="grid gap-3 justify-items-center text-center"><Logo round height={64} /><div><p className="muted text-sm">AUTO’NOMIE</p><h1 className="text-2xl font-semibold">Administration</h1></div></div>
       <label className="grid gap-1"><span className="muted text-sm">Adresse e-mail</span><input className="input" type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} /></label>
       {mode === 'login' && <label className="grid gap-1"><span className="muted text-sm">Mot de passe</span><input className="input" type="password" autoComplete="current-password" required value={pw} onChange={e => setPw(e.target.value)} /></label>}
       {note && <p role={note.t === 'err' ? 'alert' : 'status'} className="text-sm" style={{ color: note.t === 'ok' ? '#30d158' : '#ff6b6b' }}>{note.m}</p>}

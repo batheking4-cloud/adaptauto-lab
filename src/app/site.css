@@ -1,4 +1,4 @@
-/* ===================== SITE PUBLIC ADAPT'AUTO : animations pilotées par le défilement (--p / --r) ===================== */
+/* ===================== SITE PUBLIC AUTO’NOMIE : animations pilotées par le défilement (--p / --r) ===================== */
 .sx{position:relative;overflow-x:clip;color:var(--text)}.sx *{box-sizing:border-box}.sx img{display:block}.sx a{color:inherit;text-decoration:none}.sx h1,.sx h2,.sx h3,.sx p,.sx ul,.sx ol{margin:0}.sx ul,.sx ol{padding:0;list-style:none}
 .sx-scene{--p:0;position:relative}.sx-stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .sx-eyebrow{font-size:12px;letter-spacing:.2em;font-weight:700;color:var(--accent)}
@@ -24,9 +24,9 @@
 .sx-copy h1{font-size:clamp(32px,6.4vw,78px);line-height:1;font-weight:900;letter-spacing:-.03em;max-width:15ch;text-shadow:0 4px 30px rgba(0,0,0,.35)}.sx-copy .sx-eyebrow{color:#ffd27a}.sx-sub{font-size:clamp(15px,2vw,21px);max-width:34ch;color:rgba(255,255,255,.92)}.sx-cta{opacity:calc(1 - clamp(0,(var(--p) - .26) * 6,1));display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}.sx-copy .sx-pill:not(.pri){color:#fff;border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.12)}
 @keyframes sxin{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .sx-road{position:absolute;left:0;right:0;bottom:0;height:20vh;background:linear-gradient(180deg,#232b3f,#141a29)}.sx-lane{position:absolute;left:0;right:0;top:46%;height:6px;background:repeating-linear-gradient(90deg,#fff 0 64px,transparent 64px 150px);background-position-x:calc(var(--p) * -2600px);opacity:.85}
-.sx-car{position:absolute;left:50%;bottom:calc(20vh - 2.2%);width:min(86vw,1040px,96vh);transform:translateX(calc(-50% + (1 - clamp(0,var(--p) / .34,1)) * -105vw + clamp(0,(var(--p) - .8) * 5,1) * 70vw));opacity:calc(1 - clamp(0,(var(--p) - .84) * 6,1))}
-.sx-carbox{position:relative;width:100%;aspect-ratio:1790/590}.sx-body{width:100%;height:100%}
-.sx-wheel{position:absolute;width:15.59%;height:auto;aspect-ratio:1;top:51.8%;transform:rotate(calc(var(--p) * 1440deg))}.sx-wheel.w1{left:10.59%}.sx-wheel.w2{left:72.18%}
+.sx-car{position:absolute;left:50%;bottom:calc(20vh - 2.2%);width:min(86vw,1040px,96vh);transform:translateX(calc(-50% + (1 - clamp(0,var(--p) / .34,1)) * 105vw + clamp(0,(var(--p) - .8) * 5,1) * -70vw));opacity:calc(1 - clamp(0,(var(--p) - .84) * 6,1))}
+.sx-carbox{position:relative;width:100%;aspect-ratio:656/227}.sx-body{width:100%;height:100%}
+.sx-wheel{position:absolute;width:11.28%;height:auto;aspect-ratio:1;top:58.1%;transform:rotate(calc(var(--p) * -1440deg))}.sx-wheel.w1{left:12.35%}.sx-wheel.w2{left:72.56%;top:60%}
 .sx-shadow{position:absolute;left:6%;right:6%;bottom:-2%;height:5%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);z-index:-1}
 .sx-hint{position:absolute;left:0;right:0;bottom:22vh;text-align:center;font-size:13px;letter-spacing:.2em;color:#fff;opacity:calc(.9 - var(--p) * 12);text-transform:uppercase}
 /* 2 · TOUR DE LA EOS */

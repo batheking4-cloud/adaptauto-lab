@@ -5,7 +5,7 @@ import QuizForm from './QuizForm'
 export default async function Edit({ params }: { params: Promise<{ kind: string; id: string }> }) {
   const { kind, id } = await params; if (kind !== 'examens') notFound()
   const { sb } = await requireRole('admin')
-  let quiz: any = { id: '', kind: kind === 'jeux' ? 'game' : 'exam', title: '', description: '', category: 'Général', difficulty: 1, intro_text: '', outro_text: '', duration_min: 20, pass_score: 70, status: 'draft' }
+  let quiz: any = { id: '', kind: 'exam', title: '', description: '', category: 'Général', difficulty: 1, intro_text: '', outro_text: '', duration_min: 20, pass_score: 70, status: 'draft' }
   let selected: string[] = []
   if (id !== 'new') {
     const { data } = await sb.from('quizzes').select('*').eq('id', id).single(); if (!data) notFound(); quiz = data
