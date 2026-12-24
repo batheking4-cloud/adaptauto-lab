@@ -7,5 +7,5 @@ export default async function Resultats() {
     {(data ?? []).length === 0 && <p className="glass p-6 muted">Aucun résultat pour l’instant.</p>}
     {(data ?? []).map((a: any) => <div key={a.id} className="glass p-4 flex justify-between gap-3"><div><p className="font-medium">{a.quizzes?.title ?? (a.kind === 'practice' ? 'Entraînement (S’entraîner)' : 'Contenu supprimé')}</p>
       <p className="muted text-sm">{a.kind === 'exam' ? 'Examen blanc' : a.kind === 'practice' ? 'S’entraîner' : 'Ancien mini-jeu'} · {new Date(a.created_at).toLocaleString('fr-FR')} · {a.correct} bonnes / {a.wrong} mauvaises</p></div>
-      <p className="text-2xl font-semibold" style={a.passed === false ? { color: '#ff6b6b' } : {}}>{a.score_pct} %</p></div>)}</main>
+      <p className="text-2xl font-semibold" style={a.passed === false ? { color: '#ff6b6b' } : {}}>{a.score_pct}&nbsp;%</p></div>)}</main>
 }

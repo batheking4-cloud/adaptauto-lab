@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { SLOTS } from '@/lib/slots'
 export default function Emplacements() {
-  const [open, setOpen] = useState(false), [msg, setMsg] = useState(''), [v, setV] = useState(0)
+  const [open, setOpen] = useState(true), [msg, setMsg] = useState(''), [v, setV] = useState(0)
   const bucket = () => createClient().storage.from('media')
   const send = async (k: string, f?: File) => {
     if (!f) return
@@ -12,7 +12,7 @@ export default function Emplacements() {
     setMsg(error ? `Échec : ${error.message}` : 'Photo enregistrée. Visible sur le site d’ici une minute.'); setV(Date.now())
   }
   const del = async (k: string) => { const { error } = await bucket().remove([`slots/${k}`]); setMsg(error ? `Échec : ${error.message}` : 'Photo retirée.'); setV(Date.now()) }
-  return (<section className="glass p-4 grid gap-3">
+  return (<section className="emplac glass p-4 grid gap-3">
     <button type="button" className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>Photos du site</button>
     {open && <><p>JPG, PNG ou WebP, 3 Mo maximum. Respectez la taille indiquée (largeur × hauteur), sujet centré avec une marge, photo nette, de jour, sans texte ajouté. Utilisez vos propres photos. Captures : floutez les noms et visages d’élèves.</p>
       <p role="status"><b>{msg}</b></p>

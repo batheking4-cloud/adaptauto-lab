@@ -111,11 +111,11 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--acce
 /* ===== Connexion : version ordinateur (la version mobile ne change pas) ===== */
 @media(min-width:1024px){
   .stage{container-type:size;gap:3cqw}
-  .hero{position:relative;z-index:1;width:52cqw;height:84cqh;padding:3.4cqw;border-radius:3.4cqw;color:#fff;overflow:hidden;background:linear-gradient(155deg,color-mix(in srgb,var(--accent) 92%,#fff),color-mix(in srgb,var(--accent) 60%,#000));box-shadow:14px 16px 36px var(--sd),-10px -10px 26px var(--sl);animation:rise .7s ease both}
-  .hero h2{font-size:clamp(28px,4cqw,76px);font-weight:900;line-height:1.05;letter-spacing:-.02em;animation:rise .8s ease .1s both}
-  .hero .lead{font-size:clamp(13px,1.35cqw,24px);opacity:.92;max-width:36ch;animation:rise .8s ease .2s both}
-  .hero .kick{font-size:clamp(10px,.95cqw,16px);letter-spacing:.14em;text-transform:uppercase;opacity:.8}
-  .hero .hpill{display:inline-flex;align-items:center;gap:8px;padding:.7cqw 1.3cqw;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);font-size:clamp(12px,1.1cqw,18px);font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);animation:float 5s ease-in-out infinite}
+  .stage .hero{position:relative;z-index:1;width:52cqw;height:84cqh;padding:3.4cqw;border-radius:3.4cqw;color:#fff;overflow:hidden;background:linear-gradient(155deg,color-mix(in srgb,var(--accent) 92%,#fff),color-mix(in srgb,var(--accent) 60%,#000));box-shadow:14px 16px 36px var(--sd),-10px -10px 26px var(--sl);animation:rise .7s ease both}
+  .stage .hero h2{font-size:clamp(28px,4cqw,76px);font-weight:900;line-height:1.05;letter-spacing:-.02em;animation:rise .8s ease .1s both}
+  .stage .hero .lead{font-size:clamp(13px,1.35cqw,24px);opacity:.92;max-width:36ch;animation:rise .8s ease .2s both}
+  .stage .hero .kick{font-size:clamp(10px,.95cqw,16px);letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+  .stage .hero .hpill{display:inline-flex;align-items:center;gap:8px;padding:.7cqw 1.3cqw;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);font-size:clamp(12px,1.1cqw,18px);font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);animation:float 5s ease-in-out infinite}
   .phone{width:30cqw;height:auto;min-height:74cqh;max-height:92cqh;border-radius:3.4cqw;padding:3cqw 2.8cqw;justify-content:center;gap:2.2cqh}
   .phone .notch,.phone .home{display:none}
   .watermark{display:none}
@@ -382,3 +382,4 @@ a.link,.back,a.link:hover,.back:hover{box-shadow:inset 0 0 0 1px var(--line);bor
 @media(max-width:420px){.mtop b{display:none}}
 .groad,.gcar,.gsign{display:none}
 @media(max-width:1023px){.hero.hidden{display:none}}
+

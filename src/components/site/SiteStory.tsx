@@ -1,10 +1,10 @@
 'use client'
 import GlassHero from './GlassHero'
+import Volant from './Volant'
 import { Carrousel, Ecrans, Route } from './Extras'
 import { slotCss } from '../../lib/slots'
 import Permis from './Permis'
 import { useEffect, useRef, useState } from 'react'
-import { startScroll } from '../../lib/scrollEngine'
 import { coord, intl, type SiteContent, type Photo } from '../../lib/siteShared'
 import Logo from '../Logo'
 import MiniMap from './MiniMap'
@@ -20,7 +20,6 @@ const POLES: Record<string, string> = {
   s3: 'Diagnostic, entretien, réparation, améliorations techniques et installation d’équipements sur mesure.' }
 export default function SiteStory({ content: c, photos, mediaBase }: { content: SiteContent; photos: Photo[]; mediaBase: string }) {
   const root = useRef<HTMLDivElement>(null), [light, setLight] = useState<number | null>(null), [reg, setReg] = useState(false), [placeSel, setPlaceSel] = useState<string | null>(null), [dark, setDark] = useState(true)
-  useEffect(() => (root.current ? startScroll(root.current) : undefined), [])
   useEffect(() => { setDark(document.documentElement.dataset.mode !== 'light'); const f = () => setReg(true); addEventListener('sx:register', f); return () => removeEventListener('sx:register', f) }, [])
   useEffect(() => { if (light === null && !reg) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { setLight(null); setReg(false) } if (light !== null && e.key === 'ArrowRight') setLight(i => (i === null ? i : (i + 1) % photos.length)); if (light !== null && e.key === 'ArrowLeft') setLight(i => (i === null ? i : (i + photos.length - 1) % photos.length)) }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [light, reg, photos.length])
   const words = c.mobility.text.split(/\s+/).filter(Boolean), wa = intl(c.contact.whatsapp), tel = intl(c.contact.phone), feats = c.vehicle.features.filter(Boolean).slice(0, 5), P = c.perfectionnement
@@ -42,48 +41,47 @@ export default function SiteStory({ content: c, photos, mediaBase }: { content: 
     <style>{slotCss(mediaBase)}</style>
 <Permis items={c.formations} wa={wa} />
     {/* 5 · COURS DE PERFECTIONNEMENT */}
-    {(c.services ?? []).some(s => s.title) && <section id="services" className="sx-block"><header className="sx-sechead" data-reveal><h2>Nos pôles d’expertise</h2></header>
-      <div className="sx-grid3" data-reveal>{(c.services ?? []).filter(s => s.title).map(s => <div key={s.id} className={`sx-info pole ${s.id}`}><b>{s.title}</b><span style={{ whiteSpace: 'pre-line' }}>{s.desc || POLES[s.id] || 'Renseignez-vous auprès de l’agence.'}</span></div>)}</div></section>}
-    {P.title && <section id="perfectionnement" className="sx-block"><header className="sx-sechead" data-reveal><p className="sx-eyebrow">NOUVEAU</p><h2>{P.title}</h2><p>{P.text}</p></header>
-      <div className="sx-grid3" data-reveal><div className="sx-info"><b>Tarif</b><span>{P.price || NOPRICE}</span></div>
+    {(c.services ?? []).some(s => s.title) && <section id="services" className="sx-block"><header className="sx-sechead"><h2>Simulateurs, adaptation et mécanique</h2></header>
+      <div className="sx-grid3">{(c.services ?? []).filter(s => s.title).map(s => { const k = ({ s1: 'simulateur', s2: 'commandes-adaptees', s3: 'atelier' } as Record<string, string>)[s.id]; return <article key={s.id} className="sx-serv">{k && <div className="gx-ph" data-ph={k}>{k === 'simulateur' && <Volant />}</div>}<h3>{s.title}</h3><p style={{ whiteSpace: 'pre-line' }}>{s.desc || POLES[s.id] || 'Renseignez-vous auprès de l’agence.'}</p>{wa && <a className="gx-btn" href={waMsg('Bonjour, je souhaite des informations sur : ' + s.title)}>Nous contacter</a>}</article> })}</div></section>}
+    {P.title && <section id="perfectionnement" className="sx-block"><header className="sx-sechead"><h2>{P.title}</h2><p>{P.text}</p></header>
+      <div className="sx-grid3"><div className="sx-info"><b>Tarif</b><span>{P.price || NOPRICE}</span></div>
         <div className="sx-info"><b>Modalités de participation</b>{P.modalities.length ? <ul className="sx-ul">{P.modalities.map((m, i) => <li key={i}>{m}</li>)}</ul> : <span>À confirmer auprès de l’agence.</span>}</div>
         <div className="sx-info"><b>Conditions</b>{P.conditions.length ? <ul className="sx-ul">{P.conditions.map((m, i) => <li key={i}>{m}</li>)}</ul> : <span>À confirmer auprès de l’agence.</span>}</div></div>
-      {P.info && <p className="sx-note" data-reveal>{P.info}</p>}<div data-reveal><button type="button" className="sx-pill pri" onClick={() => setReg(true)}>Prendre rendez-vous</button></div></section>}
+      {P.info && <p className="sx-note">{P.info}</p>}<div><button type="button" className="sx-pill pri" onClick={() => setReg(true)}>Prendre rendez-vous</button></div></section>}
     {/* 6 · PARCOURS */}
     <section id="parcours" className="sx-block"><header className="sx-sechead"><h2>De l’inscription au permis</h2></header><ol className="gx-steps">{c.steps.map((t, i) => <li key={i}><b>{t.title}</b><span>{t.text}</span></li>)}</ol></section>
     {/* 7 · TARIFS DÉTAILLÉS */}
-    <Route />
-    <section id="tarifs" className="sx-block"><header className="sx-sechead" data-reveal><p className="sx-eyebrow">TARIFS</p><h2>Des formules claires</h2><p>Prix, frais, prestations incluses et modalités de paiement : tout est détaillé ici.</p></header>
-      <div className="sx-grid3">{c.tarifs.map(t => <article key={t.id} className={`sx-price${t.highlight ? ' hl' : ''}`} data-reveal><h3>{t.title}</h3>{t.price ? <p className="pr">{t.price}</p> : <p className="pr tbc">{NOPRICE}</p>}
+    <section id="tarifs" className="sx-block"><header className="sx-sechead"><h2>Des formules claires</h2><p>Prix, frais, prestations incluses et modalités de paiement : tout est détaillé ici.</p></header>
+      <div className="sx-grid3">{c.tarifs.map(t => <article key={t.id} className={`sx-price${t.highlight ? ' hl' : ''}`}><h3>{t.title}</h3>{t.price ? <p className="pr">{t.price}</p> : <p className="pr tbc">{NOPRICE}</p>}
         {t.fees && <p className="fee"><b>Frais supplémentaires :</b> {t.fees}</p>}
         {t.included?.length > 0 && <div><p className="lab">Inclus</p><ul className="ok">{t.included.map((it, i) => <li key={i}>{it}</li>)}</ul></div>}
         {t.excluded?.length > 0 && <div><p className="lab">Non inclus</p><ul className="no">{t.excluded.map((it, i) => <li key={i}>{it}</li>)}</ul></div>}
         {t.payment && <p className="fee"><b>Paiement :</b> {t.payment}</p>}{t.conditions && <p className="fee"><b>Conditions :</b> {t.conditions}</p>}
         <button type="button" className="sx-pill pri" onClick={() => setReg(true)}>Prendre rendez-vous</button></article>)}</div></section>
     {/* 8 · DOCUMENTS ET DÉMARCHES */}
-    <section id="documents" className="sx-block"><header className="sx-sechead" data-reveal><p className="sx-eyebrow">DOCUMENTS ET DÉMARCHES</p><h2>Préparez votre dossier sereinement</h2><p>Les pièces à fournir, où les obtenir et comment, dans l’ordre.</p></header>
-      {c.documents.length ? <ol className="sx-tl">{c.documents.map((d, i) => { const pl = places.find(p => p.id === d.placeId && p.pt); return <li key={d.id} data-reveal><b>{i + 1}</b><div className="sx-doc"><h3>{d.name}</h3>
+    <section id="documents" className="sx-block"><header className="sx-sechead"><h2>Préparez votre dossier sereinement</h2><p>Les pièces à fournir, où les obtenir et comment, dans l’ordre.</p></header>
+      {c.documents.length ? <ol className="sx-tl">{c.documents.map((d, i) => { const pl = places.find(p => p.id === d.placeId && p.pt); return <li key={d.id}><b>{i + 1}</b><div className="sx-doc"><h3>{d.name}</h3>
         {d.purpose && <p><span>À quoi il sert</span>{d.purpose}</p>}{d.where && <p><span>Où l’obtenir</span>{d.where}</p>}{d.how && <p><span>Comment</span>{d.how}</p>}{d.conditions && <p><span>Conditions</span>{d.conditions}</p>}{d.info && <p><span>Bon à savoir</span>{d.info}</p>}
         {pl && <button type="button" className="sx-pill" onClick={() => goPlace(pl.id)}>📍 Voir où l’obtenir : {pl.name}</button>}</div></li> })}</ol>
-        : <p className="sx-empty" data-reveal>La liste détaillée des documents et des démarches sera publiée prochainement. En attendant, contactez l’agence : nous vous guidons.</p>}</section>
+        : <p className="sx-empty">La liste détaillée des documents et des démarches sera publiée prochainement. En attendant, contactez l’agence : nous vous guidons.</p>}</section>
     {/* 9 · LIEUX (carte) */}
-    {mapped.length > 0 && <section id="lieux" className="sx-block"><header className="sx-sechead" data-reveal><p className="sx-eyebrow">OÙ FAIRE VOS DÉMARCHES</p><h2>Les lieux utiles</h2></header>
-      <div className="sx-places" data-reveal><ul>{places.map(p => <li key={p.id}><button type="button" className={placeSel === p.id ? 'on' : ''} disabled={!p.pt} onClick={() => setPlaceSel(p.id)}><b>{p.n}</b><span><strong>{p.name}</strong>{p.address && <em>{p.address}</em>}{p.hours && <em>🕒 {p.hours}</em>}{p.phone && <em>📞 {p.phone}</em>}{p.info && <em>{p.info}</em>}{!p.pt && <em>Position à venir</em>}</span></button></li>)}</ul>
+    {mapped.length > 0 && <section id="lieux" className="sx-block"><header className="sx-sechead"><p className="sx-eyebrow">OÙ FAIRE VOS DÉMARCHES</p><h2>Les lieux utiles</h2></header>
+      <div className="sx-places"><ul>{places.map(p => <li key={p.id}><button type="button" className={placeSel === p.id ? 'on' : ''} disabled={!p.pt} onClick={() => setPlaceSel(p.id)}><b>{p.n}</b><span><strong>{p.name}</strong>{p.address && <em>{p.address}</em>}{p.hours && <em>🕒 {p.hours}</em>}{p.phone && <em>📞 {p.phone}</em>}{p.info && <em>{p.info}</em>}{!p.pt && <em>Position à venir</em>}</span></button></li>)}</ul>
         <MiniMap dark={dark} height={420} label="Carte des lieux" markers={mapped.map(p => ({ id: p.id, lat: p.pt!.lat, lng: p.pt!.lng, label: p.name, sub: p.address, n: p.n }))} selected={placeSel} onSelect={setPlaceSel} /></div></section>}
     {/* 10 · GALERIE */}
-    <section id="galerie" className="sx-block"><header className="sx-sechead" data-reveal><p className="sx-eyebrow">GALERIE</p><h2>La vie à l’auto-école</h2></header>
+    <section id="galerie" className="sx-block"><header className="sx-sechead"><h2>La vie à l’auto-école</h2></header>
       {photos.length ? <div className="sx-gal">{photos.map((p, i) => <button key={p.id} type="button" className="sx-ph" onClick={() => setLight(i)} aria-label={`Agrandir la photo${p.caption ? ' : ' + p.caption : ''}`}><img src={ph(p)} alt={p.caption || 'Photo de l’auto-école'} loading="eager" decoding="async" />{p.caption && <span>{p.caption}</span>}</button>)}</div>
-        : <p className="sx-empty" data-reveal>La galerie de l’auto-école est en préparation : les photos arrivent bientôt.</p>}</section>
+        : <p className="sx-empty">La galerie de l’auto-école est en préparation : les photos arrivent bientôt.</p>}</section>
     {/* 11 · CONTACT : prendre rendez-vous */}
-    <section id="contact" className="sx-block sx-contact"><header className="sx-sechead" data-reveal><p className="sx-eyebrow">CONTACT</p><h2>Prenons rendez-vous</h2><p>{c.appointment.text}</p></header>
-      <div className="sx-grid3" data-reveal>
+    <section id="contact" className="sx-block sx-contact"><header className="sx-sechead"><h2>Prenons rendez-vous</h2><p>{c.appointment.text}</p></header>
+      <div className="sx-grid3">
         {wa && <a className="sx-info big" href={waMsg('Bonjour AUTO’NOMIE, je souhaite prendre rendez-vous à l’agence.')} target="_blank" rel="noopener noreferrer"><b>WhatsApp</b><span>Écrire à l’école →</span></a>}
         {tel && <a className="sx-info big" href={`tel:+${tel}`}><b>Appeler</b><span>{c.contact.phone || `+${tel}`}</span></a>}
         <button type="button" className="sx-info big acc" onClick={() => setReg(true)}><b>Rendez-vous</b><span>Prendre rendez-vous à l’agence →</span></button></div>
-      {(c.contact.hours || c.contact.address || c.contact.email) && <div className="sx-note" data-reveal>{c.contact.address && <p>📍 {c.contact.address}</p>}{c.contact.hours && <p style={{ whiteSpace: 'pre-line' }}>🕒 {c.contact.hours}</p>}{c.contact.email && <p>✉️ <a href={`mailto:${c.contact.email}`}>{c.contact.email}</a></p>}</div>}
-      {agencyOn ? <div className="sx-agency" data-reveal><MiniMap dark={dark} height={380} label="Carte de l’agence AUTO’NOMIE" markers={[{ id: 'agency', lat: ag!.lat, lng: ag!.lng, label: c.agency.name || 'AUTO’NOMIE', sub: c.agency.address, kind: 'agency' }]} selected="agency" />
+      {(c.contact.hours || c.contact.address || c.contact.email) && <div className="sx-note">{c.contact.address && <p>📍 {c.contact.address}</p>}{c.contact.hours && <p style={{ whiteSpace: 'pre-line' }}>🕒 {c.contact.hours}</p>}{c.contact.email && <p>✉️ <a href={`mailto:${c.contact.email}`}>{c.contact.email}</a></p>}</div>}
+      {agencyOn ? <div className="sx-agency"><MiniMap dark={dark} height={380} label="Carte de l’agence AUTO’NOMIE" markers={[{ id: 'agency', lat: ag!.lat, lng: ag!.lng, label: c.agency.name || 'AUTO’NOMIE', sub: c.agency.address, kind: 'agency' }]} selected="agency" />
         <div className="sx-routes">{c.agency.info && <p>{c.agency.info}</p>}<a className="sx-pill pri" href={`https://www.google.com/maps/dir/?api=1&destination=${ag!.lat},${ag!.lng}`} target="_blank" rel="noopener noreferrer">Ouvrir l’itinéraire</a><a className="sx-pill" href={`https://waze.com/ul?ll=${ag!.lat},${ag!.lng}&navigate=yes`} target="_blank" rel="noopener noreferrer">Waze</a></div></div>
-        : <p className="sx-empty" data-reveal>La carte de l’agence sera disponible très bientôt.</p>}</section>
+        : <p className="sx-empty">La carte de l’agence sera disponible très bientôt.</p>}</section>
     <footer className="sx-foot"><Logo round height={34} /><span>© AUTO’NOMIE · Auto-école moderne et inclusive</span><span className="r"><a href="/login">Espace élève</a></span></footer>
     {reg && <div className="sx-modal" role="dialog" aria-modal="true" aria-labelledby="regt" onClick={() => setReg(false)}><div className="sx-mbox" onClick={e => e.stopPropagation()}><button type="button" className="x" aria-label="Fermer" onClick={() => setReg(false)}>×</button>
       <p className="sx-eyebrow">INSCRIPTION</p><h2 id="regt">Rejoignez AUTO’NOMIE</h2><p className="sub">L’inscription se fait à l’agence : présentez-vous avec vos documents et nous créons votre espace élève.</p>

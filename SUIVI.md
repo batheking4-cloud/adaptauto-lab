@@ -15,3 +15,26 @@ Photos Ediser / Simu-VL reçues : NON intégrées (matériel de tiers, logo non 
 
 ## v15
 Boutons chrome, carrousel EOS (logo), textes sans scroll épinglé, décor animé, /admin/site > Photos du site (media/slots). Captures élève à envoyer via l’admin (ecran-1 à 4). Contraste audité sur / et /login seulement.
+
+## v16
+Metallic glass (metal.css), accueil façon AURA, connexion (astronaute SVG + volant), onglet /admin/photos (logos, EOS, connexion, photos). Non fait : rail/graphiques admin refaits à l’identique, menu mobile latéral, scènes GSAP, configurateur, services distincts, refonte des mises en page élève, bug de perte des champs admin. Images des cours/diapos hors de l’onglet.
+
+## v17
+Corrigé (SiteEditor) : sauvegardes en file, plus de rubrique abandonnée après un échec, alerte de fermeture tant que non confirmé. Non reproduit avec une vraie base ; autres formulaires admin non examinés.
+Admin : fenêtre de verre + menu pilule (CSS), non vérifié à l'écran.
+À faire, dans l'ordre : 1) tester la saisie avec le vrai compte 2) tuiles/graphiques du tableau de bord 3) menu mobile AURA 4) mise en page élève 5) services distincts, animations au défilement, configurateur.
+En attente de l'utilisateur : captures élève (ecran-1 à 4), position de l'agence, photo d'un simulateur AUTO'NOMIE.
+
+## v18
+Tableau de bord admin restylé (CSS), menu mobile en tiroir façon AURA, services en trois bandes distinctes. Rendu non vérifié à l'écran.
+Reste : mise en page élève propre, animations au défilement, configurateur (il faut de vraies photos par couleur et par angle), tests avec vrai compte et vrai téléphone.
+
+## v19 corrigée (livrée : autonomie-v19-corrigee.zip)
+keynote.css, glass.css, metal.css supprimées, site.css réécrite (feuille unique de l'accueil). Doublons retirés (services, rail latéral, liste de prix, 2e décor). Logo rond sur la portière, volant dessiné tant qu'il n'y a pas de photo de simulateur.
+Vérifié par captures : accueil et connexion (1366 px et 390 px), sans base de données. NON vus : espace élève, administration (leur apparence change aussi, les trois feuilles les visaient).
+À faire : saisir les tarifs dans /admin/site, vérifier élève/admin avec un vrai compte, puis AURA page par page avec accord.
+
+## v20 : AURA et tous les écrans (autonomie-v20.zip)
+Thème unique : src/app/theme.css (+ site.css pour l'accueil). Tableaux de bord réparés (les règles .hero de la connexion débordaient). Emplacement « image du panneau » retiré (inutilisé).
+Écrans vérifiés par captures (1366 et 390 px) avec une FAUSSE base de données : accueil, connexion, élève, admin. Non vérifié : vraie base, envois de fichiers, enregistrements, vrai téléphone.
+Reste : essai avec vrai compte ; tarifs à saisir ; photo de simulateur ; configurateur (photos par couleur et angle nécessaires) ; le choix « Sombre » des réglages est sans effet (le site force le clair).
