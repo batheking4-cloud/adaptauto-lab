@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { SLOTS } from '@/lib/slots'
 export default function Emplacements() {
-  const [open, setOpen] = useState(true), [msg, setMsg] = useState(''), [v, setV] = useState(0)
+  const [open, setOpen] = useState(false), [msg, setMsg] = useState(''), [v, setV] = useState(0)
   const bucket = () => createClient().storage.from('media')
   const send = async (k: string, f?: File) => {
     if (!f) return

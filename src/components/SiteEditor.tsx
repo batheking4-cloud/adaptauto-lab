@@ -52,14 +52,7 @@ export default function SiteEditor({ initial, photos: p0 }: { initial: SiteConte
   const [status, setStatus] = useState<'idle' | 'dirty' | 'saving' | 'saved' | 'error'>('idle'), [err, setErr] = useState('')
   const dirty = useRef(new Set<K>()), timer = useRef<any>(null), latest = useRef(c); latest.current = c
   // Enregistrement automatique (1,4 s après la dernière frappe) + bouton manuel ; l'état ne repart jamais de zéro pendant la saisie.
-  const queue = useRef<Promise<void>>(Promise.resolve())
-  // Sauvegardes mises en file : une rubrique reste « à enregistrer » tant que le serveur ne l’a pas confirmée.
-  const flush = () => { clearTimeout(timer.current); queue.current = queue.current.then(async () => {
-    const keys = [...dirty.current]; if (!keys.length) return; setStatus('saving'); let failed = false
-    for (const k of keys) { const v = latest.current[k]
-      try { const r = await saveSiteSection(k, v); if (!r.ok) { failed = true; setErr(r.error || 'Erreur'); continue } if (latest.current[k] === v) dirty.current.delete(k) }
-      catch { failed = true; setErr('Connexion interrompue : cliquez sur Enregistrer pour réessayer.') } }
-    setStatus(failed ? 'error' : dirty.current.size ? 'dirty' : 'saved') }); return queue.current }
+  const flush = async () => { clearTimeout(timer.current); const keys = [...dirty.current]; if (!keys.length) return; dirty.current.clear(); setStatus('saving'); for (const k of keys) { const r = await saveSiteSection(k, latest.current[k]); if (!r.ok) { dirty.current.add(k); setErr(r.error || 'Erreur'); setStatus('error'); return } } setStatus(dirty.current.size ? 'dirty' : 'saved') }
   const mark = (k: K) => { dirty.current.add(k); setStatus('dirty'); clearTimeout(timer.current); timer.current = setTimeout(flush, 1400) }
   const set = (k: K, v: any) => { setC(o => ({ ...o, [k]: v })); mark(k) }
   const patch = (k: K, f: string, v: any) => { setC(o => ({ ...o, [k]: { ...(o[k] as any), [f]: v } })); mark(k) }
