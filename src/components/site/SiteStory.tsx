@@ -1,6 +1,7 @@
 'use client'
-import RoadHero from './RoadHero'
+import GlassHero from './GlassHero'
 import Trailer from './Trailer'
+import Permis from './Permis'
 import { useEffect, useRef, useState } from 'react'
 import { startScroll } from '../../lib/scrollEngine'
 import { coord, intl, type SiteContent, type Photo } from '../../lib/siteShared'
@@ -29,7 +30,7 @@ export default function SiteStory({ content: c, photos, mediaBase }: { content: 
   const formations = [...c.formations.map(f => ({ id: f.id, title: f.title, desc: f.desc, duration: f.duration, price: f.price, href: '#tarifs' })), ...(P.title ? [{ id: 'perf', title: P.title, desc: P.text, duration: 'Sur rendez-vous', price: P.price, href: '#perfectionnement' }] : [])]
   return (<div className="sx" ref={root}>
     {/* 1 · ACCUEIL : l'aube se lève, la EOS entre en scène, les roues tournent avec le défilement */}
-    <RoadHero title={c.hero.title} sub={c.hero.subtitle} onRegister={() => setReg(true)} />
+    <GlassHero c={c} onRegister={() => setReg(true)} />
     <Trailer />
     {/* 2 · LA VOLKSWAGEN EOS */}
     <section id="vehicule" className="sx-scene sx-tour" data-scene><div className="sx-stick">
@@ -44,8 +45,7 @@ export default function SiteStory({ content: c, photos, mediaBase }: { content: 
     <section id="mobilite" className="sx-scene sx-story" data-scene><div className="sx-stick"><div className="sx-storyin"><p className="sx-eyebrow">INCLUSIVE</p><h2>{c.mobility.title}</h2>
       <p className="sx-words">{words.map((w, i) => <span key={i} style={v({ '--i': (i / words.length).toFixed(3) })}>{w} </span>)}</p><a className="sx-pill pri" href="#contact">Parlons de votre projet</a></div></div></section>
     {/* 4 · FORMATIONS (dont les cours de perfectionnement) */}
-    <section id="formations" className="sx-scene sx-rail" data-scene><div className="sx-stick"><header className="sx-sechead"><p className="sx-eyebrow">NOS FORMATIONS</p><h2>{c.about.title}</h2><p>{c.about.text}</p></header>
-      <div className="sx-trackwrap"><div className="sx-track" data-track>{formations.map((f, i) => <article key={f.id} className="sx-card"><span className="n">0{i + 1}</span><h3>{f.title}</h3><p>{f.desc}</p><div className="meta"><span>{f.duration}</span><b>{f.price || 'Tarif à confirmer'}</b></div><a className="sx-pill" href={f.href}>En savoir plus</a></article>)}</div></div></div></section>
+    <Permis items={c.formations} wa={wa} />
     {/* 5 · COURS DE PERFECTIONNEMENT */}
     {(c.services ?? []).some(s => s.title) && <section id="services" className="sx-block"><header className="sx-sechead" data-reveal><h2>Nos pôles d’expertise</h2></header>
       <div className="sx-grid3" data-reveal>{(c.services ?? []).filter(s => s.title).map(s => <div key={s.id} className={`sx-info pole ${s.id}`}><b>{s.title}</b><span style={{ whiteSpace: 'pre-line' }}>{s.desc || POLES[s.id] || 'Renseignez-vous auprès de l’agence.'}</span></div>)}</div></section>}

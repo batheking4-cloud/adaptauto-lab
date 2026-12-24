@@ -23,9 +23,9 @@ export const DEFAULTS: SiteContent = {
   mobility: { title: 'Une formation adaptée à chacun', text: 'La route doit être accessible à tous. AUTO’NOMIE accompagne les personnes à mobilité réduite avec patience, écoute et un parcours construit avec vous, à votre rythme, pour que chaque élève avance en confiance.' },
   vehicle: { title: 'La Volkswagen EOS', text: 'Notre voiture officielle : un coupé-cabriolet élégant et confortable pour apprendre dans les meilleures conditions.', features: ['Coupé-cabriolet à toit rigide escamotable', 'Confort de conduite pour apprendre sereinement', 'La voiture officielle d’AUTO’NOMIE'] },
   formations: [
-    { id: 'f1', title: 'Permis B : conduite', desc: 'Des leçons de conduite progressives, du premier tour de roue jusqu’à l’examen.', duration: 'Selon votre rythme', price: '' },
-    { id: 'f2', title: 'Code de la route', desc: 'Cours, quiz et examens blancs sur AUTO’NOMIE LAB, disponibles à tout moment.', duration: 'Accès illimité', price: '' },
-    { id: 'f3', title: 'Formation adaptée', desc: 'Un parcours personnalisé pour les personnes à mobilité réduite, avec un accompagnement renforcé.', duration: 'Sur mesure', price: '' },
+    { id: 'f1', title: 'Permis A : moto', desc: 'Maîtriser l’équilibre, les trajectoires et la sécurité à deux-roues.', duration: 'Selon votre rythme', price: '120 000 FCFA' },
+    { id: 'f2', title: 'Permis B : automobile', desc: 'Conduire en ville et sur route en autonomie, jusqu’à l’examen.', duration: 'Selon votre rythme', price: '120 000 FCFA' },
+    { id: 'f3', title: 'Permis C : poids lourd', desc: 'Maîtriser le gabarit, les manœuvres et les contrôles d’un camion.', duration: 'Selon votre rythme', price: '150 000 FCFA' },
   ],
   services: [{ id: 's1', title: 'Simulateurs de conduite', desc: '' }, { id: 's2', title: 'Adaptations pour le handicap', desc: '' }, { id: 's3', title: 'Mécanique', desc: '' }],
   perfectionnement: { title: 'Cours de perfectionnement', text: 'Des cours pour consolider vos acquis et gagner en assurance au volant.', price: '', modalities: [], conditions: [], info: '' },

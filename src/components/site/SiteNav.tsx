@@ -16,6 +16,7 @@ export default function SiteNav() {
         {logged ? <a className="sx-pill pri" href="/espace">Mon espace</a> : <a className="sx-pill" href="/login">Espace élève</a>}
         <button type="button" className="sx-burger" aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'} aria-expanded={open} onClick={() => setOpen(o => !o)}><i /><i /><i /></button>
       </div></nav>
+    <nav className="gx-rail" aria-label="Accès rapides">{([['⌂', 'Accueil', '#top'], ['◎', 'Permis', '#formations'], ['◇', 'Véhicule', '#vehicule'], ['▤', 'Tarifs', '#tarifs'], ['▣', 'Galerie', '#galerie'], ['✆', 'Contact', '#contact']]).map(([i, l, h]) => <a key={h} href={h} aria-label={l}>{i}<span>{l}</span></a>)}</nav>
     {open && <div className="sx-sheet" onClick={() => setOpen(false)}>{LINKS.map(([l, h]) => <a key={h} href={h}>{l}</a>)}<hr /><a href="/login">Espace élève : se connecter</a><button type="button" className="sx-btnlink" onClick={openRegister}>S’inscrire</button></div>}
   </>)
 }

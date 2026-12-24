@@ -1,0 +1,32 @@
+/* AUTO’NOMIE : verre clair. Photos dans public/photos/ */
+html:root,html [data-mode]{--bg:#f5f5f7;--text:#1d1d1f;--muted:#424245;--line:#d2d2d7;--surf:rgba(255,255,255,.65);--g:rgba(255,255,255,.65);--gb:1px solid rgba(255,255,255,.75);--gs:0 20px 60px rgba(29,29,31,.12),inset 0 1px 0 #fff}
+html body{--accent:#1d1d1f!important;color:#1d1d1f;background:radial-gradient(90% 60% at 85% 0,#efe6dc,transparent),radial-gradient(80% 60% at 0 40%,#dfe3ea,transparent),#f5f5f7 fixed}
+html body .sx,html body .gscene{background:transparent;color:#1d1d1f}
+html body .glass,html body .shell .rail,html body .shell.admin .gl,html body .sx-card,html body .sx-info,html body .sx-doc,html body .sx-modal .sx-mbox,html body .sx-nav,html body .sx-sheet,html body .gcard,html body .gwhite,.gx-panel,.gx-rail,.gx-permis article{background:var(--g);border:var(--gb);border-radius:24px;box-shadow:var(--gs);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
+html body .btn,html body .gprimary,html body .sx-pill.pri,.gx-btn{background:#1d1d1f;color:#fff;border:0;border-radius:99px}
+.gx-btn{display:inline-block;padding:11px 20px;font-weight:600;text-decoration:none;cursor:pointer}.gx-btn.alt{background:#e8e8ed;color:#1d1d1f}
+.gx-hero{min-height:100svh;padding:90px 16px 40px;display:grid;place-items:center;position:relative;isolation:isolate}
+.gx-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/photos/fond.jpg) center/cover fixed,linear-gradient(160deg,#d2d2d7,#efe6dc 55%,#e8e8ed)}
+.gx-panel{width:min(1080px,100%);display:grid;grid-template-columns:minmax(0,1fr) 300px;animation:gx .8s ease both}
+.gx-main{padding:32px}.gx-main h1{font-size:clamp(34px,5vw,60px);line-height:1.05;letter-spacing:-.035em;margin:0 0 12px;font-weight:600}
+.gx-side{padding:28px;border-left:1px solid #d2d2d7}.gx-side h2{font-size:14px;margin:18px 0 8px;font-weight:600}.gx-side a{display:grid;padding:10px 0;color:inherit;text-decoration:none}.gx-side small{color:#424245}
+.gx-ph{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#e8e8ed;display:grid;place-items:center;color:#424245;font-size:13px}.gx-ph.wide{aspect-ratio:16/8}
+.gx-ph::after{content:"";position:absolute;inset:0;background:center/cover no-repeat;transition:transform .6s}.gx-ph:hover::after{transform:scale(1.04)}
+.gx-ph[data-ph=accueil]::after{background-image:url(/photos/accueil.jpg)}
+.gx-ph[data-ph=moto]::after{background-image:url(/photos/moto.jpg)}
+.gx-ph[data-ph=voiture]::after{background-image:url(/photos/voiture.jpg)}
+.gx-ph[data-ph=camion]::after{background-image:url(/photos/camion.jpg)}
+.gx-ph[data-ph=formation]::after{background-image:url(/photos/formation.jpg)}
+.gx-permis{max-width:1080px;margin:0 auto;padding:80px 16px}.gx-permis h2{font-size:clamp(30px,5vw,52px);letter-spacing:-.03em;font-weight:600}
+.gx-permis>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px}.gx-permis article{padding:16px;transition:transform .3s}.gx-permis article:hover{transform:translateY(-6px)}.gx-permis h3{font-size:21px;font-weight:600;margin:14px 0 4px}.gx-price{font-size:24px;font-weight:600}
+@supports (animation-timeline:view()){.gx-permis article{animation:gx linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}
+@keyframes gx{from{opacity:0;translate:0 30px}}
+.gx-rail{position:fixed;left:14px;top:50%;translate:0 -50%;z-index:30;display:none;gap:4px;padding:8px}.gx-rail a{position:relative;width:40px;height:40px;display:grid;place-items:center;border-radius:99px;color:#1d1d1f;text-decoration:none}
+.gx-rail a span{position:absolute;left:50px;background:#fff;padding:5px 10px;border-radius:99px;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}.gx-rail a:hover,.gx-rail a:focus-visible{background:#fff}.gx-rail a:hover span,.gx-rail a:focus-visible span{opacity:1}
+@media(min-width:1240px){.gx-rail{display:grid}}
+@media(max-width:800px){.gx-panel{grid-template-columns:1fr}.gx-side{border:0;border-top:1px solid #d2d2d7}.gx-main,.gx-side{padding:20px}.gx-hero::before{background-attachment:scroll}}
+@media(prefers-reduced-motion:reduce){.gx-panel,.gx-permis article{animation:none}.gx-ph::after{transition:none}}
+.gx-ph[data-ph=commandes-adaptees]::after{background-image:url(/photos/commandes-adaptees.jpg)}
+.gx-ph[data-ph=atelier]::after{background-image:url(/photos/atelier.jpg)}
+.gx-permis .gx-ph{aspect-ratio:16/10}.gx-permis h2:not(:first-child){margin-top:64px}
+.gx-ph[data-ph=simulateur]::after{background-image:url(/photos/simulateur.jpg)}
