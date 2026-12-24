@@ -1,6 +1,7 @@
 'use client'
 import GlassHero from './GlassHero'
-import Trailer from './Trailer'
+import { Carrousel, Ecrans, Route } from './Extras'
+import { slotCss } from '../../lib/slots'
 import Permis from './Permis'
 import { useEffect, useRef, useState } from 'react'
 import { startScroll } from '../../lib/scrollEngine'
@@ -31,21 +32,15 @@ export default function SiteStory({ content: c, photos, mediaBase }: { content: 
   return (<div className="sx" ref={root}>
     {/* 1 · ACCUEIL : l'aube se lève, la EOS entre en scène, les roues tournent avec le défilement */}
     <GlassHero c={c} onRegister={() => setReg(true)} />
-    <Trailer />
+    <Route />
+    <Ecrans base={mediaBase} />
     {/* 2 · LA VOLKSWAGEN EOS */}
-    <section id="vehicule" className="sx-scene sx-tour" data-scene><div className="sx-stick">
-      <div className="sx-spot" />
-      <header className="sx-tourhead"><p className="sx-eyebrow">NOTRE VOITURE OFFICIELLE</p><h2>{c.vehicle.title}</h2><p>{c.vehicle.text}</p></header>
-      <div className="sx-views"><img loading="eager" className="sx-v side" src="/eos/side-v9.webp" alt="Volkswagen EOS, vue de profil" width={656} height={227} /><img loading="eager" className="sx-v front" src="/eos/front-v9.webp" alt="Volkswagen EOS, vue de face" width={499} height={387} /><img loading="eager" className="sx-v rear" src="/eos/rear-v9.webp" alt="Volkswagen EOS, vue arrière" width={471} height={385} /></div>
-      <div className="sx-labels" aria-hidden="true"><span className="l1">Vue de profil</span><span className="l2">Vue de face</span><span className="l3">Vue arrière</span></div>
-      <ul className="sx-feats">{feats.map((f, i) => <li key={i} style={v({ '--s': (i / feats.length).toFixed(3), '--e': ((i + 1) / feats.length).toFixed(3) })}>{f}</li>)}</ul>
-      <div className="sx-prog" aria-hidden="true"><i /></div>
-    </div></section>
+    <section id="vehicule" className="sx-block"><header className="sx-sechead"><h2>{c.vehicle.title}</h2><p>{c.vehicle.text}</p></header><Carrousel /></section>
     {/* 3 · INCLUSION */}
-    <section id="mobilite" className="sx-scene sx-story" data-scene><div className="sx-stick"><div className="sx-storyin"><p className="sx-eyebrow">INCLUSIVE</p><h2>{c.mobility.title}</h2>
-      <p className="sx-words">{words.map((w, i) => <span key={i} style={v({ '--i': (i / words.length).toFixed(3) })}>{w} </span>)}</p><a className="sx-pill pri" href="#contact">Parlons de votre projet</a></div></div></section>
+    <section id="mobilite" className="sx-block gx-text"><h2>{c.mobility.title}</h2><p>{c.mobility.text}</p><a className="sx-pill pri" href="#contact">Parlons de votre projet</a></section>
     {/* 4 · FORMATIONS (dont les cours de perfectionnement) */}
-    <Permis items={c.formations} wa={wa} />
+    <style>{slotCss(mediaBase)}</style>
+<Permis items={c.formations} wa={wa} />
     {/* 5 · COURS DE PERFECTIONNEMENT */}
     {(c.services ?? []).some(s => s.title) && <section id="services" className="sx-block"><header className="sx-sechead" data-reveal><h2>Nos pôles d’expertise</h2></header>
       <div className="sx-grid3" data-reveal>{(c.services ?? []).filter(s => s.title).map(s => <div key={s.id} className={`sx-info pole ${s.id}`}><b>{s.title}</b><span style={{ whiteSpace: 'pre-line' }}>{s.desc || POLES[s.id] || 'Renseignez-vous auprès de l’agence.'}</span></div>)}</div></section>}
@@ -55,11 +50,9 @@ export default function SiteStory({ content: c, photos, mediaBase }: { content: 
         <div className="sx-info"><b>Conditions</b>{P.conditions.length ? <ul className="sx-ul">{P.conditions.map((m, i) => <li key={i}>{m}</li>)}</ul> : <span>À confirmer auprès de l’agence.</span>}</div></div>
       {P.info && <p className="sx-note" data-reveal>{P.info}</p>}<div data-reveal><button type="button" className="sx-pill pri" onClick={() => setReg(true)}>Prendre rendez-vous</button></div></section>}
     {/* 6 · PARCOURS */}
-    <section id="parcours" className="sx-scene sx-path" data-scene><div className="sx-stick"><header className="sx-sechead"><p className="sx-eyebrow">VOTRE PARCOURS</p><h2>De l’inscription au permis</h2></header>
-      <div className="sx-line"><i className="bar" /><div className="sx-mcar"><img src="/eos/front-v9.webp" alt="" width={499} height={387} /></div></div>
-      <ol className="sx-steps">{c.steps.map((s, i) => <li key={s.id ?? i} style={v({ '--t': ((i + .5) / c.steps.length).toFixed(3) })}><b>{i + 1}</b><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>
-      <div className="sx-final"><button type="button" className="sx-pill pri" onClick={() => setReg(true)}>S’inscrire</button></div></div></section>
+    <section id="parcours" className="sx-block"><header className="sx-sechead"><h2>De l’inscription au permis</h2></header><ol className="gx-steps">{c.steps.map((t, i) => <li key={i}><b>{t.title}</b><span>{t.text}</span></li>)}</ol></section>
     {/* 7 · TARIFS DÉTAILLÉS */}
+    <Route />
     <section id="tarifs" className="sx-block"><header className="sx-sechead" data-reveal><p className="sx-eyebrow">TARIFS</p><h2>Des formules claires</h2><p>Prix, frais, prestations incluses et modalités de paiement : tout est détaillé ici.</p></header>
       <div className="sx-grid3">{c.tarifs.map(t => <article key={t.id} className={`sx-price${t.highlight ? ' hl' : ''}`} data-reveal><h3>{t.title}</h3>{t.price ? <p className="pr">{t.price}</p> : <p className="pr tbc">{NOPRICE}</p>}
         {t.fees && <p className="fee"><b>Frais supplémentaires :</b> {t.fees}</p>}

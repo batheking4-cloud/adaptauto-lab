@@ -12,3 +12,6 @@ Photos intégrées (basse définition, authenticité à confirmer). Section adap
 ## v14
 Carte « Simulateurs de conduite » ajoutée (emplacement public/photos/simulateur.jpg).
 Photos Ediser / Simu-VL reçues : NON intégrées (matériel de tiers, logo non remplacé). Attendre une photo d'un simulateur AUTO'NOMIE, ou une autorisation du fabricant et l'afficher avec sa marque.
+
+## v15
+Boutons chrome, carrousel EOS (logo), textes sans scroll épinglé, décor animé, /admin/site > Photos du site (media/slots). Captures élève à envoyer via l’admin (ecran-1 à 4). Contraste audité sur / et /login seulement.
