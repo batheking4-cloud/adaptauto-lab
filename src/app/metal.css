@@ -1,0 +1,43 @@
+/* Metallic glass */
+html body{background:linear-gradient(160deg,#cfe0f5,#eceaf6 40%,#f6ece6 70%,#dfe3ea) fixed;color:#23252e}
+html body .glass,html body .sx-info,html body .sx-card,.gx-panel,.gx-permis article,.am-glass,html body .shell .rail,html body .shell.admin .gl,html body .phone{background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.42) 45%,rgba(226,222,244,.58));border:1px solid rgba(255,255,255,.85);box-shadow:0 24px 60px rgba(60,70,120,.16),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(120,130,160,.25);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border-radius:26px}
+html body .gx-hero.am-hero{display:block;min-height:max(100svh,720px);padding:100px 20px 20px;overflow:hidden;position:relative}
+.am-kick{position:relative;z-index:1;max-width:560px;margin:0 6vw;font-size:clamp(18px,2.4vw,30px)}
+.am-word{position:absolute;top:17%;left:0;right:0;text-align:center;font-size:19vw;line-height:1;letter-spacing:-.04em;color:#fff;opacity:.85;animation:gx 1.2s ease both}
+.am-car{position:absolute;left:50%;top:34%;translate:-50% 0;width:min(720px,62vw);filter:drop-shadow(0 40px 30px rgba(50,60,110,.3));animation:am 7s ease-in-out infinite}
+@keyframes am{50%{transform:translateY(-12px)}}
+.am-glass{position:absolute;padding:20px;z-index:2;animation:gx 1s .3s ease both}.am-left{left:4vw;bottom:40px;width:250px}.am-right{right:4vw;top:52%;width:290px}.am-right h1{font-size:24px;margin:0 0 6px}.am-left ul{list-style:none;margin:0;padding:0}.am-left a{display:grid;padding:8px 0;color:inherit;text-decoration:none}
+.am-thumbs{position:absolute;bottom:30px;right:4vw;display:flex;gap:10px;z-index:2}.am-thumbs a{width:104px;background:#fff;border-radius:18px;padding:6px;text-align:center;font-size:12px;color:#23252e;text-decoration:none}.am-thumbs .gx-ph{display:block;aspect-ratio:1}
+/* téléphone, façon AURA mobile */
+@media(max-width:800px){html body .gx-hero.am-hero{display:flex;flex-direction:column;gap:14px;padding:90px 14px 20px}.am-kick{margin:0}.am-word{position:static;font-size:20vw}.am-car{position:relative;top:0;width:108%;margin-top:-9vw}.am-glass,.am-thumbs{position:static;width:auto}.am-right{order:2}.am-left{order:3}.am-thumbs{order:4;overflow-x:auto}.am-thumbs a{flex:0 0 96px}.am-right .gx-btn{display:block;width:100%;margin-top:8px;text-align:center}}
+/* connexion */
+html body .stage{background:radial-gradient(40% 35% at 62% 30%,#f7a8e066,transparent),radial-gradient(35% 30% at 45% 55%,#62d9f066,transparent),#fdfbfc}html body .stage .blob{display:none}
+html body .am-astro{align-items:center;justify-content:center;border:1px solid #cfd2de;border-radius:14px}.am-astro img{width:min(100%,380px);max-height:80vh;object-fit:contain;animation:am 6s ease-in-out infinite}
+html body .phone .notch{display:none}
+/* administration, façon tableau de bord */
+html body:has(.shell.admin){background:linear-gradient(150deg,#aeb4d6,#cfc3dc 45%,#eac6d0) fixed}
+html body .shell.admin .gl,html body .shell.admin .glass{background:linear-gradient(140deg,rgba(255,255,255,.7),rgba(255,255,255,.48));color:#23252e}
+@media(prefers-reduced-motion:reduce){.am-car,.am-word,.am-glass,.am-astro img{animation:none}}
+/* admin : fenêtre de verre et menu en pilule */
+@media(min-width:900px){html body .shell.admin .shell-main{margin:14px;border-radius:34px;border:1px solid rgba(255,255,255,.7);background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.12));box-shadow:0 30px 70px rgba(60,60,110,.18),inset 0 1px 0 #fff;padding:20px}
+html body .shell.admin .rail{border-radius:40px;margin:14px 0 14px 12px;height:calc(100vh - 28px)}
+html body .shell.admin .rail .ric.lbl{border-radius:99px}html body .shell.admin .rail .ric.lbl.on{background:linear-gradient(135deg,#fde3dc,#f1c9d6);color:#23252e}}
+html body .shell.admin .topuser{border-bottom:1px solid rgba(255,255,255,.7);padding-bottom:12px}
+/* tableau de bord façon référence */
+html body .shell .hero.nophoto{min-height:0;background:none;box-shadow:none;border-bottom:1px solid #fff;border-radius:0}html body .shell .hero .hero-ph{display:none}html body .shell .hero .hero-in{position:static;color:#23252e;padding:4px 0 16px}html body .shell .hero h1,html body .shell .hero .hero-sub{color:#23252e;text-shadow:none;font-weight:300}
+html body .shell .dash .gl{border-radius:34px}html body .shell .dash .big b{font-weight:200;font-size:56px;letter-spacing:-.03em}
+html body .shell .dash .gcol{justify-items:center;background:radial-gradient(circle at 50% 55%,rgba(255,255,255,.85),rgba(255,255,255,.3) 60%,rgba(216,206,240,.5))}
+html body .shell .pill{background:rgba(255,255,255,.65);color:#23252e;border-radius:99px}
+/* menu mobile façon AURA */
+html body .sx-sheet{position:fixed;inset:0;z-index:60;background:rgba(40,42,70,.35);padding:0;border:0;border-radius:0;display:flex;flex-direction:column;align-items:flex-start;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:inset min(80vw,330px) 0 0 rgba(244,238,251,.97);overflow:auto}
+html body .sx-sheet>*{width:min(80vw,330px);box-sizing:border-box;padding:14px 24px;text-align:left;color:#2b1f3a;animation:tiroir .35s ease both}
+html body .sx-sheet>:first-child{margin-top:70px}html body .sx-sheet a{border-bottom:1px solid rgba(60,40,90,.12)}html body .sx-sheet a::before{content:"◇";margin-right:14px}
+@keyframes tiroir{from{opacity:0;translate:-30px 0}}
+/* services : une ambiance chacun, en bandes asymétriques */
+html body .gx-permis #services+div{grid-template-columns:1fr}
+html body .gx-permis #services+div article{display:grid;gap:20px;align-items:center;min-height:320px;padding:28px}
+@media(min-width:800px){html body .gx-permis #services+div article{grid-template-columns:1.4fr 1fr}html body .gx-permis #services+div article>.gx-ph{grid-row:span 3}html body .gx-permis #services+div article:nth-child(2)>.gx-ph{order:2}}
+html body .gx-permis #services+div article:nth-child(1){background:repeating-linear-gradient(90deg,transparent 0 39px,#7fb4e033 40px),repeating-linear-gradient(transparent 0 39px,#7fb4e033 40px),linear-gradient(135deg,#eaf4ff,#e6e3f7)}
+html body .gx-permis #services+div article:nth-child(2){background:radial-gradient(circle at 90% 10%,transparent 0 80px,#b9a8e055 81px 83px,transparent 84px 140px,#b9a8e044 141px 143px,transparent 144px),linear-gradient(135deg,#f6effa,#fbf3ec)}
+html body .gx-permis #services+div article:nth-child(3){background:repeating-linear-gradient(115deg,#fff 0 2px,#dfe2e8 3px 5px),#e8eaef}
+@media(prefers-reduced-motion:reduce){html body .sx-sheet>*{animation:none}}
