@@ -3,6 +3,8 @@ import type { Metadata, Viewport } from 'next'
 import { unstable_cache } from 'next/cache'
 import { createClient as createJs } from '@supabase/supabase-js'
 import HomeLink from '@/components/HomeLink'
+import ImgDiag from '@/components/ImgDiag'
+import './keynote.css'
 import WaFab from '@/components/WaFab'
 export const metadata: Metadata = { title: "AUTO’NOMIE LAB", description: "Apprentissage du Code de la route (prototype)", icons: { icon: "/logo.png" } }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 }
@@ -18,5 +20,5 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     const data: any = await getSettings()
     if (data) { mode = data.mode === 'light' ? 'light' : 'dark'; if (/^#[0-9a-fA-F]{6}$/.test(data.primary_color)) color = data.primary_color.toLowerCase() === '#1a8cff' ? '#00d46a' : data.primary_color; wa = data.whatsapp_number || '' }
   } catch {}
-  return <html lang="fr" data-mode={mode}><body style={{ ['--accent' as string]: color }}><HomeLink />{children}{wa && <WaFab number={wa} />}</body></html>
+  return <html lang="fr" data-mode={mode}><body style={{ ['--accent' as string]: color }}><HomeLink /><ImgDiag />{children}{wa && <WaFab number={wa} />}</body></html>
 }

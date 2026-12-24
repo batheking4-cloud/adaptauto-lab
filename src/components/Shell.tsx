@@ -1,4 +1,5 @@
 'use client'
+import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import Logo from './Logo'
@@ -18,14 +19,15 @@ const STUDENT: [string, string, string][] = [['Accueil', '/eleve', 'home'], ['Co
 const ADMIN: [string, string, string][] = [['Tableau de bord', '/admin', 'home'], ['Élèves', '/admin/eleves', 'users'], ['Examens', '/admin/q/examens', 'exam'], ['Cours', '/admin/cours', 'book'], ['Examen écrit', '/admin/diapositives', 'file'], ['MIXAGE', '/admin/mixage', 'mic'], ['Site public', '/admin/site', 'globe'], ['Réglages', '/admin/reglages', 'sliders']]
 export default function Shell({ role, name, avatar, children }: { role: 'admin' | 'student'; name: string; avatar: string | null; children: React.ReactNode }) {
   const p = usePathname() ?? ''
+  const [shut, setShut] = useState(false)
   if (p.startsWith('/eleve/jouer') || p.startsWith('/eleve/erreurs') || p.startsWith('/eleve/s-entrainer/jouer')) return <>{children}</>
   const items = role === 'admin' ? ADMIN : STUDENT, home = items[0][1]
   return (<div className={`shell${role === 'admin' ? ' admin' : ''}`}>
-    <aside className="rail" aria-label="Navigation principale">
+    <aside className={shut ? 'rail shut' : 'rail'} onClick={e => { if ((e.target as Element).closest('a,button')) { setShut(true); (document.activeElement as HTMLElement | null)?.blur() } }} onMouseLeave={() => setShut(false)} aria-label="Navigation principale">
       <Link href={home} aria-label="Accueil AUTO’NOMIE"><Logo round height={48} /></Link>
-      <nav>{items.map(([l, h, k], i) => { const on = i === 0 ? p === h : p.startsWith(h); return <Link key={h} href={h} className={`ric lbl${on ? ' on' : ''}`} title={l} aria-label={l} aria-current={on ? 'page' : undefined}><Ico k={k} /><span>{l}</span></Link> })}</nav>
-      <Link href="/" className="ric lbl rail-out" title="Site d’accueil"><Ico k="globe" /><span>Site d’accueil</span></Link>
-      <form action="/auth/signout" method="post" ><button className="ric lbl" title="Se déconnecter" aria-label="Se déconnecter"><Ico k="out" /><span>Se déconnecter</span></button></form>
+      <nav>{items.map(([l, h, k], i) => { const on = i === 0 ? p === h : p.startsWith(h); return <Link key={h} href={h} className={`ric lbl${on ? ' on' : ''}`} aria-label={l} aria-current={on ? 'page' : undefined}><Ico k={k} /><span>{l}</span></Link> })}</nav>
+      <Link href="/" className="ric lbl rail-out"><Ico k="globe" /><span>Site d’accueil</span></Link>
+      <form action="/auth/signout" method="post" ><button className="ric lbl" aria-label="Se déconnecter"><Ico k="out" /><span>Se déconnecter</span></button></form>
     </aside>
     <div className="shell-main">
       <div className="topuser"><span style={{ textAlign: 'right' }}><b>{name}</b><small>{role === 'admin' ? 'Administrateur' : 'Élève'}</small></span><Avatar path={avatar} name={name} size={44} /></div>

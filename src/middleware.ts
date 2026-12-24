@@ -19,4 +19,4 @@ export async function middleware(req: NextRequest) {
   if (!user && (p.startsWith('/admin') || p.startsWith('/eleve'))) return NextResponse.redirect(new URL('/login', req.url))
   return res
 }
-export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'] }
+export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|webp|svg|mp3)$).*)'] }
