@@ -66,3 +66,8 @@ Restant : 2 alertes npm audit (Next/PostCSS) ; réglages mode/couleur de /admin/
 ## V4 : showroom Jetta GLI 2025
 /vehicule : modèle 3D (public/3d, 3,6 Mo), 8 points, fiche, galerie ; admin /admin/vehicule. Compilé ; page publique testée en navigateur (1200 et 390 px). Non testé : admin, vraie base, envois, vrai téléphone.
 À faire : photos réelles, confirmer la version et la boîte, licence du modèle 3D, anciens visuels EOS dans les composants non repris.
+V5 : nom + téléphone sur les portières (réglables) ; tous les textes de /vehicule modifiables dans /admin/vehicule. Admin non testé.
+## V6 : constructeur de site (socle)
+SQL à exécuter : supabase/18_constructeur.sql. /admin/constructeur, pages publiques /p/adresse. Fait : pages, brouillon/publication, 10 dernières versions, 5 blocs, styles de section, animations, images. Contrôle de typage réactivé.
+Non testé : SQL, création/publication avec vraie base, envoi d'images.
+Reste : reprise de l'accueil et du showroom en blocs, menu public, redirections, dossiers/recadrage/SVG/vidéo, styles par élément, interactions, personnalisation admin et élève, modèles de section, comparaison.
