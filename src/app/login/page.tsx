@@ -50,7 +50,7 @@ export default function Login() {
   return (
     <main className="lg"><div className="lg-box">
       <form onSubmit={submit} className="lg-form" aria-label={title}>
-        <Logo height={72} />
+        <Logo height={124} />
         <h1>{mode === 'login' ? 'Bon retour' : title}</h1>
         <p className="muted">{mode === 'login' ? 'Connectez-vous à votre espace AUTO’NOMIE.' : 'AUTO’NOMIE'}</p>
           <div className="grid gap-4 w-full">

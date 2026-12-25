@@ -25,7 +25,7 @@ export default function Shell({ role, name, avatar, children }: { role: 'admin' 
   return (<div className={`shell${role === 'admin' ? ' admin' : ''}`}>
     <aside className={shut ? 'rail shut' : 'rail'} onClick={e => { if ((e.target as Element).closest('a,button')) { setShut(true); (document.activeElement as HTMLElement | null)?.blur() } }} onMouseLeave={() => setShut(false)} aria-label="Navigation principale">
       <Link href={home} aria-label="Accueil AUTO’NOMIE"><Logo round height={48} /></Link>
-      <nav>{items.map(([l, h, k], i) => { const on = i === 0 ? p === h : p.startsWith(h); return <Link key={h} href={h} className={`ric lbl${on ? ' on' : ''}`} aria-label={l} aria-current={on ? 'page' : undefined}><Ico k={k} /><span>{l}</span></Link> })}</nav>
+      <nav>{items.map(([l, h, k], i) => { const on = i === 0 ? p === h : p.startsWith(h); const grp = role === 'admin' ? ({ 1: 'Formation', 6: 'Site web', 10: 'Système' } as Record<number, string>)[i] : ''; return [grp && <small key={grp} className="navgrp">{grp}</small>, <Link key={h} href={h} className={`ric lbl${on ? ' on' : ''}`} aria-label={l} aria-current={on ? 'page' : undefined}><Ico k={k} /><span>{l}</span></Link>] })}</nav>
       <Link href="/" className="ric lbl rail-out"><Ico k="globe" /><span>Site d’accueil</span></Link>
       <form action="/auth/signout" method="post" ><button className="ric lbl" aria-label="Se déconnecter"><Ico k="out" /><span>Se déconnecter</span></button></form>
     </aside>

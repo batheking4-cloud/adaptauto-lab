@@ -53,3 +53,7 @@ Contact : inchangé. Configurateur v19 absent de la v20 : remplacé par une tein
 ## Thème partout (connexion, élève, admin)
 Connexion : astronaute animé avec volant, hublot sur mobile (vérifiée en capture). Admin : menu pilule (vérifié sur maquette vide). Élève et pages admin avec données : non testés.
 L’image « connexion » de /admin/photos n’est plus utilisée.
+
+## Corrections UX/UI
+Logo sans fond (versions claire et sombre, fichiers d’origine conservés). Adaptation : photo à hauteur fixe. Services et étapes en bandes. Pièces à fournir avec + / ×. Témoignages : flèches, photo redimensionnée avant envoi, erreurs visibles. Admin : barre latérale. FAQ, contact et haut de page non modifiés.
+Non testé avec la vraie base : envoi, remplacement, suppression et persistance des photos.

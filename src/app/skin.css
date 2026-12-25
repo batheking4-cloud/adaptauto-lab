@@ -21,21 +21,28 @@ html body .shell :is(.glass,.card){background:color-mix(in srgb,var(--t-card) 88
 html body .shell:not(.admin) .rail{background:var(--t-card);color:var(--t-text)}
 html body .shell .rail .ric.on{background:var(--t-btn);color:var(--t-on)}
 
-/* admin : ciel aux couleurs du thème, grand mot en fond, menu pilule, panneaux de verre */
-.shell.admin{position:relative;min-height:100vh;background:radial-gradient(45% 35% at 10% 15%,color-mix(in srgb,var(--t-p) 30%,transparent),transparent),radial-gradient(50% 40% at 95% 70%,color-mix(in srgb,var(--t-s) 55%,transparent),transparent),var(--t-bg)}
-.shell.admin:before{content:"AUTO’NOMIE";position:fixed;top:90px;left:0;right:0;text-align:center;font:500 15vw/1 Newsreader,serif;color:var(--t-text);opacity:.06;pointer-events:none}
-html body .shell.admin .shell-main{position:relative}
-.shell.admin :is(.glass,.card){backdrop-filter:blur(18px)}
-@media(min-width:900px){
-html body .shell.admin .rail{position:fixed!important;inset:12px 16px auto!important;width:auto!important;height:auto!important;display:flex!important;flex-direction:row!important;align-items:center;gap:8px;padding:8px 14px!important;border-radius:99px!important;background:color-mix(in srgb,var(--t-card) 82%,transparent)!important;backdrop-filter:blur(18px);transform:none!important;z-index:40;overflow:visible}
-html body .shell.admin .rail nav{display:flex!important;flex-direction:row!important;flex:1;gap:2px;overflow-x:auto;min-width:0}
-html body .shell.admin .rail .ric{width:auto!important;height:40px!important;flex:none;padding:0 10px!important;border-radius:99px!important;font-size:.85rem}
-html body .shell.admin .rail nav .ric svg{display:none}
-html body .shell.admin .rail .ric span{position:static!important;opacity:1!important;visibility:visible!important;display:inline!important;transform:none!important;background:none!important;color:inherit!important;box-shadow:none!important;padding:0!important}
-html body .shell.admin .rail .rail-out span,html body .shell.admin .rail form span{display:none!important}
-html body .shell.admin .shell-main{margin:0 auto!important;padding:96px 24px 40px!important;max-width:1280px}}
 @media(prefers-reduced-motion:reduce){.astro *,.lg-space i{animation:none!important}}
 html body .lg .link{background:none;border:0;box-shadow:none;padding:4px;min-height:0;color:inherit;text-decoration:underline;display:inline}
-@media(min-width:900px){html body .shell.admin .rail{border-radius:28px!important}html body .shell.admin .rail nav{flex-wrap:wrap;overflow:visible}html body .shell.admin .topuser{display:none}
-html body .shell.admin .shell-main{width:100%;box-sizing:border-box;padding-top:136px!important}html body .shell.admin .shell-main>div:last-child{width:100%;margin-inline:auto}}
-@media(min-width:900px){html body .shell.admin{display:block!important;padding:0!important}html body .shell.admin .shell-main{display:block;width:auto;margin:0 auto!important;padding:176px 24px 40px!important}}
+.logo-d{display:none}[data-mode=dark] .logo-d{display:inline}[data-mode=dark] .logo-t{display:none}
+html body :is(.logo-wrap,.logo-round,.logo-anim){background:transparent!important;box-shadow:none!important;border:0!important}
+.logo-anim img{position:absolute;inset:0;width:100%;height:100%}.logo-anim{position:relative}.logo-round img{background:transparent!important}
+.navgrp{display:none}
+/* admin : barre latérale, panneaux sobres */
+.shell.admin{min-height:100vh;background:var(--t-bg)}
+.shell.admin h1{font-size:2rem}
+html body .shell.admin :is(.glass,.card){background:var(--t-card);border-radius:16px;box-shadow:none}
+html body .shell.admin :is(.btn,.input){border-radius:10px;min-height:42px}
+.shell.admin table{width:100%;border-collapse:collapse}.shell.admin :is(th,td){padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}.shell.admin tbody tr:hover{background:color-mix(in srgb,var(--t-text) 5%,transparent)}
+.shell.admin summary{cursor:pointer;min-height:32px}
+@media(min-width:1024px){
+html body .shell.admin{display:block!important;padding:0!important}
+html body .shell.admin .rail{position:fixed!important;inset:0 auto 0 0!important;width:250px!important;height:auto!important;display:flex!important;flex-direction:column!important;align-items:stretch;gap:4px;padding:16px 12px!important;border-radius:0!important;background:var(--t-card)!important;border-right:1px solid var(--line);box-shadow:none!important;transform:none!important;overflow-y:auto;z-index:40}
+html body .shell.admin .rail>a:first-child{align-self:center;margin-bottom:8px}
+html body .shell.admin .rail nav{display:flex!important;flex-direction:column!important;align-items:stretch;gap:2px}
+html body .shell.admin .navgrp{display:block;padding:8px 12px 2px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+html body .shell.admin .rail .ric{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center;gap:12px;width:100%!important;height:36px!important;flex:none;padding:0 12px!important;border-radius:10px!important;box-shadow:none!important;transition:background .2s,transform .2s}
+html body .shell.admin .rail .ric:not(.on):hover{background:color-mix(in srgb,var(--t-text) 8%,transparent);transform:translateX(3px)}
+html body .shell.admin .rail .ric span{position:static!important;opacity:1!important;visibility:visible!important;display:inline!important;transform:none!important;background:none!important;color:inherit!important;box-shadow:none!important;padding:0!important;font-size:.9rem}
+html body .shell.admin .rail-out{margin-top:auto}
+html body .shell.admin .shell-main{display:block;width:auto;margin:0 0 0 250px!important;padding:24px 32px 48px!important}
+html body .shell.admin .shell-main>div:last-child{width:100%;max-width:1100px;margin-inline:auto}}
