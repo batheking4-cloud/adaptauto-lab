@@ -1,12 +1,9 @@
 import type { Metadata } from 'next'
-import Accueil from '@/components/site/Accueil'
+import Home from '@/components/v1/Home'
 import { getSite } from '@/lib/siteContent'
-export const metadata: Metadata = {
-  title: 'AUTO’NOMIE : auto-école moderne et inclusive',
-  description: 'AUTO’NOMIE, l’auto-école moderne et inclusive : formations, véhicule officiel Volkswagen EOS, formation adaptée aux personnes à mobilité réduite, espace élève avec cours, quiz et examens blancs.',
-  openGraph: { title: 'AUTO’NOMIE : auto-école moderne et inclusive', description: 'Apprendre à conduire, sans limites.', type: 'website', images: ['/logo-rond.png'] },
-}
-export default async function Home() {
-  const { content, photos } = await getSite()
-  return (<Accueil content={content} photos={photos} mediaBase={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media`} />)
+import { getV1 } from '@/lib/v1Data'
+export const metadata: Metadata = { title: 'AUTO’NOMIE : auto-école moderne et inclusive', description: 'Apprendre à conduire, sans limites.' }
+export default async function Page() {
+  const [{ content, photos }, x] = await Promise.all([getSite(), getV1()])
+  return <Home c={content} x={x} photos={photos} base={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media`} />
 }

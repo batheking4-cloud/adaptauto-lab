@@ -1,0 +1,82 @@
+'use client'
+import './v1.css'
+import { useEffect, useRef, useState } from 'react'
+import { coord, intl, type SiteContent, type Photo } from '@/lib/siteShared'
+import type { Row } from '@/lib/v1'
+import MiniMap from '../site/MiniMap'
+
+function Volant({ size }: { size: number }) {
+  const ref = useRef<SVGSVGElement>(null)
+  useEffect(() => {
+    const el = ref.current!; if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let cible = 0, a = 0, id = 0, touche = 0
+    const move = (e: PointerEvent) => { const r = el.getBoundingClientRect(), dx = e.clientX - r.x - r.width / 2, dy = e.clientY - r.y - r.height / 2, p = Math.max(0, 1 - Math.hypot(dx, dy) / 380); cible = p * Math.max(-1, Math.min(1, dx / 160)) * 140; touche = performance.now() }
+    const fin = () => { cible = 0 }
+    const tick = (t: number) => { const auto = matchMedia('(hover: none)').matches && t - touche > 2000 ? Math.sin(t / 1400) * 14 : null; a += ((auto ?? cible) - a) * .07; el.style.transform = `rotate(${a}deg)`; id = requestAnimationFrame(tick) }
+    addEventListener('pointermove', move, { passive: true }); addEventListener('pointerdown', move, { passive: true }); addEventListener('pointerup', e => { if (e.pointerType === 'touch') fin() }); document.addEventListener('pointerleave', fin)
+    id = requestAnimationFrame(tick)
+    return () => { cancelAnimationFrame(id); removeEventListener('pointermove', move); removeEventListener('pointerdown', move); document.removeEventListener('pointerleave', fin) }
+  }, [])
+  return <svg ref={ref} width={size} height={size} viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" aria-hidden="true"><circle cx="24" cy="24" r="20" /><circle cx="24" cy="24" r="5" /><path d="M5 22c6-3 10-3 14 0M43 22c-6-3-10-3-14 0M24 29v15" /></svg>
+}
+function Compte({ v }: { v: string }) {
+  const m = String(v).match(/\d[\d\s]*/), fin = m ? Number(m[0].replace(/\s/g, '')) : 0
+  const ref = useRef<HTMLSpanElement>(null), [n, setN] = useState<number | null>(null)
+  useEffect(() => {
+    if (!m || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let id = 0
+    const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); const d = performance.now(); const f = (t: number) => { const p = Math.min(1, (t - d) / 1100); setN(p < 1 ? Math.round(fin * (1 - (1 - p) ** 3)) : null); if (p < 1) id = requestAnimationFrame(f) }; id = requestAnimationFrame(f) })
+    io.observe(ref.current!); return () => { io.disconnect(); cancelAnimationFrame(id) }
+  }, [v])
+  return <span ref={ref}>{n === null || !m ? v : String(v).replace(m[0].trim(), n.toLocaleString('fr-FR'))}</span>
+}
+const NAV = [['Formations', 'tarifs'], ['Adaptation', 'adaptation'], ['Témoignages', 'avis'], ['FAQ', 'faq'], ['Contact', 'contact']]
+export default function Home({ c, x, photos, base }: { c: SiteContent; x: Record<string, Row[]>; photos: Photo[]; base: string }) {
+  const [menu, setMenu] = useState(false), piste = useRef<HTMLDivElement>(null), [ecrans, setEcrans] = useState<number[]>([])
+  const wa = intl(c.contact.whatsapp), tel = intl(c.contact.phone), P = c.perfectionnement
+  const msg = (t: string) => wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Bonjour AUTO’NOMIE, ' + t)}` : '#contact'
+  const cta = x.cta[0] ?? {}, foot = x.footer[0] ?? {}
+  const avis = x.temoignages.filter(t => t.publie), parts = x.partenaires.filter(p => p.publie && p.nom)
+  const vrais = x.stats.filter(s => s.publie && s.valeur)
+  const stats = vrais.length ? vrais : [{ valeur: String(c.formations.length), label: 'formations au permis' }, { valeur: String(c.services.length), label: 'pôles de services' }]
+  const ag = c.agency.published ? coord(c.agency.lat, c.agency.lng) : null
+  const lieux = c.places.filter(p => coord(p.lat, p.lng))
+  const glisse = (d: number) => piste.current?.scrollBy({ left: d * piste.current.clientWidth * .8, behavior: 'smooth' })
+  const svc: Record<string, [string, string]> = { s1: ['simulateurs', ''], s2: ['adaptation', 'commandes-adaptees'], s3: ['mecanique', 'atelier'] }
+  const Titre = ({ t, s }: { t: string; s?: string }) => <header className="v-head"><h2>{t}</h2>{s && <p>{s}</p>}</header>
+  return (<div className="v1" id="accueil">
+    <nav className="v-nav"><a className="v-logo" href="#accueil"><Volant size={34} />AUTO’NOMIE</a>
+      <div className={menu ? 'v-links open' : 'v-links'} onClick={() => setMenu(false)}>{NAV.map(([l, h]) => <a key={h} href={'#' + h}>{l}</a>)}</div>
+      <a className="v-btn glass" href="/login">Espace élève</a><button className="v-btn glass v-menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menu</button></nav>
+    <section className="v-hero"><img src="/photos/hero.jpg" alt="Une élève au volant accompagnée de son moniteur" />
+      <div><h1>{c.hero.title}</h1><p>{c.hero.subtitle}</p><a className="v-btn" href={msg('je souhaite commencer ma formation.')}>{cta.bouton || 'Commencer ma formation'}</a> <a className="v-btn glass" href="#tarifs">Découvrir les permis</a></div>
+      <aside><Volant size={120} /><b>Prenez le volant</b></aside></section>
+    <section className="v-sec v-stats">{stats.map((s, i) => <div key={i}><b><Compte v={s.valeur} /></b><span>{s.label}</span></div>)}</section>
+    <section className="v-sec v-warm" id="tarifs"><Titre t="Permis et tarifs" s="Choisissez la formation qui vous correspond." />
+      <div className="v-grid">{c.formations.map(f => <article key={f.id}><h3>{f.title}</h3><p>{f.desc}</p><strong><Compte v={f.price || 'À confirmer'} /></strong><p>{f.duration}</p><a className="v-btn" href={msg('des informations sur : ' + f.title)}>Demander des renseignements</a></article>)}</div>
+      <div className="v-grid">{c.tarifs.map(t => <article key={t.id}><h3>{t.title}</h3>{t.price && <strong><Compte v={t.price} /></strong>}<ul>{t.included?.map((i, k) => <li key={k}>{i}</li>)}{t.excluded?.map((i, k) => <li key={'n' + k}>Non inclus : {i}</li>)}</ul>{[t.fees, t.payment, t.conditions].filter(Boolean).map((i, k) => <p key={k}>{i}</p>)}</article>)}</div></section>
+    <section className="v-sec"><Titre t="Bien plus qu’une auto-école" s={c.mobility.text} />
+      <div className="v-grid">{c.services.filter(s => s.title).map(s => { const [id, img] = svc[s.id] ?? [s.id, '']; return <article key={s.id} id={id}>{img && <img src={`/photos/${img}.jpg`} alt="" />}<h3>{s.title}</h3><p>{s.desc}</p><a className="v-btn line" href={msg('des informations sur : ' + s.title)}>En savoir plus</a></article> })}
+        {P.title && <article><h3>{P.title}</h3><p>{P.text}</p>{[P.price, ...P.modalities, ...P.conditions, P.info].filter(Boolean).map((t, i) => <p key={i}>{t}</p>)}</article>}
+        <article><h3>{c.vehicle.title}</h3><img src="/eos/front34.webp" alt={c.vehicle.title} /><p>{c.vehicle.text}</p></article></div></section>
+    <section className="v-sec v-warm"><Titre t="De l’inscription au permis" /><ol className="v-grid">{c.steps.map((s, i) => <li key={i}><h3>{i + 1}. {s.title}</h3><p>{s.text}</p></li>)}</ol>
+      {c.documents.length > 0 && <div className="v-faq" id="documents">{c.documents.map(d => <details key={d.id}><summary>{d.name}</summary><p>{[d.purpose, d.where, d.how, d.conditions, d.info].filter(Boolean).join(' ')}</p></details>)}</div>}</section>
+    {avis.length > 0 && <section className="v-sec" id="avis"><Titre t="Ils prennent la route" />
+      <div className="v-car" ref={piste}>{avis.map((t, i) => <figure key={i}><small>{t.exemple ? 'Exemple de démonstration' : t.date}</small><blockquote>{t.texte}</blockquote>{!t.exemple && Number(t.note) > 0 && <p>Note : {t.note} / 5</p>}<figcaption>{t.photo && t.accord && <img src={t.photo} alt="" />}<b>{t.prenom}</b><span>{t.formation}</span></figcaption></figure>)}</div>
+      <p className="v-center"><button className="v-btn line" onClick={() => glisse(-1)}>Précédent</button> <button className="v-btn line" onClick={() => glisse(1)}>Suivant</button></p></section>}
+    {parts.length > 0 && <section className="v-sec"><Titre t="Ils nous accompagnent" /><div className="v-grid">{parts.map((p, i) => <article key={i}>{p.logo && <img className="v-part" src={p.logo} alt="" />}<small>{p.type}</small><h3>{p.nom}</h3><p>{p.description}</p>{/^https?:\/\//.test(p.lien) && <a href={p.lien} target="_blank" rel="noopener noreferrer">Visiter le site</a>}</article>)}</div></section>}
+    {ecrans.length < 5 && <section className="v-shots">{[1, 2, 3, 4].map(n => <img key={n} src={`${base}/slots/ecran-${n}`} alt="Espace élève" hidden={!ecrans.includes(n)} onLoad={() => setEcrans(a => [...a, n])} />)}</section>}
+    {photos.length > 0 && <section className="v-sec"><Titre t="La vie à l’auto-école" /><div className="v-grid">{photos.map(p => <figure key={p.id}><img src={`${base}/${p.path}`} alt={p.caption || 'Auto-école'} />{p.caption}</figure>)}</div></section>}
+    <section className="v-sec v-color" id="faq"><Titre t="Questions fréquentes" /><div className="v-faq">{x.faq.map((f, i) => <details key={i} name="faq"><summary>{f.q}</summary><p>{f.r}</p></details>)}</div></section>
+    <section className="v-sec v-center" id="contact"><Titre t={cta.titre} s={cta.texte} /><a className="v-btn" href={msg('je souhaite prendre rendez-vous.')}>Contacter AUTO’NOMIE</a> {tel && <a className="v-btn line" href={'tel:+' + tel}>Appeler</a>}<p>{c.appointment.text}</p>
+      {ag && <MiniMap dark={false} height={360} label="Carte de l’agence" markers={[{ id: 'a', lat: ag.lat, lng: ag.lng, label: c.agency.name, sub: c.agency.address, kind: 'agency' }]} selected="a" />}
+      {lieux.length > 0 && <ul>{lieux.map(p => <li key={p.id}><a href={`https://www.google.com/maps/search/?api=1&query=${coord(p.lat, p.lng)!.lat},${coord(p.lat, p.lng)!.lng}`}>{p.name}</a> {p.address}</li>)}</ul>}</section>
+    <footer className="v-foot">
+      <div><a className="v-logo" href="#accueil"><Volant size={48} />AUTO’NOMIE</a><p>{foot.presentation}</p><p>{foot.accroche}</p></div>
+      <div><b>Navigation</b>{[['Accueil', 'accueil'], ['Formations', 'tarifs'], ['Adaptation automobile', 'adaptation'], ['Mécanique', 'mecanique'], ['Simulateurs', 'simulateurs'], ['Tarifs', 'tarifs']].map(([l, h]) => <a key={l} href={'#' + h}>{l}</a>)}</div>
+      <div><b>Informations</b><a href="#faq">FAQ</a><a href={c.documents.length ? '#documents' : '#contact'}>Documents d’inscription</a><a href="#contact">Contact et localisation</a><a href="/login">Espace élève</a></div>
+      <div><b>Contact</b>{tel && <a href={'tel:+' + tel}>{c.contact.phone}</a>}<a href={msg('j’ai une question.')}>WhatsApp</a><p>{c.contact.address}</p><p>{c.contact.hours}</p></div>
+      <div className="v-bas"><span>© {new Date().getFullYear()} AUTO’NOMIE</span><a href="/legal/mentions">Mentions légales</a><a href="/legal/confidentialite">Confidentialité</a><a href="/legal/conditions">Conditions d’utilisation</a></div>
+    </footer>
+  </div>)
+}
