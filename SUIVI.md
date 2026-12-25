@@ -62,3 +62,7 @@ Non testé avec la vraie base : envoi, remplacement, suppression et persistance 
 Corrigé : témoignages effaçables si lecture en échec ; valeur de thème non filtrée ; captures espace élève pouvant rester cachées ; écouteur tactile du volant ; teintes invisibles sur voiture noire.
 OK : types, compilation, pages publiques à 1366 et 390 px, redirection /admin et /eleve, aucune clé secrète trouvée.
 Restant : 2 alertes npm audit (Next/PostCSS) ; réglages mode/couleur de /admin/reglages sans effet.
+
+## V4 : showroom Jetta GLI 2025
+/vehicule : modèle 3D (public/3d, 3,6 Mo), 8 points, fiche, galerie ; admin /admin/vehicule. Compilé ; page publique testée en navigateur (1200 et 390 px). Non testé : admin, vraie base, envois, vrai téléphone.
+À faire : photos réelles, confirmer la version et la boîte, licence du modèle 3D, anciens visuels EOS dans les composants non repris.

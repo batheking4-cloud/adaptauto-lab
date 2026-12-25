@@ -21,7 +21,7 @@ export const DEFAULTS: SiteContent = {
   hero: { title: 'Apprendre à conduire, sans limites.', subtitle: 'AUTO’NOMIE : l’auto-école moderne, inclusive et professionnelle.' },
   about: { title: 'Une auto-école nouvelle génération', text: 'AUTO’NOMIE accompagne chaque élève, du premier cours de code jusqu’au permis, avec une pédagogie moderne, des outils numériques et une équipe à l’écoute.' },
   mobility: { title: 'Une formation adaptée à chacun', text: 'La route doit être accessible à tous. AUTO’NOMIE accompagne les personnes à mobilité réduite avec patience, écoute et un parcours construit avec vous, à votre rythme, pour que chaque élève avance en confiance.' },
-  vehicle: { title: 'La Volkswagen EOS', text: 'Notre voiture officielle : un coupé-cabriolet élégant et confortable pour apprendre dans les meilleures conditions.', features: ['Coupé-cabriolet à toit rigide escamotable', 'Confort de conduite pour apprendre sereinement', 'La voiture officielle d’AUTO’NOMIE'] },
+  vehicle: { title: 'La Volkswagen Jetta 2025', text: 'Notre nouvelle voiture : une berline confortable pour apprendre la conduite.', features: ['Coupé-cabriolet à toit rigide escamotable', 'Confort de conduite pour apprendre sereinement', 'La voiture officielle d’AUTO’NOMIE'] },
   formations: [
     { id: 'f1', title: 'Permis A : moto', desc: 'Maîtriser l’équilibre, les trajectoires et la sécurité à deux-roues.', duration: 'Selon votre rythme', price: '120 000 FCFA' },
     { id: 'f2', title: 'Permis B : automobile', desc: 'Conduire en ville et sur route en autonomie, jusqu’à l’examen.', duration: 'Selon votre rythme', price: '120 000 FCFA' },
