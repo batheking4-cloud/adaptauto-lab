@@ -30,9 +30,20 @@ function Compte({ v }: { v: string }) {
   }, [v])
   return <span ref={ref}>{n === null || !m ? v : String(v).replace(m[0].trim(), n.toLocaleString('fr-FR'))}</span>
 }
+const SPEC = (t: string) => /moto|permis a\b/i.test(t) ? ['Permis A', 'Formation motocycliste'] : /lourd|camion|permis c\b/i.test(t) ? ['Permis C', 'Conduite des véhicules lourds'] : /permis b\b/i.test(t) ? ['Permis B', 'Formation automobile'] : [t, '']
+function Riche({ t }: { t: string }) { return <>{String(t ?? '').split('\n').filter(Boolean).map((l, i) => /^(-|\d+\.) /.test(l) ? <p className="v-li" key={i}>{l.replace(/^- /, '• ')}</p> : <p key={i}>{l}</p>)}</> }
+function Faq({ liste }: { liste: Row[] }) {
+  const cats = [...new Set(liste.map(f => f.cat || 'Informations pratiques'))], [cat, setCat] = useState(cats[0])
+  return <><p className="v-center">{cats.map(k => <button key={k} className={'v-btn' + (k === cat ? '' : ' line')} aria-pressed={k === cat} onClick={() => setCat(k)}>{k}</button>)}</p><div className="v-faq">{liste.filter(f => (f.cat || 'Informations pratiques') === cat).map((f, i) => <details key={cat + i} open={i === 0}><summary>{f.q}</summary><Riche t={f.r} /></details>)}</div></>
+}
+function Haut() {
+  const [vu, setVu] = useState(false)
+  useEffect(() => { const f = () => setVu(scrollY > 500); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f) }, [])
+  return <button className={vu ? 'v-haut on' : 'v-haut'} tabIndex={vu ? 0 : -1} aria-label="Revenir en haut" onClick={() => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}><span aria-hidden="true">😊☝️</span><b aria-hidden="true">↑</b></button>
+}
 const NAV = [['Formations', 'tarifs'], ['Adaptation', 'adaptation'], ['Témoignages', 'avis'], ['FAQ', 'faq'], ['Contact', 'contact']]
 export default function Home({ c, x, photos, base }: { c: SiteContent; x: Record<string, Row[]>; photos: Photo[]; base: string }) {
-  const [menu, setMenu] = useState(false), piste = useRef<HTMLDivElement>(null), [ecrans, setEcrans] = useState<number[]>([])
+  const [legal, setLegal] = useState(''), [menu, setMenu] = useState(false), piste = useRef<HTMLDivElement>(null), [ecrans, setEcrans] = useState<number[]>([])
   const wa = intl(c.contact.whatsapp), tel = intl(c.contact.phone), P = c.perfectionnement
   const msg = (t: string) => wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Bonjour AUTO’NOMIE, ' + t)}` : '#contact'
   const cta = x.cta[0] ?? {}, foot = x.footer[0] ?? {}
@@ -46,28 +57,30 @@ export default function Home({ c, x, photos, base }: { c: SiteContent; x: Record
   const Titre = ({ t, s }: { t: string; s?: string }) => <header className="v-head"><h2>{t}</h2>{s && <p>{s}</p>}</header>
   return (<div className="v1" id="accueil">
     <nav className="v-nav"><a className="v-logo" href="#accueil"><Volant size={34} />AUTO’NOMIE</a>
-      <div className={menu ? 'v-links open' : 'v-links'} onClick={() => setMenu(false)}>{NAV.map(([l, h]) => <a key={h} href={'#' + h}>{l}</a>)}</div>
+      <div className={menu ? 'v-links open' : 'v-links'} onClick={() => setMenu(false)}>{NAV.map(([l, h]) => <a key={h} href={'#' + h}>{l}</a>)}<a href="/vehicule">Véhicule</a></div>
       <a className="v-btn glass" href="/login">Espace élève</a><button className="v-btn glass v-menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menu</button></nav>
     <section className="v-hero"><img src="/photos/hero.jpg" alt="Une élève au volant accompagnée de son moniteur" />
       <div><h1>{c.hero.title}</h1><p>{c.hero.subtitle}</p><a className="v-btn" href={msg('je souhaite commencer ma formation.')}>{cta.bouton || 'Commencer ma formation'}</a> <a className="v-btn glass" href="#tarifs">Découvrir les permis</a></div>
       <aside><Volant size={120} /><b>Prenez le volant</b></aside></section>
     <section className="v-sec v-stats">{stats.map((s, i) => <div key={i}><b><Compte v={s.valeur} /></b><span>{s.label}</span></div>)}</section>
     <section className="v-sec v-warm" id="tarifs"><Titre t="Permis et tarifs" s="Choisissez la formation qui vous correspond." />
-      <div className="v-grid">{c.formations.map(f => <article key={f.id}><h3>{f.title}</h3><p>{f.desc}</p><strong><Compte v={f.price || 'À confirmer'} /></strong><p>{f.duration}</p><a className="v-btn" href={msg('des informations sur : ' + f.title)}>Demander des renseignements</a></article>)}</div>
+      <div className="v-grid">{c.formations.map(f => <article key={f.id}><h3 className="v-permis"><em>{SPEC(f.title)[0]}</em>{SPEC(f.title)[1]}</h3><p>{f.desc}</p><strong><Compte v={f.price || 'À confirmer'} /></strong><p>{f.duration}</p><a className="v-btn" href={msg('des informations sur : ' + f.title)}>Demander des renseignements</a></article>)}</div>
       <div className="v-grid">{c.tarifs.map(t => <article key={t.id}><h3>{t.title}</h3>{t.price && <strong><Compte v={t.price} /></strong>}<ul>{t.included?.map((i, k) => <li key={k}>{i}</li>)}{t.excluded?.map((i, k) => <li key={'n' + k}>Non inclus : {i}</li>)}</ul>{[t.fees, t.payment, t.conditions].filter(Boolean).map((i, k) => <p key={k}>{i}</p>)}</article>)}</div></section>
-    <section className="v-sec"><Titre t="Bien plus qu’une auto-école" s={c.mobility.text} />
-      <div className="v-grid">{c.services.filter(s => s.title).map(s => { const [id, img] = svc[s.id] ?? [s.id, '']; return <article key={s.id} id={id}>{img && <img src={`/photos/${img}.jpg`} alt="" />}<h3>{s.title}</h3><p>{s.desc}</p><a className="v-btn line" href={msg('des informations sur : ' + s.title)}>En savoir plus</a></article> })}
-        {P.title && <article><h3>{P.title}</h3><p>{P.text}</p>{[P.price, ...P.modalities, ...P.conditions, P.info].filter(Boolean).map((t, i) => <p key={i}>{t}</p>)}</article>}
-        <article><h3>{c.vehicle.title}</h3><img src="/eos/front34.webp" alt={c.vehicle.title} /><p>{c.vehicle.text}</p></article></div></section>
+    <section className="v-sec" id="adaptation"><div className="v-bande"><img src="/photos/commandes-adaptees.jpg" alt="Commandes de conduite adaptées" /><div><h2>Adaptation automobile</h2><p>Conduire en autonomie, avec des commandes pensées pour vous.</p>
+      <div className="v-faq"><details open><summary>Notre accompagnement</summary><p>{c.mobility.text}</p></details><details><summary>Commandes adaptées</summary><p>{c.services.find(s => s.id === 's2')?.desc || 'Commandes manuelles d’accélérateur et de frein, dans le respect des normes de sécurité.'}</p></details><details><summary>Comment commencer</summary><p>Décrivez-nous votre besoin. L’agence vous indique la faisabilité, les démarches à vérifier et le tarif.</p></details></div>
+      <a className="v-btn" href={msg('je souhaite parler d’une adaptation de véhicule.')}>Demander une étude</a></div></div></section>
+    <section className="v-sec"><Titre t="Nos autres services" />
+      <div className="v-grid">{c.services.filter(s => s.title && s.id !== 's2').map(s => { const [id, img] = svc[s.id] ?? [s.id, '']; return <article key={s.id} id={id}>{img && <img src={`/photos/${img}.jpg`} alt="" />}<h3>{s.title}</h3><p>{s.desc}</p><a className="v-btn line" href={msg('des informations sur : ' + s.title)}>En savoir plus</a></article> })}
+        {P.title && <article><h3>{P.title}</h3><p>{P.text}</p>{[P.price, ...P.modalities, ...P.conditions, P.info].filter(Boolean).map((t, i) => <p key={i}>{t}</p>)}</article>}</div></section>
     <section className="v-sec v-warm"><Titre t="De l’inscription au permis" /><ol className="v-grid">{c.steps.map((s, i) => <li key={i}><h3>{i + 1}. {s.title}</h3><p>{s.text}</p></li>)}</ol>
       {c.documents.length > 0 && <div className="v-faq" id="documents">{c.documents.map(d => <details key={d.id}><summary>{d.name}</summary><p>{[d.purpose, d.where, d.how, d.conditions, d.info].filter(Boolean).join(' ')}</p></details>)}</div>}</section>
     {avis.length > 0 && <section className="v-sec" id="avis"><Titre t="Ils prennent la route" />
-      <div className="v-car" ref={piste}>{avis.map((t, i) => <figure key={i}><small>{t.exemple ? 'Exemple de démonstration' : t.date}</small><blockquote>{t.texte}</blockquote>{!t.exemple && Number(t.note) > 0 && <p>Note : {t.note} / 5</p>}<figcaption>{t.photo && t.accord && <img src={t.photo} alt="" />}<b>{t.prenom}</b><span>{t.formation}</span></figcaption></figure>)}</div>
+      <div className="v-car" ref={piste}>{avis.map((t, i) => <figure key={i}><small>{t.exemple ? 'Exemple de démonstration' : t.date}</small><blockquote>{t.texte}</blockquote>{!t.exemple && Number(t.note) > 0 && <p>Note : {t.note} / 5</p>}<figcaption>{t.photo && t.accord ? <img src={t.photo} alt="" /> : <i className="v-ini" aria-hidden="true">{String(t.prenom ?? '?').slice(0, 1)}</i>}<b>{t.prenom}</b><span>{t.formation}</span></figcaption></figure>)}</div>
       <p className="v-center"><button className="v-btn line" onClick={() => glisse(-1)}>Précédent</button> <button className="v-btn line" onClick={() => glisse(1)}>Suivant</button></p></section>}
     {parts.length > 0 && <section className="v-sec"><Titre t="Ils nous accompagnent" /><div className="v-grid">{parts.map((p, i) => <article key={i}>{p.logo && <img className="v-part" src={p.logo} alt="" />}<small>{p.type}</small><h3>{p.nom}</h3><p>{p.description}</p>{/^https?:\/\//.test(p.lien) && <a href={p.lien} target="_blank" rel="noopener noreferrer">Visiter le site</a>}</article>)}</div></section>}
     {ecrans.length < 5 && <section className="v-shots">{[1, 2, 3, 4].map(n => <img key={n} src={`${base}/slots/ecran-${n}`} alt="Espace élève" hidden={!ecrans.includes(n)} onLoad={() => setEcrans(a => [...a, n])} />)}</section>}
     {photos.length > 0 && <section className="v-sec"><Titre t="La vie à l’auto-école" /><div className="v-grid">{photos.map(p => <figure key={p.id}><img src={`${base}/${p.path}`} alt={p.caption || 'Auto-école'} />{p.caption}</figure>)}</div></section>}
-    <section className="v-sec v-color" id="faq"><Titre t="Questions fréquentes" /><div className="v-faq">{x.faq.map((f, i) => <details key={i} name="faq"><summary>{f.q}</summary><p>{f.r}</p></details>)}</div></section>
+    <section className="v-sec v-color" id="faq"><Titre t="Questions fréquentes" /><Faq liste={x.faq} /></section>
     <section className="v-sec v-center" id="contact"><Titre t={cta.titre} s={cta.texte} /><a className="v-btn" href={msg('je souhaite prendre rendez-vous.')}>Contacter AUTO’NOMIE</a> {tel && <a className="v-btn line" href={'tel:+' + tel}>Appeler</a>}<p>{c.appointment.text}</p>
       {ag && <MiniMap dark={false} height={360} label="Carte de l’agence" markers={[{ id: 'a', lat: ag.lat, lng: ag.lng, label: c.agency.name, sub: c.agency.address, kind: 'agency' }]} selected="a" />}
       {lieux.length > 0 && <ul>{lieux.map(p => <li key={p.id}><a href={`https://www.google.com/maps/search/?api=1&query=${coord(p.lat, p.lng)!.lat},${coord(p.lat, p.lng)!.lng}`}>{p.name}</a> {p.address}</li>)}</ul>}</section>
@@ -76,7 +89,9 @@ export default function Home({ c, x, photos, base }: { c: SiteContent; x: Record
       <div><b>Navigation</b>{[['Accueil', 'accueil'], ['Formations', 'tarifs'], ['Adaptation automobile', 'adaptation'], ['Mécanique', 'mecanique'], ['Simulateurs', 'simulateurs'], ['Tarifs', 'tarifs']].map(([l, h]) => <a key={l} href={'#' + h}>{l}</a>)}</div>
       <div><b>Informations</b><a href="#faq">FAQ</a><a href={c.documents.length ? '#documents' : '#contact'}>Documents d’inscription</a><a href="#contact">Contact et localisation</a><a href="/login">Espace élève</a></div>
       <div><b>Contact</b>{tel && <a href={'tel:+' + tel}>{c.contact.phone}</a>}<a href={msg('j’ai une question.')}>WhatsApp</a><p>{c.contact.address}</p><p>{c.contact.hours}</p></div>
-      <div className="v-bas"><span>© {new Date().getFullYear()} AUTO’NOMIE</span><a href="/legal/mentions">Mentions légales</a><a href="/legal/confidentialite">Confidentialité</a><a href="/legal/conditions">Conditions d’utilisation</a></div>
+      <div className="v-bas"><span>© {new Date().getFullYear()} AUTO’NOMIE</span>{[['mentions', 'Mentions légales'], ['confidentialite', 'Politique de confidentialité'], ['conditions', 'Conditions d’utilisation']].map(([k, l]) => <button key={k} onClick={() => setLegal(k)}>{l}</button>)}</div>
     </footer>
+    <Haut />
+    {legal && <dialog className="v-panel v-legal" ref={d => { if (d && !d.open) d.showModal() }} onClose={() => setLegal('')}><form method="dialog"><button className="v-btn line">Fermer</button></form><Riche t={x.legal[0]?.[legal]} />{legal === 'mentions' && <p>Création du site : @KernelPanic</p>}</dialog>}
   </div>)
 }

@@ -42,3 +42,14 @@ Reste : essai avec vrai compte ; tarifs à saisir ; photo de simulateur ; config
 ## V1 (nouvelle page publique)
 Codé : accueil, contenus admin (/admin/contenus), pages légales PROVISOIRES, témoignages EXEMPLES. À exécuter : supabase/17_temoignages.sql. Non testé avec la vraie base.
 Anciens composants conservés ; les emplacements de /admin/photos (logos, services) ne sont pas repris. Vérifier la licence de hero.jpg.
+
+# SUIVI AUTO’NOMIE — V2
+Terminé et testé (hors vraie base) : thème rouge/noir par défaut, titres des permis, compilation.
+Développé, non vérifié à l’écran : page /vehicule.
+Développé, non testé : apparence admin et persistance, lisibilité élève/admin, adaptation, FAQ par catégories, portraits, bouton haut, fenêtres légales, upload.
+En attente : photo intérieure, grande photo d’adaptation, liste officielle des documents, validation des textes légaux.
+Contact : inchangé. Configurateur v19 absent de la v20 : remplacé par une teinte simulée simple.
+
+## Thème partout (connexion, élève, admin)
+Connexion : astronaute animé avec volant, hublot sur mobile (vérifiée en capture). Admin : menu pilule (vérifié sur maquette vide). Élève et pages admin avec données : non testés.
+L’image « connexion » de /admin/photos n’est plus utilisée.

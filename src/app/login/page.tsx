@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import Logo from '@/components/Logo'
+import Astro from './Astro'
 type Mode = 'login' | 'signup' | 'forgot'
 function Toast({ note, onClose }: { note: { t: 'ok' | 'err'; m: string } | null; onClose: () => void }) {
   useEffect(() => { if (!note || note.t === 'ok') return; const t = setTimeout(onClose, 8000); return () => clearTimeout(t) }, [note])
@@ -47,14 +48,11 @@ export default function Login() {
   }
   const title = mode === 'signup' ? 'Créer un compte élève' : mode === 'forgot' ? 'Mot de passe oublié' : 'Connexion'
   return (
-    <div className="stage-wrap"><div className="stage">
-      <svg className="blob" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0H640C600 110 500 150 420 240C340 330 330 440 230 520C150 585 70 600 0 640Z" /><path d="M1600 900V610C1520 690 1430 700 1380 780C1350 830 1310 870 1270 900Z" /></svg>
-      <div className="hero am-astro hidden lg:flex"><img src="/astronaute.svg" data-slot="connexion" alt="Astronaute tenant un volant" /></div>
-      <form onSubmit={submit} className="phone" aria-label={title}>
-        <div className="notch" />
-        <div className="grid gap-5 justify-items-center py-3">
-          <Logo height={96} float />
-          <p className="muted text-sm" style={{ letterSpacing: '.08em', textTransform: 'uppercase' }}>{title}</p>
+    <main className="lg"><div className="lg-box">
+      <form onSubmit={submit} className="lg-form" aria-label={title}>
+        <Logo height={72} />
+        <h1>{mode === 'login' ? 'Bon retour' : title}</h1>
+        <p className="muted">{mode === 'login' ? 'Connectez-vous à votre espace AUTO’NOMIE.' : 'AUTO’NOMIE'}</p>
           <div className="grid gap-4 w-full">
             {mode === 'signup' && <input className="input" placeholder="Nom complet" value={name} onChange={e => setName(e.target.value)} required autoComplete="name" />}
             {mode === 'signup' && <><input className="input" type="tel" placeholder="Numéro WhatsApp (+221 77 000 00 00)" value={phone} onChange={e => setPhone(e.target.value)} required autoComplete="tel" /><p className="muted text-xs" style={{ marginTop: -8 }}>Utilisé uniquement par l’auto-école pour vous contacter sur WhatsApp.</p></>}
@@ -63,8 +61,9 @@ export default function Login() {
           <Toast note={note} onClose={() => setNote(null)} />
           <button className="btn" disabled={busy}>{busy ? 'Un instant…' : mode === 'login' ? 'Se connecter' : mode === 'signup' ? 'Créer mon compte' : 'Envoyer le lien'}</button>
           <div className="grid gap-2 justify-items-center">{mode === 'login' && <button type="button" className="link" style={{ textDecoration: 'underline', color: 'var(--muted)' }} onClick={() => { setMode('forgot'); setNote(null) }}>Mot de passe oublié ?</button>}
-            {mode !== 'login' && <button type="button" className="link" onClick={() => { setMode('login'); setNote(null) }}>← Retour à la connexion</button>}</div></div>
-        <div className="grid gap-3 justify-items-center">{mode === 'login' && <p className="muted text-sm text-center">Pas encore élève ? L’inscription se fait à l’agence : <a className="link" style={{ textDecoration: 'underline' }} href="/#contact">prendre rendez-vous</a>.</p>}<div className="home" /></div>
+            {mode !== 'login' && <button type="button" className="link" onClick={() => { setMode('login'); setNote(null) }}>← Retour à la connexion</button>}</div>
+        <div className="grid gap-3 justify-items-center">{mode === 'login' && <p className="muted text-sm text-center">Pas encore élève ? L’inscription se fait à l’agence : <a className="link" style={{ textDecoration: 'underline' }} href="/#contact">prendre rendez-vous</a>.</p>}</div>
       </form>
-    </div></div>)
+      <div className="lg-space"><i /><i /><i /><Astro /></div>
+    </div></main>)
 }
