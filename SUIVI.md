@@ -71,3 +71,7 @@ V5 : nom + téléphone sur les portières (réglables) ; tous les textes de /veh
 SQL à exécuter : supabase/18_constructeur.sql. /admin/constructeur, pages publiques /p/adresse. Fait : pages, brouillon/publication, 10 dernières versions, 5 blocs, styles de section, animations, images. Contrôle de typage réactivé.
 Non testé : SQL, création/publication avec vraie base, envoi d'images.
 Reste : reprise de l'accueil et du showroom en blocs, menu public, redirections, dossiers/recadrage/SVG/vidéo, styles par élément, interactions, personnalisation admin et élève, modèles de section, comparaison.
+## V7
+Ajouté : accueil repris en sections (bouton dans le constructeur), pages au menu, redirections, fenêtre, apparition au défilement, rotation au survol, /admin/personnaliser. Corrigé : lien Showroom véhicule et intertitres du menu latéral.
+SQL 18 complété : le réexécuter. Non testé avec vraie base.
+Non fait : styles par élément, éditeur d'interactions libre, dossiers/recadrage/SVG/vidéo, widgets du tableau de bord, espace élève, modèles de section, comparaison de versions.

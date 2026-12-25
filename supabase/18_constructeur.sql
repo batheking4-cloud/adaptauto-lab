@@ -11,3 +11,10 @@ create policy "cms: admin brouillons" on public.cms_drafts for all to authentica
 create policy "cms: admin versions" on public.cms_versions for all to authenticated using (public.is_admin()) with check (public.is_admin());
 grant select on public.cms_pages to anon;
 grant select, insert, update, delete on public.cms_pages, public.cms_drafts, public.cms_versions to authenticated;
+alter table public.cms_pages add column if not exists in_menu boolean not null default false;
+create table if not exists public.cms_redirects (ancien text primary key, page_id uuid not null references public.cms_pages(id) on delete cascade);
+alter table public.cms_redirects enable row level security;
+drop policy if exists "cms: redirections" on public.cms_redirects; drop policy if exists "cms: admin redirections" on public.cms_redirects;
+create policy "cms: redirections" on public.cms_redirects for select to anon, authenticated using (true);
+create policy "cms: admin redirections" on public.cms_redirects for all to authenticated using (public.is_admin()) with check (public.is_admin());
+grant select on public.cms_redirects to anon; grant select, insert, update, delete on public.cms_redirects to authenticated;
