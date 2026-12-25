@@ -38,3 +38,10 @@ Vérifié par captures : accueil et connexion (1366 px et 390 px), sans base de 
 Thème unique : src/app/theme.css (+ site.css pour l'accueil). Tableaux de bord réparés (les règles .hero de la connexion débordaient). Emplacement « image du panneau » retiré (inutilisé).
 Écrans vérifiés par captures (1366 et 390 px) avec une FAUSSE base de données : accueil, connexion, élève, admin. Non vérifié : vraie base, envois de fichiers, enregistrements, vrai téléphone.
 Reste : essai avec vrai compte ; tarifs à saisir ; photo de simulateur ; configurateur (photos par couleur et angle nécessaires) ; le choix « Sombre » des réglages est sans effet (le site force le clair).
+
+## v21
+Accueil refait (style original « signalisation ») : src/components/site/Accueil.tsx + accueil.css. Base de données inchangée. FAQ écrite dans le code. Non vérifié à l’écran.
+Anciens composants d’accueil conservés (retour arrière : src/app/page.tsx).
+
+## v22
+Style d’accueil épuré (fin de accueil.css) ; section mobilité placée après les étapes. Non vérifié à l’écran.

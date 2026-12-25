@@ -1,7 +1,5 @@
-import './site.css'
 import type { Metadata } from 'next'
-import SiteNav from '@/components/site/SiteNav'
-import SiteStory from '@/components/site/SiteStory'
+import Accueil from '@/components/site/Accueil'
 import { getSite } from '@/lib/siteContent'
 export const metadata: Metadata = {
   title: 'AUTO’NOMIE : auto-école moderne et inclusive',
@@ -10,5 +8,5 @@ export const metadata: Metadata = {
 }
 export default async function Home() {
   const { content, photos } = await getSite()
-  return (<><SiteNav /><SiteStory content={content} photos={photos} mediaBase={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media`} /></>)
+  return (<Accueil content={content} photos={photos} mediaBase={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media`} />)
 }
