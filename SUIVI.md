@@ -57,3 +57,8 @@ L’image « connexion » de /admin/photos n’est plus utilisée.
 ## Corrections UX/UI
 Logo sans fond (versions claire et sombre, fichiers d’origine conservés). Adaptation : photo à hauteur fixe. Services et étapes en bandes. Pièces à fournir avec + / ×. Témoignages : flèches, photo redimensionnée avant envoi, erreurs visibles. Admin : barre latérale. FAQ, contact et haut de page non modifiés.
 Non testé avec la vraie base : envoi, remplacement, suppression et persistance des photos.
+
+## Revue complète (V3.1)
+Corrigé : témoignages effaçables si lecture en échec ; valeur de thème non filtrée ; captures espace élève pouvant rester cachées ; écouteur tactile du volant ; teintes invisibles sur voiture noire.
+OK : types, compilation, pages publiques à 1366 et 390 px, redirection /admin et /eleve, aucune clé secrète trouvée.
+Restant : 2 alertes npm audit (Next/PostCSS) ; réglages mode/couleur de /admin/reglages sans effet.

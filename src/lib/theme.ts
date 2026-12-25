@@ -17,7 +17,7 @@ export function tokens(t: Theme): Record<string, string> {
   return v
 }
 export const css = (t: Theme) => { const v = tokens(t); return `:root{${Object.entries(v).map(([k, c]) => `--t-${k}:${c}`).join(';')}}
-html:root,html [data-mode]{--bg:var(--t-bg);--text:var(--t-text);--muted:color-mix(in srgb,var(--t-text) 72%,var(--t-bg));--surf:var(--t-card);--line:color-mix(in srgb,var(--t-text) 16%,transparent);--accent:var(--t-btn);color-scheme:${t.mode}}
+html:root,html [data-mode]{--bg:var(--t-bg);--text:var(--t-text);--muted:color-mix(in srgb,var(--t-text) 72%,var(--t-bg));--surf:var(--t-card);--line:color-mix(in srgb,var(--t-text) 16%,transparent);--accent:var(--t-btn);color-scheme:${t.mode === 'light' ? 'light' : 'dark'}}
 html .v1{--g:var(--t-link);--m:var(--t-btn);--i:var(--t-text);background:var(--t-bg)}
 html .v1 .v-btn:not(.line):not(.glass){color:var(--t-on)}html .v1 .v-btn.line{color:var(--t-text)}
 html .v1 :is(.v-grid>article,.v-grid>li,.v-car figure,.v-faq details[open],.v-panel){background:var(--t-card);color:var(--t-text);border-color:var(--line)}
