@@ -9,6 +9,7 @@ import HomeLink from '@/components/HomeLink'
 import ImgDiag from '@/components/ImgDiag'
 import Swap from '@/components/Swap'
 import WaFab from '@/components/WaFab'
+import AutoBot from '@/components/AutoBot'
 export const metadata: Metadata = { title: "AUTO’NOMIE LAB", description: "Apprentissage du Code de la route (prototype)", icons: { icon: "/logo.png" } }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 }
 // Réglages d'apparence mis en cache (rafraîchis immédiatement à l'enregistrement via la balise « settings »)
@@ -29,5 +30,5 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     if (data) { mode = data.mode === 'light' ? 'light' : 'dark'; if (/^#[0-9a-fA-F]{6}$/.test(data.primary_color)) color = data.primary_color.toLowerCase() === '#1a8cff' ? '#00d46a' : data.primary_color; wa = data.whatsapp_number || '' }
   } catch {}
   const theme = await getTheme().catch(() => DEFAUT)
-  return <html lang="fr" data-mode={theme.mode}><body><style id="theme" dangerouslySetInnerHTML={{ __html: css(theme) }} /><Swap /><HomeLink /><ImgDiag />{children}{wa && <WaFab number={wa} />}</body></html>
+  return <html lang="fr" data-mode={theme.mode}><body><style id="theme" dangerouslySetInnerHTML={{ __html: css(theme) }} /><Swap /><HomeLink /><ImgDiag />{children}{wa && <WaFab number={wa} />}<AutoBot /></body></html>
 }

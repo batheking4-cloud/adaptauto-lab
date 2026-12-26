@@ -1,0 +1,14 @@
+.ad{min-height:100vh;background:radial-gradient(90% 50% at 80% 0,#3a0d14,transparent),linear-gradient(#0d0e11,#17181d);color:#f4f4f6;padding-bottom:80px}
+.ad :is(h1,h2,h3,p,summary,label,dt,dd){color:inherit}.ad a{color:#ff9aa4}.ad>nav{display:flex;gap:16px;justify-content:space-between;padding:16px 5vw}
+.ad section{padding:56px 5vw;max-width:1200px;margin:auto}.ad h1{font-size:clamp(2.2rem,6vw,4.4rem);line-height:1.05;margin:0 0 16px}.ad h2{font-size:clamp(1.6rem,3.5vw,2.6rem);margin:0 0 16px}
+.ad p{white-space:pre-line}.ad img,.ad video{width:100%;border-radius:18px;object-fit:cover}
+.ad .g{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.ad .c{background:linear-gradient(145deg,#ffffff17,#ffffff05);border:1px solid #ffffff2e;border-radius:22px;padding:20px;backdrop-filter:blur(14px);box-shadow:inset 0 1px #ffffff33,0 18px 40px #0006;transition:transform .3s}
+.ad a.c{color:inherit;display:block;text-decoration:none}.ad a.c:hover,.ad a.c:focus-visible{transform:translateY(-6px);border-color:#ff6b78}.ad .c img{aspect-ratio:4/3}
+.ad .b{display:inline-block;background:#d3121f;color:#fff;border:0;border-radius:99px;padding:14px 24px;margin:6px 8px 6px 0;cursor:pointer;font:inherit;text-decoration:none}
+.ad ol{list-style:none;padding:0;display:grid;gap:16px;counter-reset:e}.ad ol li{counter-increment:e}.ad ol li h3::before{content:counter(e) ". "}
+.ad form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.ad label{display:grid;gap:6px}.ad .large{grid-column:1/-1}
+.ad :is(input,select,textarea){background:#0b0c0f;color:#fff;border:1px solid #ffffff45;border-radius:12px;padding:12px;font:inherit;min-width:0}
+.ad :focus-visible{outline:3px solid #ffd166;outline-offset:2px}.ad .piege{position:absolute;left:-9999px}
+.ad .anim{animation:adv linear both;animation-timeline:view();animation-range:entry 0% entry 50%}@keyframes adv{from{opacity:0;transform:translateY(40px)}}
+@media(prefers-reduced-motion:reduce){.ad .anim{animation:none}.ad .c{transition:none}}

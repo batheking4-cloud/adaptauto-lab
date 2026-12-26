@@ -41,7 +41,7 @@ function Haut() {
   useEffect(() => { const f = () => setVu(scrollY > 500); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f) }, [])
   return <button className={vu ? 'v-haut on' : 'v-haut'} tabIndex={vu ? 0 : -1} aria-label="Revenir en haut" onClick={() => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}><span aria-hidden="true">😊☝️</span><b aria-hidden="true">↑</b></button>
 }
-const NAV = [['Formations', 'tarifs'], ['Adaptation', 'adaptation'], ['Témoignages', 'avis'], ['FAQ', 'faq'], ['Contact', 'contact']]
+const NAV = [['Formations', 'tarifs'], ['Adaptation', '/adaptation'], ['Témoignages', 'avis'], ['FAQ', 'faq'], ['Contact', 'contact']]
 export type HomeData = { c: SiteContent; x: Record<string, Row[]>; photos: Photo[]; base: string }
 export default function Home({ c, x, photos, base, seul, o = {}, corps, pages = [] }: HomeData & { seul?: string; o?: any; corps?: React.ReactNode; pages?: { slug: string; title: string }[] }) {
   const [legal, setLegal] = useState(''), [menu, setMenu] = useState(false), piste = useRef<HTMLDivElement>(null), [ecrans, setEcrans] = useState<number[]>([])
@@ -87,7 +87,7 @@ export default function Home({ c, x, photos, base, seul, o = {}, corps, pages = 
   if (seul) return <div className="v1">{S[seul]}</div>
   return (<div className="v1" id="accueil">
     <nav className="v-nav"><a className="v-logo" href="#accueil"><Volant size={34} />AUTO’NOMIE</a>
-      <div className={menu ? 'v-links open' : 'v-links'} onClick={() => setMenu(false)}>{NAV.map(([l, h]) => <a key={h} href={'#' + h}>{l}</a>)}<a href="/vehicule">Véhicule</a>{pages.map(p => <a key={p.slug} href={'/p/' + p.slug}>{p.title}</a>)}</div>
+      <div className={menu ? 'v-links open' : 'v-links'} onClick={() => setMenu(false)}>{NAV.map(([l, h]) => <a key={h} href={h.startsWith('/') ? h : '#' + h}>{l}</a>)}<a href="/vehicule">Véhicule</a>{pages.map(p => <a key={p.slug} href={'/p/' + p.slug}>{p.title}</a>)}</div>
       <a className="v-btn glass" href="/login">Espace élève</a><button className="v-btn glass v-menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menu</button></nav>
     {corps ?? Object.entries(S).map(([k, v]) => <Fragment key={k}>{v}</Fragment>)}
     <footer className="v-foot">
