@@ -47,7 +47,7 @@ function Haut() {
 const NAV = [['Formations', 'tarifs'], ['Adaptation', '/adaptation'], ['Témoignages', 'avis'], ['FAQ', 'faq'], ['Contact', 'contact']]
 export type HomeData = { c: SiteContent; x: Record<string, Row[]>; photos: Photo[]; base: string }
 export default function Home({ c, x, photos, base, seul, o = {}, corps, pages = [] }: HomeData & { seul?: string; o?: any; corps?: React.ReactNode; pages?: { slug: string; title: string }[] }) {
-  const [legal, setLegal] = useState(''), [menu, setMenu] = useState(false), piste = useRef<HTMLDivElement>(null), [ecrans, setEcrans] = useState<number[]>([])
+  const [legal, setLegal] = useState(''), [perf, setPerf] = useState(false), [menu, setMenu] = useState(false), piste = useRef<HTMLDivElement>(null), [ecrans, setEcrans] = useState<number[]>([])
   const wa = intl(c.contact.whatsapp), tel = intl(c.contact.phone), P = c.perfectionnement
   const msg = (t: string) => wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Bonjour AUTO’NOMIE, ' + t)}` : '#contact'
   const cta = x.cta[0] ?? {}, foot = x.footer[0] ?? {}
@@ -73,8 +73,8 @@ export default function Home({ c, x, photos, base, seul, o = {}, corps, pages = 
     </section>,
     services: <section className="v-sec"><Titre t={o.titre || 'Nos autres services'} />
       <div className="v-rows">{c.services.filter(s => s.title && s.id !== 's2').map(s => { const [id, img] = svc[s.id] ?? [s.id, '']; return <article key={s.id} id={id} className="v-panel">{img ? <img data-slot={img} src={`/photos/${img}.jpg`} alt="" /> : <span />}<h3>{s.title}</h3><p>{s.desc}</p><a className="v-btn line" href={msg('des informations sur : ' + s.title)}>En savoir plus</a></article> })}
-        {P.title && <article className="v-panel"><span /><h3>{P.title}</h3><div><p>{P.text}</p><div className="v-acc"><details><summary>Modalités et conditions</summary>{[P.price, ...P.modalities, ...P.conditions, P.info].filter(Boolean).map((t, i) => <p key={i}>{t}</p>)}</details></div></div><a className="v-btn line" href={msg('des informations sur le perfectionnement.')}>En savoir plus</a></article>}</div></section>,
-    etapes: <section className="v-sec v-warm"><Titre t={o.titre || 'De l’inscription au permis'} /><ol className="v-rows">{c.steps.map((s, i) => <li key={i} className="v-panel v-etape"><b>{i + 1}</b><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>
+        {P.title && <article id="perfectionnement" className="v-panel"><img data-slot="perfectionnement" src="/photos/voiture.jpg" alt="" /><h3>{P.title}</h3><div><p>{P.text}</p><button className="v-btn" aria-haspopup="dialog" onClick={() => setPerf(true)}>Voir les modalités</button></div><a className="v-btn line" href={msg('des informations sur le perfectionnement.')}>En savoir plus</a></article>}</div></section>,
+    etapes: <section className="v-sec v-warm"><Titre t={o.titre || 'De l’inscription au permis'} /><img className="v-large" data-slot="inscription" alt="" hidden /><ol className="v-rows">{c.steps.map((s, i) => <li key={i} className="v-panel v-etape"><b>{i + 1}</b><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>
       {c.documents.length > 0 && <div className="v-acc v-docs" id="documents"><h3>Indications sur les pièces à fournir</h3>{c.documents.map(d => <details key={d.id} className="v-panel"><summary>{d.name}</summary><dl>{[['À quoi elle sert', d.purpose], ['Où l’obtenir', d.where], ['Comment', d.how], ['Conditions', d.conditions], ['À savoir', d.info]].filter(x => x[1]).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></details>)}</div>}</section>,
     avis: <>{avis.length > 0 && <section className="v-sec" id="avis"><Titre t={o.titre || 'Ils prennent la route'} />
       <div className="v-car" ref={piste}>{avis.map((t, i) => <figure key={i}><small>{t.exemple ? 'Exemple de démonstration' : t.date}</small><blockquote>{t.texte}</blockquote>{!t.exemple && Number(t.note) > 0 && <p>Note : {t.note} / 5</p>}<figcaption>{t.photo && t.accord ? <img src={t.photo} alt="" /> : <i className="v-ini" aria-hidden="true">{String(t.prenom ?? '?').slice(0, 1)}</i>}<b>{t.prenom}</b><span>{t.formation}</span></figcaption></figure>)}</div>
@@ -83,7 +83,7 @@ export default function Home({ c, x, photos, base, seul, o = {}, corps, pages = 
     espace: <>{<section className="v-shots">{[1, 2, 3, 4].map(n => <img key={n} src={`${base}/slots/ecran-${n}`} alt="Espace élève" hidden={!ecrans.includes(n)} ref={el => { if (el?.complete && el.naturalWidth && !ecrans.includes(n)) setEcrans(a => a.includes(n) ? a : [...a, n]) }} onLoad={() => setEcrans(a => a.includes(n) ? a : [...a, n])} />)}</section>}</>,
     galerie: <>{photos.length > 0 && <section className="v-sec"><Titre t={o.titre || 'La vie à l’auto-école'} /><div className="v-grid">{photos.map(p => <figure key={p.id}><img src={`${base}/${p.path}`} alt={p.caption || 'Auto-école'} />{p.caption}</figure>)}</div></section>}</>,
     faq: <section className="v-sec v-color" id="faq"><Titre t={o.titre || 'Questions fréquentes'} /><Faq liste={x.faq} /></section>,
-    contact: <section className="v-sec v-center" id="contact"><Titre t={o.titre || cta.titre} s={o.texte || cta.texte} /><a className="v-btn" href={msg('je souhaite prendre rendez-vous.')}>Contacter AUTO’NOMIE</a> {tel && <a className="v-btn line" href={'tel:+' + tel}>Appeler</a>}<p>{c.appointment.text}</p>
+    contact: <section className="v-sec v-center" id="contact"><Titre t={o.titre || cta.titre} s={o.texte || cta.texte} /><a className="v-btn" href={msg('je souhaite prendre rendez-vous.')}>Contacter AUTO’NOMIE</a> {tel && <a className="v-btn line" href={'tel:+' + tel}>Appeler</a>}<p>{c.appointment.text}</p><img className="v-large" data-slot="contact" alt="" hidden />
       {ag && <MiniMap dark={false} height={360} label="Carte de l’agence" markers={[{ id: 'a', lat: ag.lat, lng: ag.lng, label: c.agency.name, sub: c.agency.address, kind: 'agency' }]} selected="a" />}
       {lieux.length > 0 && <ul>{lieux.map(p => <li key={p.id}><a href={`https://www.google.com/maps/search/?api=1&query=${coord(p.lat, p.lng)!.lat},${coord(p.lat, p.lng)!.lng}`}>{p.name}</a> {p.address}</li>)}</ul>}</section>,
   }
@@ -101,6 +101,11 @@ export default function Home({ c, x, photos, base, seul, o = {}, corps, pages = 
       <div className="v-bas"><span>Certaines photos sont des illustrations.</span><span>© {new Date().getFullYear()} AUTO’NOMIE</span>{[['mentions', 'Mentions légales'], ['confidentialite', 'Politique de confidentialité'], ['conditions', 'Conditions d’utilisation']].map(([k, l]) => <button key={k} onClick={() => setLegal(k)}>{l}</button>)}</div>
     </footer>
     <Haut />
+    {perf && <dialog className="v-panel v-perf" aria-label={P.title} ref={d => { if (d && !d.open) d.showModal() }} onClose={() => setPerf(false)} onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close() }}><div>
+      <form method="dialog"><button className="v-btn line">Fermer</button></form><h2>{P.title}</h2>{P.price && <strong>{P.price}</strong>}
+      <div className="v-perf-blocs">{([['Modalités', P.modalities], ['Conditions', P.conditions], ['À savoir', [P.info]]] as [string, string[]][]).filter(([, l]) => l.some(Boolean)).map(([t, l]) => <section key={t}><h3>{t}</h3><ul>{l.filter(Boolean).map((v, i) => <li key={i}>{v}</li>)}</ul></section>)}</div>
+      <div className="v-perf-photos">{[1, 2, 3].map(n => <img key={n} data-slot={`perfectionnement-${n}`} alt="" hidden />)}</div>
+      <a className="v-btn" href={msg('des informations sur le perfectionnement.')}>Demander des renseignements</a></div></dialog>}
     {legal && <dialog className="v-panel v-legal" ref={d => { if (d && !d.open) d.showModal() }} onClose={() => setLegal('')}><form method="dialog"><button className="v-btn line">Fermer</button></form><Riche t={x.legal[0]?.[legal]} />{legal === 'mentions' && <p>Création du site : @KernelPanic</p>}</dialog>}
   </div>)
 }
