@@ -2,14 +2,14 @@
 import { useState } from 'react'
 import Media from '@/lib/cms/Media'
 import type { Bot } from '@/lib/bot'
-import { oublier, purger, reglages, savoir } from './actions'
+import { oublier, purger, reglages, savoir, testerIA } from './actions'
 export default function Form({ pub0, cfg0, savoir0, inconnues, stats, cle }: { pub0: Bot; cfg0: any; savoir0: any[]; inconnues: any[]; stats: number[]; cle: boolean }) {
   const [p, setP] = useState(pub0), [c, setC] = useState(cfg0), [k, setK] = useState(savoir0), [msg, setMsg] = useState('')
   const dire = (a: Promise<string>) => a.catch(() => 'Échec, réessayez.').then(m => { setMsg(m); return m })
   const maj = (id: string, v: any) => setK(l => l.map(x => x.id === id ? { ...x, ...v } : x))
   const ajouter = (question = '') => setK(l => [{ id: crypto.randomUUID(), question, reponse: '', publie: true }, ...l])
   const champ = (l: string, v: any, f: (s: string) => void, long = false) => <label style={{ display: 'grid', gap: 4 }}>{l}{long ? <textarea className="input" rows={3} value={v} onChange={e => f(e.target.value)} /> : <input className="input" value={v} onChange={e => f(e.target.value)} />}</label>
-  return <><h1>AutoBot</h1><p>{cle ? 'Intelligence artificielle configurée.' : 'Mode sans IA : ajoutez ANTHROPIC_API_KEY et SUPABASE_SERVICE_ROLE_KEY dans Vercel.'} Questions conservées : {stats[0]}, dont {stats[1]} sur 7 jours.</p><p role="status">{msg}</p>
+  return <><h1>AutoBot</h1><p>{cle ? 'Intelligence artificielle configurée.' : 'Mode sans IA : ajoutez GEMINI_API_KEY (gratuite) dans Vercel.'} Questions conservées : {stats[0]}, dont {stats[1]} sur 7 jours.</p><button className="btn" onClick={() => { setMsg('Test en cours…'); dire(testerIA()) }}>Tester l’IA</button><p role="status">{msg}</p>
     <div className="card" style={{ padding: 16, display: 'grid', gap: 10 }}>
       <label><input type="checkbox" checked={p.actif} onChange={e => setP({ ...p, actif: e.target.checked })} /> AutoBot activé</label>
       {([['nom', 'Nom'], ['bulle', 'Bulle de bienvenue'], ['accueil', 'Message d’accueil'], ['suggestions', 'Services proposés (une question par ligne)'], ['notice', 'Information de confidentialité']] as const).map(([key, l]) => <div key={key}>{champ(l, p[key], v => setP({ ...p, [key]: v }), key === 'suggestions' || key === 'notice')}</div>)}

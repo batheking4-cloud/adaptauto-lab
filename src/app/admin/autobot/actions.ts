@@ -1,4 +1,5 @@
 'use server'
+import { fournisseurs, repondre } from '@/lib/ia'
 import { requireRole } from '@/lib/auth'
 import type { Bot } from '@/lib/bot'
 export async function reglages(pub: Bot, cfg: { instructions: string; modele: string; conservation_jours: number; limite_jour: number }): Promise<string> {
@@ -16,4 +17,11 @@ export async function oublier(id: string): Promise<string> {
 }
 export async function purger(): Promise<string> {
   const { sb } = await requireRole('admin'); const { error } = await sb.from('bot_messages').delete().not('id', 'is', null); return error ? error.message : '✓ Conversations effacées'
+}
+
+export async function testerIA(): Promise<string> {
+  await requireRole('admin')
+  if (!fournisseurs().length) return 'Aucune clé trouvée. Ajoutez GEMINI_API_KEY dans Vercel puis redéployez.'
+  const r = await repondre(() => 'Réponds en une phrase, en français.', [{ role: 'user', content: 'Salut !' }])
+  return r.texte ? `IA opérationnelle, ${r.par} : « ${r.texte} »` : 'Échec : ' + r.erreurs.join(' | ')
 }

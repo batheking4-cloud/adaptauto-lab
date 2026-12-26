@@ -31,6 +31,9 @@ function Compte({ v }: { v: string }) {
   return <span ref={ref}>{n === null || !m ? v : String(v).replace(m[0].trim(), n.toLocaleString('fr-FR'))}</span>
 }
 const SPEC = (t: string) => /moto|permis a\b/i.test(t) ? ['Permis A', 'Formation motocycliste'] : /lourd|camion|permis c\b/i.test(t) ? ['Permis C', 'Conduite des véhicules lourds'] : /permis b\b/i.test(t) ? ['Permis B', 'Formation automobile'] : [t, '']
+// Emplacement de /admin/photos ; une image choisie dans le Constructeur reste prioritaire
+const slot = (k: string, image?: string) => !image || image.startsWith('/photos/') ? k : undefined
+const PERMIS: Record<string, string> = { 'Permis A': 'moto', 'Permis B': 'voiture', 'Permis C': 'camion' }
 function Riche({ t }: { t: string }) { return <>{String(t ?? '').split('\n').filter(Boolean).map((l, i) => /^(-|\d+\.) /.test(l) ? <p className="v-li" key={i}>{l.replace(/^- /, '• ')}</p> : <p key={i}>{l}</p>)}</> }
 function Faq({ liste }: { liste: Row[] }) {
   const cats = [...new Set(liste.map(f => f.cat || 'Informations pratiques'))], [cat, setCat] = useState(cats[0])
@@ -54,22 +57,22 @@ export default function Home({ c, x, photos, base, seul, o = {}, corps, pages = 
   const ag = c.agency.published ? coord(c.agency.lat, c.agency.lng) : null
   const lieux = c.places.filter(p => coord(p.lat, p.lng))
   const glisse = (d: number) => piste.current?.scrollBy({ left: d * piste.current.clientWidth * .8, behavior: 'smooth' })
-  const svc: Record<string, [string, string]> = { s1: ['simulateurs', ''], s2: ['adaptation', 'commandes-adaptees'], s3: ['mecanique', 'atelier'] }
+  const svc: Record<string, [string, string]> = { s1: ['simulateurs', 'simulateur'], s2: ['adaptation', 'commandes-adaptees'], s3: ['mecanique', 'atelier'] }
   const Titre = ({ t, s }: { t: string; s?: string }) => <header className="v-head"><h2>{t}</h2>{s && <p>{s}</p>}</header>
   const S: Record<string, React.ReactNode> = {
-    hero: <section className="v-hero"><img src={o.image || '/photos/hero.jpg'} alt="Une élève au volant accompagnée de son moniteur" />
+    hero: <section className="v-hero"><img data-slot={slot('fond', o.image)} src={o.image || '/photos/hero.jpg'} alt="Une élève au volant accompagnée de son moniteur" />
       <div><h1>{o.titre || c.hero.title}</h1><p>{o.texte || c.hero.subtitle}</p><a className="v-btn" href={msg('je souhaite commencer ma formation.')}>{cta.bouton || 'Commencer ma formation'}</a> <a className="v-btn glass" href="#tarifs">Découvrir les permis</a></div>
       <aside><Volant size={120} /><b>Prenez le volant</b></aside></section>,
     stats: <section className="v-sec v-stats">{stats.map((s, i) => <div key={i}><b><Compte v={s.valeur} /></b><span>{s.label}</span></div>)}</section>,
     tarifs: <section className="v-sec v-warm" id="tarifs"><Titre t={o.titre || 'Permis et tarifs'} s={o.texte || 'Choisissez la formation qui vous correspond.'} />
-      <div className="v-grid">{c.formations.map(f => <article key={f.id}><h3 className="v-permis"><em>{SPEC(f.title)[0]}</em>{SPEC(f.title)[1]}</h3><p>{f.desc}</p><strong><Compte v={f.price || 'À confirmer'} /></strong><p>{f.duration}</p><a className="v-btn" href={msg('des informations sur : ' + f.title)}>Demander des renseignements</a></article>)}</div>
+      <div className="v-grid">{c.formations.map(f => <article key={f.id}>{PERMIS[SPEC(f.title)[0]] && <img className="v-photo" data-slot={PERMIS[SPEC(f.title)[0]]} src={`/photos/${PERMIS[SPEC(f.title)[0]]}.jpg`} alt="" />}<h3 className="v-permis"><em>{SPEC(f.title)[0]}</em>{SPEC(f.title)[1]}</h3><p>{f.desc}</p><strong><Compte v={f.price || 'À confirmer'} /></strong><p>{f.duration}</p><a className="v-btn" href={msg('des informations sur : ' + f.title)}>Demander des renseignements</a></article>)}</div>
       <div className="v-grid">{c.tarifs.map(t => <article key={t.id}><h3>{t.title}</h3>{t.price && <strong><Compte v={t.price} /></strong>}<ul>{t.included?.map((i, k) => <li key={k}>{i}</li>)}{t.excluded?.map((i, k) => <li key={'n' + k}>Non inclus : {i}</li>)}</ul>{[t.fees, t.payment, t.conditions].filter(Boolean).map((i, k) => <p key={k}>{i}</p>)}</article>)}</div></section>,
-    adaptation: <section className="v-sec" id="adaptation"><div className="v-bande"><img src={o.image || '/photos/commandes-adaptees.jpg'} alt="Commandes de conduite adaptées" /><div><h2>{o.titre || 'Adaptation automobile'}</h2><p>{o.texte || 'Conduire en autonomie, avec des commandes pensées pour vous.'}</p>
+    adaptation: <section className="v-sec" id="adaptation"><div className="v-bande"><img data-slot={slot('commandes-adaptees', o.image)} src={o.image || '/photos/commandes-adaptees.jpg'} alt="Commandes de conduite adaptées" /><div><h2>{o.titre || 'Adaptation automobile'}</h2><p>{o.texte || 'Conduire en autonomie, avec des commandes pensées pour vous.'}</p>
       <a className="v-btn" href={msg('je souhaite parler d’une adaptation de véhicule.')}>Demander une étude</a></div></div>
       <div className="v-acc v-cols"><details><summary>Notre accompagnement</summary><p>{c.mobility.text}</p></details><details><summary>Commandes adaptées</summary><p>{c.services.find(s => s.id === 's2')?.desc || 'Commandes manuelles d’accélérateur et de frein, dans le respect des normes de sécurité.'}</p></details><details><summary>Comment commencer</summary><p>Décrivez-nous votre besoin. L’agence vous indique la faisabilité, les démarches à vérifier et le tarif.</p></details></div>
     </section>,
     services: <section className="v-sec"><Titre t={o.titre || 'Nos autres services'} />
-      <div className="v-rows">{c.services.filter(s => s.title && s.id !== 's2').map(s => { const [id, img] = svc[s.id] ?? [s.id, '']; return <article key={s.id} id={id} className="v-panel">{img ? <img src={`/photos/${img}.jpg`} alt="" /> : <span />}<h3>{s.title}</h3><p>{s.desc}</p><a className="v-btn line" href={msg('des informations sur : ' + s.title)}>En savoir plus</a></article> })}
+      <div className="v-rows">{c.services.filter(s => s.title && s.id !== 's2').map(s => { const [id, img] = svc[s.id] ?? [s.id, '']; return <article key={s.id} id={id} className="v-panel">{img ? <img data-slot={img} src={`/photos/${img}.jpg`} alt="" /> : <span />}<h3>{s.title}</h3><p>{s.desc}</p><a className="v-btn line" href={msg('des informations sur : ' + s.title)}>En savoir plus</a></article> })}
         {P.title && <article className="v-panel"><span /><h3>{P.title}</h3><div><p>{P.text}</p><div className="v-acc"><details><summary>Modalités et conditions</summary>{[P.price, ...P.modalities, ...P.conditions, P.info].filter(Boolean).map((t, i) => <p key={i}>{t}</p>)}</details></div></div><a className="v-btn line" href={msg('des informations sur le perfectionnement.')}>En savoir plus</a></article>}</div></section>,
     etapes: <section className="v-sec v-warm"><Titre t={o.titre || 'De l’inscription au permis'} /><ol className="v-rows">{c.steps.map((s, i) => <li key={i} className="v-panel v-etape"><b>{i + 1}</b><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>
       {c.documents.length > 0 && <div className="v-acc v-docs" id="documents"><h3>Indications sur les pièces à fournir</h3>{c.documents.map(d => <details key={d.id} className="v-panel"><summary>{d.name}</summary><dl>{[['À quoi elle sert', d.purpose], ['Où l’obtenir', d.where], ['Comment', d.how], ['Conditions', d.conditions], ['À savoir', d.info]].filter(x => x[1]).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></details>)}</div>}</section>,
@@ -95,7 +98,7 @@ export default function Home({ c, x, photos, base, seul, o = {}, corps, pages = 
       <div><b>Navigation</b>{[['Accueil', 'accueil'], ['Formations', 'tarifs'], ['Adaptation automobile', 'adaptation'], ['Mécanique', 'mecanique'], ['Simulateurs', 'simulateurs'], ['Tarifs', 'tarifs']].map(([l, h]) => <a key={l} href={'#' + h}>{l}</a>)}</div>
       <div><b>Informations</b><a href="#faq">FAQ</a><a href={c.documents.length ? '#documents' : '#contact'}>Documents d’inscription</a><a href="#contact">Contact et localisation</a><a href="/login">Espace élève</a></div>
       <div><b>Contact</b>{tel && <a href={'tel:+' + tel}>{c.contact.phone}</a>}<a href={msg('j’ai une question.')}>WhatsApp</a><p>{c.contact.address}</p><p>{c.contact.hours}</p></div>
-      <div className="v-bas"><span>© {new Date().getFullYear()} AUTO’NOMIE</span>{[['mentions', 'Mentions légales'], ['confidentialite', 'Politique de confidentialité'], ['conditions', 'Conditions d’utilisation']].map(([k, l]) => <button key={k} onClick={() => setLegal(k)}>{l}</button>)}</div>
+      <div className="v-bas"><span>Certaines photos sont des illustrations.</span><span>© {new Date().getFullYear()} AUTO’NOMIE</span>{[['mentions', 'Mentions légales'], ['confidentialite', 'Politique de confidentialité'], ['conditions', 'Conditions d’utilisation']].map(([k, l]) => <button key={k} onClick={() => setLegal(k)}>{l}</button>)}</div>
     </footer>
     <Haut />
     {legal && <dialog className="v-panel v-legal" ref={d => { if (d && !d.open) d.showModal() }} onClose={() => setLegal('')}><form method="dialog"><button className="v-btn line">Fermer</button></form><Riche t={x.legal[0]?.[legal]} />{legal === 'mentions' && <p>Création du site : @KernelPanic</p>}</dialog>}

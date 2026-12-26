@@ -49,3 +49,5 @@
 @keyframes v-fl{50%{transform:translateX(-6px)}}@keyframes v-fr{50%{transform:translateX(6px)}}
 @media(max-width:860px){.v-cols{grid-template-columns:1fr}.v-rows>.v-panel{grid-template-columns:1fr;gap:10px}.v-rows>article>span{display:none}.v-rows>article>img{width:100%;height:170px}}
 @media(prefers-reduced-motion:reduce){.v-fleches span{animation:none}}
+
+.v1 .v-photo{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px}

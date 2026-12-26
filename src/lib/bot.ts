@@ -19,3 +19,11 @@ export function chercher(q: string, liste: Savoir[]) {
     const n = m.filter(x => t.has(x) || t.has(x.replace(/s$/, '')) || t.has(x + 's')).length + (permis && t.has(permis) ? 5 : 0); if (n > score) { best = s; score = n } }
   return best?.reponse ?? null
 }
+// Sans IA (ou IA indisponible) : répondre au moins aux formules de politesse
+export function politesse(q: string) {
+  const t = plat(q).replace(/[^a-z ]/g, ' ').trim()
+  if (/^(salut|bonjour|bonsoir|hello|coucou|salam|hi)( (autobot|a tous))?$/.test(t)) return 'Bonjour ! Je peux vous renseigner sur les permis, les tarifs, les documents ou l’adaptation de véhicule. Que cherchez-vous ?'
+  if (/^(merci( beaucoup| bien)?|ok merci|super merci)$/.test(t)) return 'Avec plaisir ! Avez-vous une autre question ?'
+  if (/^(au revoir|a bientot|bye)$/.test(t)) return 'Au revoir et à bientôt chez AUTO’NOMIE !'
+  return null
+}
