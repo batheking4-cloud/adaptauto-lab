@@ -347,7 +347,7 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--acce
 .shell.admin summary{list-style:none}.shell.admin details>summary::-webkit-details-marker{display:none}.shell.admin details[open]>summary{margin-bottom:2px}
 .shell.admin :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @keyframes pagein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.shell.admin .shell-main>div:not(.topuser):not(.mtop){animation:pagein .28s ease both}
+.shell.admin .shell-main>div:not(.topuser):not(.mtop){animation:pagein .28s ease backwards}
 
 .mm.dark .mm-tile{filter:invert(1) hue-rotate(180deg) brightness(.9)}
 .mm-off{position:absolute;z-index:3;inset:auto 62px 30px 8px;display:grid;gap:4px;padding:10px;border-radius:12px;background:#fff;color:#111;font-size:13px}.mm-off a{text-decoration:underline}

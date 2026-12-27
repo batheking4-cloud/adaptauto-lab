@@ -6,6 +6,7 @@ const maj = () => { revalidatePath('/adaptation'); revalidatePath('/adaptation/[
 export async function enregistrer(i: Item): Promise<string> {
   const { sb } = await requireRole('admin')
   if (!TYPES[i.type] || JSON.stringify(i.data).length > 40000) return 'Contenu refusé.'
+  if (i.published && (i.type === 'equipement' || i.type === 'realisation') && !(i.data.image || i.data.avant || i.data.apres || i.data.galerie?.length)) return 'Ajoutez au moins une photo avant de publier cette fiche.'
   const { error } = await sb.from('adapt_items').upsert({ id: i.id, type: i.type, slug: i.slug, data: i.data, position: i.position, published: i.published })
   if (error) return error.message; maj(); return '✓ Enregistré'
 }

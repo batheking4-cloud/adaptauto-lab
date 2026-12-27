@@ -1,5 +1,5 @@
 export const BOT = {
-  actif: true, nom: 'AutoBot', image: '/autobot.webp', bulle: 'Bonjour ! Besoin d’un coup de main ?',
+  actif: true, nom: 'AutoBot', image: '/autobot.webp', couleur: '', bulle: 'Bonjour ! Besoin d’un coup de main ?',
   accueil: 'Bonjour, je suis AutoBot, l’assistant d’AUTO’NOMIE. Que voulez-vous savoir ?',
   suggestions: 'Quels permis proposez-vous ?\nQuels documents faut-il ?\nJe veux adapter ma voiture',
   notice: 'Vos messages sont enregistrés et peuvent être traités par un prestataire d’intelligence artificielle situé à l’étranger. N’indiquez aucune information médicale ni donnée sensible.',

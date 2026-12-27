@@ -4,6 +4,7 @@ import AccueilCms from '@/lib/cms/AccueilCms'
 import { getSite } from '@/lib/siteContent'
 import { getV1 } from '@/lib/v1Data'
 import { lireSimu } from '@/lib/simu'
+import { lireLibelles } from '@/lib/libelles'
 export const metadata: Metadata = { title: 'AUTO’NOMIE : auto-école moderne et inclusive', description: 'Apprendre à conduire, sans limites.' }
 export const revalidate = 60
 // Sans table ou sans page « accueil » publiée, l’accueil d’origine s’affiche
@@ -15,6 +16,6 @@ async function cms() {
   } catch { return { data: null, pages: [] } }
 }
 export default async function Page() {
-  const [{ content, photos }, x, simu] = await Promise.all([getSite(), getV1(), lireSimu()])
-  return <AccueilCms {...await cms()} simu={simu} c={content} x={x} photos={photos} base={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media`} />
+  const [{ content, photos }, x, simu, lib] = await Promise.all([getSite(), getV1(), lireSimu(), lireLibelles()])
+  return <AccueilCms {...await cms()} simu={simu} lib={lib} c={content} x={x} photos={photos} base={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media`} />
 }

@@ -21,8 +21,15 @@ export default function Showroom({ d }: { d: D }) {
   useEffect(() => {
     const el = mv.current; if (!el) return
     const f = () => { decorer(el, d.deco) }
+    // Animation d’entrée : la caméra tourne vers la vue de trois quarts, sauf si les animations sont réduites
+    const entree = () => {
+      if (el.dataset.entree || matchMedia('(prefers-reduced-motion:reduce)').matches) return
+      el.dataset.entree = '1'; el.cameraOrbit = '-150deg 62deg 160%'; el.jumpCameraToGoal()
+      el.interpolationDecay = 450; requestAnimationFrame(() => requestAnimationFrame(() => { el.cameraOrbit = VUES.trois[1] })); setTimeout(() => { el.interpolationDecay = 140 }, 2600)
+    }
+    el.addEventListener('load', entree); if (el.loaded) entree()
     if (el.loaded) f()
-    el.addEventListener('load', f); return () => el.removeEventListener('load', f)
+    el.addEventListener('load', f); return () => { el.removeEventListener('load', f); el.removeEventListener('load', entree) }
   }, [ready, d.deco])
   useEffect(() => { if (open) box.current?.showModal() }, [open])
   const go = (k: string) => { setVue(k); const el = mv.current, [, o, t, fov] = VUES[k] ?? VUES.trois; if (el) { el.cameraOrbit = o; el.cameraTarget = t; el.fieldOfView = fov } }

@@ -12,6 +12,8 @@ export default async function Admin() {
   const [st, qs, av, cc, ex, at, an, rec, last] = await Promise.all([c('profiles', q => q.eq('role', 'student')), c('questions', q => q.neq('kind', 'slide')), c('written_slides', q => q.eq('status', 'available')), c('course_chapters', q => q.eq('status', 'published')),
     c('quizzes', q => q.eq('kind', 'exam').is('slide_no', null)), sb.from('attempts').select('score_pct, kind, passed'), sb.from('attempt_answers').select('is_correct, question_id, questions(text, category)'),
     sb.from('attempts').select('created_at').gte('created_at', since), sb.from('attempts').select('user_id, kind, score_pct, created_at, quizzes(title)').order('created_at', { ascending: false }).limit(6)])
+  const [da, ds] = await Promise.all([c('adapt_demandes', q => q.eq('statut', 'nouvelle')), c('simu_demandes', q => q.eq('statut', 'nouvelle'))])
+  const demandes = <div className="glass p-5 grid content-start gap-1"><h2 className="font-semibold">Demandes à traiter</h2>{([['Adaptation', da, '/admin/adaptation'], ['Simulateurs', ds, '/admin/simulateurs']] as [string, { count: number | null; error: unknown }, string][]).map(([l, r, h]) => <Link key={h} href={h} className="flex justify-between gap-3 py-2"><span>{l}</span><b>{r.error ? 'indisponible' : `${r.count ?? 0} nouvelle${(r.count ?? 0) > 1 ? 's' : ''}`}</b></Link>)}</div>
   const A = (at.data ?? []) as any[]; const avg = A.length ? Math.round(A.reduce((s, x) => s + x.score_pct, 0) / A.length) : 0
   const exams = A.filter(x => x.kind === 'exam'); const rate = exams.length ? Math.round(100 * exams.filter(x => x.passed).length / exams.length) : 0
   const qa: Record<string, { t: string; w: number; n: number }> = {}, ca: Record<string, { w: number; n: number }> = {}
@@ -41,7 +43,7 @@ export default async function Admin() {
         <div className="gl c3 r2 gcol"><div className="gtabs">{([['users', 'Élèves', '/admin/eleves'], ['file', 'Examen écrit', '/admin/diapositives'], ['mic', 'MIXAGE', '/admin/mixage'], ['sliders', 'Réglages', '/admin/reglages']] as const).map(([k, l, h]) => <Link key={h} href={h} className="ric" title={l} aria-label={l}><Ico k={k} size={20} /></Link>)}</div>
           <Gauge value={avg} label="Moyenne générale" /><p className="gcap"><b>Moyenne des élèves</b><small>{A.length} partie{A.length > 1 ? 's' : ''} jouée{A.length > 1 ? 's' : ''}</small></p></div>
         <div className="c5" style={{ display: 'grid' }}>{recent}</div><div className="c4" style={{ display: 'grid' }}>{weak}</div>
-        <div className="c12" style={{ display: 'grid' }}>{check}</div>
+        <div className="c5" style={{ display: 'grid' }}>{demandes}</div><div className="c4" style={{ display: 'grid' }}>{check}</div>
       </section></div>
     <div className="lg:hidden grid gap-5">
       <div><p className="muted text-sm">Tableau de bord</p><h1 className="text-2xl font-semibold tracking-tight">Bonjour {first}</h1></div>
@@ -49,7 +51,7 @@ export default async function Admin() {
         <Link key={l} href={h} className="glass mtile"><span className="ico" aria-hidden="true">{i}</span><b>{v ?? 0}</b><span className="muted text-sm">{l}</span></Link>)}</div>
       <div className="hscroll"><div className="snapc"><div className="glass p-5 grid place-items-center gap-2"><p className="muted text-sm justify-self-start">Moyenne générale</p><Ring value={avg} label="de réussite" size={150} /></div></div>
         <div className="snapc"><div className="glass p-5 grid gap-3"><div><p className="muted text-sm">Activité</p><p className="text-4xl font-semibold">{week.length}<span className="muted text-base font-normal"> parties / 7 jours</span></p></div><Bars data={days} /></div></div></div>
-      {check}
+      {demandes}{check}
       <div className="secthead"><h2 className="font-semibold">Actions rapides</h2></div>
       <div className="grid grid-cols-2 gap-3">{[['🗂️', 'Examen écrit', '/admin/diapositives'], ['🔊', 'Audios de l’examen', '/admin/mixage'], ['🎓', 'Élèves', '/admin/eleves'], ['⚙️', 'Réglages', '/admin/reglages']].map(([i, l, h]) => <Link key={h} href={h} className="glass mact"><span aria-hidden="true">{i}</span>{l}</Link>)}</div>
       {weak}{recent}</div></>)

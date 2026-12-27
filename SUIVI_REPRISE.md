@@ -1,53 +1,51 @@
-# AUTO’NOMIE : reprise du projet (26 décembre 2026, version V13)
+# AUTO’NOMIE : reprise du projet (27 décembre 2026, version V17)
 
 ## Message à coller dans la nouvelle conversation
-> Voici mon projet AUTO’NOMIE (zip V13) et le fichier SUIVI_REPRISE.md. Lis d’abord ce fichier en entier, puis le projet. Ne reconstruis rien et ne supprime aucune fonctionnalité. Mes priorités d’abord, puis « Reste à faire » dans l’ordre. Livre-moi le résultat avant de demander des confirmations, teste avant d’envoyer le zip et mets le suivi à jour. Réponds en français, simplement. Mes essais en ligne de la V13 : [écrire ici, avec captures].
+> Voici mon projet AUTO’NOMIE (zip V17) et le fichier SUIVI_REPRISE.md. Lis d’abord ce fichier en entier, puis le projet. Ne reconstruis rien et ne supprime aucune fonctionnalité. Mes priorités d’abord, puis « Reste à faire » dans l’ordre. Livre-moi le résultat avant de demander des confirmations, teste avant d’envoyer le zip et mets le suivi à jour. À la fin, redonne-moi le même pack de reprise. Réponds en français, simplement. Mes essais en ligne de la V17 et mes priorités : (je les ajoute ici avec des captures)
 
 ## Projet et installation
 - Next.js 15, Supabase, Vercel. Code dans `adaptauto-lab-main`. Site d’une auto-école à Pikine/Dakar ; téléphone officiel 77 284 63 35.
 - Ma méthode : je copie les fichiers sur GitHub, Vercel déploie. Aucune commande à taper.
-- SQL Supabase : `supabase/18` à `21`, puis `22_videos.sql` et `23_simulateurs.sql` (nouveau) (vérifier avec moi qu’ils ont été exécutés).
-- Variables Vercel : `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY` (IA gratuite). Facultatives : `GROQ_API_KEY` (secours), `ANTHROPIC_API_KEY` (payante), `GEMINI_MODEL`.
-- Versions à garder : `@google/model-viewer` 4.0.0, `three` ^0.169, `@puckeditor/core` 0.21.2.
+- SQL Supabase : `supabase/18` à `23_simulateurs.sql` (vérifier avec moi qu’ils ont été exécutés ; le 23 est nouveau depuis la V13).
+- Variables Vercel : `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`. Facultatives : `GROQ_API_KEY`, `ANTHROPIC_API_KEY` (payante), `GEMINI_MODEL`.
+- Versions à garder : `@google/model-viewer` 4.0.0, `three` ^0.169, `@puckeditor/core` 0.21.2, `simple-icons` 13.21.0.
 
 ## Fait
-- Véhicule 3D (`/vehicule`), Constructeur de site (`/admin/constructeur`, `/p/adresse`), personnalisation admin, médiathèque (`/admin/images`), Adaptation (`/adaptation`, `/admin/adaptation`), AutoBot (`/admin/autobot`).
-- V9 : badge et apostrophe d’AutoBot, salut de la main, envoi de vidéos MP4/WebM (25 Mo) dans l’adaptation.
-- V10 : `/admin/photos` avec aperçu et « Enregistrer » ; photos affichées sur le site ; photos par défaut ; IA Gemini/Groq/Claude avec bouton « Tester l’IA ». **L’IA fonctionne en ligne (confirmé).**
-- V11 : emplacements photos groupés (accueil, perfectionnement, adaptation) ; modalités du perfectionnement en fenêtre ; photos agrandies ; `/adaptation` redécorée avec image de fond.
-
-- V12 : « AUTO-ÉCOLE » redessiné sur le col d’AutoBot (2 images) ; sur mobile, AutoBot est plus petit, s’écarte pendant le défilement et sa bulle se ferme après 6 s ou au défilement ; 5 présentations pour les modules libres de l’adaptation ; « Photos du site » et « Médiathèque » réunis sous « Photos et médias » avec deux onglets (`src/components/OngletsPhotos.tsx`).
-
-- V13 : logos et boutons Google Maps / Waze (`NavLinks.tsx`, paquet `simple-icons` 13.21.0, remplaçables dans Photos et médias) ; menus au survol et au toucher ; « Prenez le volant » retiré de l’accueil ; « Retour au site » sur adaptation et pages /p ; service « Conception de Simulateurs » (`/simulateurs`, `/admin/simulateurs`, `src/lib/simu.ts`, contenu dans `site_content` clé `simu_page`).
+- Avant la V12 : véhicule 3D, Constructeur de site, médiathèque, adaptation, AutoBot, emplacements photos, IA Gemini/Groq/Claude (**confirmée en ligne**).
+- V12 : col d’AutoBot corrigé ; 5 présentations de modules d’adaptation ; « Photos et médias » à deux onglets.
+- V13 : boutons et logos Google Maps / Waze ; « Prenez le volant » retiré ; « Retour au site » ; service Conception de Simulateurs (`/simulateurs`, `/admin/simulateurs`).
+- V14 : « Simulateur » dans le menu ; menus en verre liquide ; « Demandes à traiter » sur le tableau de bord.
+- V15 : textes d’adaptation préparés en brouillon ; pas de publication sans photo ; couleurs d’AutoBot ; AutoBot plus petit.
+- V16 : textes de l’accueil modifiables (`/admin/textes`) ; animation d’entrée du véhicule.
+- V17 : **réparation de l’éditeur du Constructeur** (écrasé dans une bande en haut depuis au moins la V11) et de son aperçu illisible ; 4 modèles de section (`src/lib/cms/modeles.ts`).
 
 ## Repères techniques
-- Emplacements photo : `src/lib/slots.ts`, stockés dans Supabase `media/slots/<nom>`. `src/components/Swap.tsx` remplace sur le site toute image `data-slot="<nom>"` ; une image `hidden` apparaît quand l’emplacement est rempli.
-- Accueil : `src/components/v1/Home.tsx` et `v1.css`. Une image choisie dans le Constructeur reste prioritaire.
-- Adaptation : `src/app/adaptation/`, `src/lib/adapt.ts`.
-- IA : `src/lib/ia.ts`, `src/app/api/autobot/route.ts`.
+- Photos par emplacement : `src/lib/slots.ts`, `src/components/Swap.tsx`. Accueil : `src/components/v1/Home.tsx`, `v1.css` (menus compris).
+- Adaptation : `src/app/adaptation/`, `src/lib/adapt.ts`, `adaptTextes.ts`. Simulateurs : `src/lib/simu.ts`. AutoBot : `AutoBot.tsx`, `BotImg.tsx`.
+- Ne jamais laisser une animation `both` avec `transform` autour d’un élément `position:fixed`.
 
 ## Testé / non testé
-- V13 testée avec une fausse base : compilation ; menus à 1366, 1024 et 390 px, clavier ; adresses des liens Maps et Waze ; retours à l’accueil ; devis enregistré et échec signalé ; modification du titre depuis l’admin visible sur la page publique.
-- Non testé : vraie base Supabase et SQL 23, envoi de photos en admin, ouverture réelle de Maps et Waze, vrai téléphone, page d’accueil modifiée par le Constructeur.
+- Tout a été testé avec une fausse base (compilation, menus de 390 à 1366 px, devis, textes, palette, modèles dans l’éditeur).
+- **Aucun essai en ligne depuis la V12** : vraie base, envoi de photos, liens Maps/Waze, vrai téléphone, Safari, Firefox.
 
 ## Reste à faire
-- Simulateurs : ajouter photo et galerie, remplir puis afficher les modules (masqués au départ). Les demandes n’envoient pas d’alerte : les consulter dans l’admin.
-- Logos officiels Maps (multicolore) et Waze à envoyer si les versions d’une seule couleur ne conviennent pas.
-1. Corriger ce que mes essais en ligne montrent.
-2. AutoBot : couleurs à décider.
-3. Adaptation : contenus réels (catégories, équipements, réalisations) à me demander ; inspiration sojadis.com (non consulté).
-4. Constructeur : styles par élément, interactions, dossiers, recadrage, SVG et vidéos, modèles de section, comparaison de versions, textes restants de l’accueil, boutons en anglais.
-5. Administration et espace élève : widgets du tableau de bord, personnalisation de l’espace élève.
-6. Véhicule : image de référence jamais reçue, animation d’entrée, photos du coffre et du toit, anciennes images EOS.
+Attend le propriétaire :
+1. Essais en ligne avec captures.
+2. Exécuter `supabase/23_simulateurs.sql` ; photos et galerie des simulateurs ; modules à remplir puis afficher.
+3. Photos des équipements et réalisations ; relire les textes ; ne publier que l’offre réelle. Couleur d’AutoBot.
+4. Véhicule : image de référence, photos du coffre et du toit ; anciennes images EOS à trancher.
+5. Préciser les widgets du tableau de bord et la personnalisation de l’espace élève.
+
+Faisable sans attendre :
+6. Constructeur : enregistrer ses propres modèles, styles par élément, interactions, dossiers, recadrage, SVG et vidéos, comparaison de versions, boutons en anglais.
+7. Adaptation : présentation inspirée de sojadis.com (non consulté).
 
 ## À vérifier par moi
-- Le simulateur et l’atelier des photos existent-ils ? Sinon retirer ces images (photos générées par IA).
-- Textes des trois cartes de la page Adaptation.
-- Tarifs affichés sur le site et cités par AutoBot.
+- Le simulateur et l’atelier des photos existent-ils ? Sinon retirer ces images (générées par IA).
+- Textes des cartes et fiches d’adaptation, tarifs affichés et cités par AutoBot.
 - Version et boîte de la Jetta ; licence du modèle 3D (Sketchfab, auteur geyges).
-- Obligations auprès de la CDP (demandes et conversations).
-- Offre Vercel gratuite réservée à un usage non commercial.
-- Gemini gratuit : Google peut lire et utiliser les messages ; aucune donnée personnelle dans les consignes d’AutoBot.
+- Obligations auprès de la CDP ; offre Vercel gratuite réservée à un usage non commercial.
+- Gemini gratuit : Google peut lire les messages ; aucune donnée personnelle dans les consignes d’AutoBot.
 
 ## Règles
 Ne pas modifier les photos publiques sans mon accord. Ne publier ni réalisation ni équipement fictif. Préserver connexion, cours, examens, jeux, profils et données.

@@ -16,7 +16,7 @@ export const DEF = {
   titre: 'La conduite doit être accessible à tous.', sous: 'AUTO’NOMIE imagine et réalise des solutions d’adaptation automobile pour retrouver autonomie, liberté et mobilité.',
   bouton1: 'Découvrir les solutions', lien1: '#solutions', bouton2: 'Demander un accompagnement', lien2: '#demande', confirmation: 'Votre demande est enregistrée. Notre équipe vous recontactera.',
   titres: { solutions: 'Des solutions selon votre besoin', equipements: 'Nos équipements', parcours: 'Comment se déroule une adaptation ?', realisations: 'Nos réalisations', atelier: 'Notre atelier et notre savoir-faire', faq: 'Vos questions', demande: 'Parlons de votre projet' } as Record<string, string>,
-  textes: { parcours: 'Parcours indicatif : les conditions techniques et administratives se vérifient au cas par cas.', demande: 'N’indiquez aucune information médicale : décrivez seulement ce que vous souhaitez pouvoir faire.' } as Record<string, string>,
+  textes: { solutions: 'Chaque conducteur est différent : nous partons de vos capacités, de vos habitudes et de votre véhicule.', equipements: 'Découvrez en images les équipements qui peuvent rendre la conduite plus accessible. Le choix se fait avec vous, après étude.', realisations: 'Des adaptations présentées en photos, pour vous aider à imaginer la vôtre.', atelier: 'L’installation et les réglages demandent du soin : voici notre environnement de travail.', parcours: 'Parcours indicatif : les conditions techniques et administratives se vérifient au cas par cas.', demande: 'N’indiquez aucune information médicale : décrivez seulement ce que vous souhaitez pouvoir faire.' } as Record<string, string>,
   ordre: SECTIONS.map(s => s[0]), caches: [] as string[],
 }
 export type Page = typeof DEF

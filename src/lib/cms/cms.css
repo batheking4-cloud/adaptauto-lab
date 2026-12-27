@@ -14,3 +14,5 @@
 :is(.cms-b,.cms-nu).reveal{animation:cu linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
 :is(.cms-b,.cms-nu).spin img{transition:transform var(--d)}:is(.cms-b,.cms-nu).spin:hover img{transform:rotate(360deg)}
 .cms-dlg{max-width:min(520px,92vw);border:0;border-radius:16px;padding:24px;background:#fff;color:#111}.cms-dlg::backdrop{background:#000a}
+/* Aperçu du Constructeur : mêmes fond et couleur de texte que le site, sinon le texte est invisible */
+#frame-root{background:var(--bg,#14151a);color:var(--text,#f4f4f6);min-height:100vh}

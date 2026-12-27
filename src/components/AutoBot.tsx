@@ -1,5 +1,6 @@
 'use client'
 import './autobot.css'
+import BotImg from './BotImg'
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { waLink } from '@/lib/wa'
@@ -44,7 +45,7 @@ export default function AutoBot() {
     const tout: M[] = [...suite, { role: 'assistant', content: reponse }]; setMsgs(tout); ecrire('bot-msgs', JSON.stringify(tout.slice(-30))); setBusy(false)
   }
   const image = /^(\/(?!\/)|https:\/\/)/.test(bot.image) ? bot.image : '/autobot.webp'
-  return <div className="bot">
+  return <div className="bot" style={bot.couleur ? { '--bot': bot.couleur } as React.CSSProperties : undefined}>
     {open && <div className="bot-win" role="dialog" aria-label={bot.nom} onKeyDown={e => e.key === 'Escape' && setOpen(false)}>
       <header><b>{bot.nom}</b><button aria-label="Effacer la conversation" onClick={() => { setMsgs([]); ecrire('bot-msgs', '[]') }}>Effacer</button><button aria-label="Fermer" onClick={() => setOpen(false)}>✕</button></header>
       <div className="bot-fil" aria-live="polite"><p>{bot.accueil}</p>{msgs.map((m, i) => <p key={i} className={m.role}>{m.content}</p>)}{busy && <p className="points" aria-label="AutoBot réfléchit"><i /><i /><i /></p>}<div ref={fin} /></div>
@@ -55,6 +56,6 @@ export default function AutoBot() {
     </div>}
     {!open && bulle && <div className="bot-bulle"><span>{bot.bulle}</span><button aria-label="Fermer la bulle" onClick={fermerBulle}>✕</button></div>}
     <button className={`bot-fab${busy ? ' pense' : ''}${range ? ' range' : ''}`} aria-label={`Discuter avec ${bot.nom}`} aria-expanded={open} onClick={() => { setOpen(!open); fermerBulle() }}>
-      <span className={image === '/autobot.webp' ? 'duo' : undefined}><img src={image} alt="" />{image === '/autobot.webp' && <><img className="salut" src="/autobot-salut.webp" alt="" /><i style={{ left: '50.2%', top: '20.4%' }} /><i style={{ left: '71.4%', top: '19.8%' }} /></>}</span></button>
+      <span className={image === '/autobot.webp' ? 'duo' : undefined}><BotImg src={image} couleur={bot.couleur} />{image === '/autobot.webp' && <><BotImg className="salut" src="/autobot-salut.webp" couleur={bot.couleur} /><i style={{ left: '50.2%', top: '20.4%' }} /><i style={{ left: '71.4%', top: '19.8%' }} /></>}</span></button>
   </div>
 }

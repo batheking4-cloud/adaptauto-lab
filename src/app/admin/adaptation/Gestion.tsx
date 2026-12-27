@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Media from '@/lib/cms/Media'
 import Video from './Video'
 import { SECTIONS, TYPES, type Item, type Page } from '@/lib/adapt'
+import { CATEGORIES, EQUIPEMENTS, REALISATIONS } from '@/lib/adaptTextes'
 import { effacerDemande, enregistrer, reglages, suivre, supprimer } from './actions'
 const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 export default function Gestion({ page0, items0, demandes0 }: { page0: Page; items0: Item[]; demandes0: any[] }) {
@@ -14,6 +15,14 @@ export default function Gestion({ page0, items0, demandes0 }: { page0: Page; ite
   const ordre = [...p.ordre.filter(k => noms[k]), ...Object.keys(noms).filter(k => !p.ordre.includes(k))]
   const bouge = (i: number, d: number) => { const o = [...ordre]; [o[i], o[i + d]] = [o[i + d], o[i]]; setP({ ...p, ordre: o }) }
   const texte = (l: string, v: string, f: (s: string) => void) => <label style={{ display: 'grid', gap: 4 }}>{l}<textarea className="input" rows={2} value={v ?? ''} onChange={e => f(e.target.value)} /></label>
+  async function preparer() {
+    // N’écrase aucun texte déjà saisi ; les nouvelles fiches restent en brouillon
+    const liste: Item[] = onglet === 'categorie' ? cats.filter(c => CATEGORIES[c.slug] && !c.data.resume).map(c => ({ ...c, data: { ...c.data, resume: CATEGORIES[c.slug] } }))
+      : (onglet === 'equipement' ? EQUIPEMENTS : REALISATIONS).filter(f => !items.some(x => x.type === onglet && x.slug === f.slug)).map((f, n) => ({ id: crypto.randomUUID(), type: onglet, slug: f.slug, data: f.data, position: items.filter(x => x.type === onglet).length + n, published: false }))
+    let n = 0
+    for (const i of liste) { if (!(await dire(enregistrer(i))).startsWith('✓')) return; n++; setItems(l => l.some(x => x.id === i.id) ? l.map(x => x.id === i.id ? i : x) : [...l, i]) }
+    setMsg(n ? `✓ ${n} texte(s) ajouté(s). Ajoutez vos photos, puis publiez.` : 'Les textes préparés sont déjà en place.')
+  }
   return <><h1>Gestion de l’adaptation automobile</h1><a href="/adaptation" target="_blank">Voir la page publique (mise à jour en une minute au plus)</a>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{[['page', 'Page et sections'], ...Object.entries(TYPES).map(([k, t]) => [k, t.label]), ['demandes', `Demandes (${dem.filter(d => d.statut === 'nouvelle').length})`]].map(([k, l]) => <button key={k} className="btn" style={{ opacity: onglet === k ? 1 : .6 }} onClick={() => { setOnglet(k); setMsg('') }}>{l}</button>)}</div>
     <p role="status">{msg}</p>
@@ -24,6 +33,7 @@ export default function Gestion({ page0, items0, demandes0 }: { page0: Page; ite
         {k !== 'hero' && !k.startsWith('module:') && <>{texte('Titre', p.titres[k], v => setP({ ...p, titres: { ...p.titres, [k]: v } }))}{texte('Texte', p.textes[k], v => setP({ ...p, textes: { ...p.textes, [k]: v } }))}</>}</fieldset>)}
       <p>Photos principale, atelier et galerie : <a href="/admin/images">Photos et médias, bibliothèque</a>.</p>
       <button className="btn" onClick={() => dire(reglages({ ...p, ordre }))}>Enregistrer la page</button></div>}
+    {['categorie', 'equipement', 'realisation'].includes(onglet) && <button className="btn" onClick={preparer}>Ajouter les textes préparés</button>}
     {TYPES[onglet] && <>{items.filter(i => i.type === onglet).sort((a, b) => a.position - b.position).map(i => <details key={i.id} className="card" style={{ padding: 14 }}><summary><b>{i.data.titre || 'Sans titre'}</b> {i.published ? '· publié' : '· brouillon'}</summary><div style={{ display: 'grid', gap: 8, marginTop: 10 }}>
       {TYPES[onglet].champs.map(([k, l, t, choix]) => { const set = (v: any) => maj(i.id, { data: { ...i.data, [k]: v } }), v = i.data[k]
         return <div key={k}>{t === 'case' ? <label><input type="checkbox" checked={!!v} onChange={e => set(e.target.checked)} /> {l}</label>

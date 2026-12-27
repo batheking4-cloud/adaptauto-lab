@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import Media from '@/lib/cms/Media'
+import BotImg from '@/components/BotImg'
 import type { Bot } from '@/lib/bot'
 import { oublier, purger, reglages, savoir, testerIA } from './actions'
 export default function Form({ pub0, cfg0, savoir0, inconnues, stats, cle }: { pub0: Bot; cfg0: any; savoir0: any[]; inconnues: any[]; stats: number[]; cle: boolean }) {
@@ -13,6 +14,12 @@ export default function Form({ pub0, cfg0, savoir0, inconnues, stats, cle }: { p
     <div className="card" style={{ padding: 16, display: 'grid', gap: 10 }}>
       <label><input type="checkbox" checked={p.actif} onChange={e => setP({ ...p, actif: e.target.checked })} /> AutoBot activé</label>
       {([['nom', 'Nom'], ['bulle', 'Bulle de bienvenue'], ['accueil', 'Message d’accueil'], ['suggestions', 'Services proposés (une question par ligne)'], ['notice', 'Information de confidentialité']] as const).map(([key, l]) => <div key={key}>{champ(l, p[key], v => setP({ ...p, [key]: v }), key === 'suggestions' || key === 'notice')}</div>)}
+      <fieldset style={{ display: 'grid', gap: 10, padding: 12 }}><legend>Couleur d’AutoBot</legend>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+          <button type="button" className="btn" style={{ width: 'auto' }} aria-pressed={!p.couleur} onClick={() => setP({ ...p, couleur: '' })}>D’origine</button>
+          {([['#d5202e', 'Rouge'], ['#ee7410', 'Orange'], ['#e0a800', 'Or'], ['#15955a', 'Vert'], ['#0f9aa8', 'Turquoise'], ['#7443c9', 'Violet'], ['#c92f7d', 'Rose'], ['#59636e', 'Graphite']] as const).map(([c, n]) => <button type="button" key={c} title={n} aria-label={n} aria-pressed={p.couleur === c} onClick={() => setP({ ...p, couleur: c })} style={{ width: 36, height: 36, borderRadius: '50%', background: c, border: '2px solid #fff', boxShadow: p.couleur === c ? `0 0 0 3px ${c}` : '0 1px 4px #0006' }} />)}
+          <label>Autre <input type="color" value={p.couleur || '#1d4f91'} onChange={e => setP({ ...p, couleur: e.target.value })} /></label></div>
+        <div style={{ width: 130 }}><BotImg src={p.image} couleur={p.couleur} /></div><small>Cliquez sur « Enregistrer » pour appliquer sur le site.</small></fieldset>
       <b>Mascotte</b><Media value={p.image} onChange={v => setP({ ...p, image: v || '/autobot.webp' })} />
       {champ('Instructions de comportement', c.instructions, v => setC({ ...c, instructions: v }), true)}
       {champ('Modèle d’IA (Anthropic)', c.modele, v => setC({ ...c, modele: v }))}
