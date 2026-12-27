@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import AdminShell, { type Alertes } from './AdminShell'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import Logo from './Logo'
@@ -16,21 +17,21 @@ const P: Record<string, React.ReactNode> = {
 }
 export const Ico = ({ k, size = 22 }: { k: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{P[k]}</svg>
 const STUDENT: [string, string, string][] = [['Accueil', '/eleve', 'home'], ['Cours', '/eleve/cours', 'book'], ['Examen blanc', '/eleve/examen-ecrit', 'exam'], ['S’entraîner', '/eleve/s-entrainer', 'target'], ['Résultats', '/eleve/resultats', 'chart'], ['Mes erreurs', '/eleve/erreurs', 'redo']]
-const ADMIN: [string, string, string][] = [['Tableau de bord', '/admin', 'home'], ['Élèves', '/admin/eleves', 'users'], ['Constructeur de site', '/admin/constructeur', 'exam'], ['Gestion adaptation', '/admin/adaptation', 'globe'], ['AutoBot', '/admin/autobot', 'mic'], ['Simulateurs', '/admin/simulateurs', 'globe'], ['Textes de l’accueil', '/admin/textes', 'file'], ['Examens', '/admin/q/examens', 'exam'], ['Cours', '/admin/cours', 'book'], ['Examen écrit', '/admin/diapositives', 'file'], ['MIXAGE', '/admin/mixage', 'mic'], ['Photos et médias', '/admin/photos', 'file'], ['Site public', '/admin/site', 'globe'],['Contenus accueil', '/admin/contenus', 'file'], ['Apparence et couleurs', '/admin/apparence', 'sliders'],  ['Réglages', '/admin/reglages', 'sliders'], ['Showroom véhicule', '/admin/vehicule', 'globe'], ['Personnaliser', '/admin/personnaliser', 'sliders']]
-export default function Shell({ role, name, avatar, children }: { role: 'admin' | 'student'; name: string; avatar: string | null; children: React.ReactNode }) {
+export default function Shell({ role, name, avatar, alertes, children }: { role: 'admin' | 'student'; name: string; avatar: string | null; alertes?: Alertes; children: React.ReactNode }) {
   const p = usePathname() ?? ''
   const [shut, setShut] = useState(false)
   if (p.startsWith('/eleve/jouer') || p.startsWith('/eleve/erreurs') || p.startsWith('/eleve/s-entrainer/jouer')) return <>{children}</>
-  const items = role === 'admin' ? ADMIN : STUDENT, home = items[0][1]
-  return (<div className={`shell${role === 'admin' ? ' admin' : ''}`}>
+  if (role === 'admin') return <AdminShell name={name} avatar={avatar} alertes={alertes}>{children}</AdminShell>
+  const items = STUDENT, home = items[0][1]
+  return (<div className="shell">
     <aside className={shut ? 'rail shut' : 'rail'} onClick={e => { if ((e.target as Element).closest('a,button')) { setShut(true); (document.activeElement as HTMLElement | null)?.blur() } }} onMouseLeave={() => setShut(false)} aria-label="Navigation principale">
       <Link href={home} aria-label="Accueil AUTO’NOMIE"><Logo round height={48} /></Link>
-      <nav>{items.map(([l, h, k], i) => { const on = i === 0 ? p === h : p.startsWith(h); const grp = role === 'admin' ? ({ '/admin/eleves': 'Formation', '/admin/photos': 'Site web', '/admin/reglages': 'Système' } as Record<string, string>)[h] : ''; return [grp && <small key={grp} className="navgrp">{grp}</small>, <Link key={h} href={h} className={`ric lbl${on ? ' on' : ''}`} aria-label={l} aria-current={on ? 'page' : undefined}><Ico k={k} /><span>{l}</span></Link>] })}</nav>
+      <nav>{items.map(([l, h, k], i) => { const on = i === 0 ? p === h : p.startsWith(h); return <Link key={h} href={h} className={`ric lbl${on ? ' on' : ''}`} aria-label={l} aria-current={on ? 'page' : undefined}><Ico k={k} /><span>{l}</span></Link> })}</nav>
       <Link href="/" className="ric lbl rail-out"><Ico k="globe" /><span>Site d’accueil</span></Link>
       <form action="/auth/signout" method="post" ><button className="ric lbl" aria-label="Se déconnecter"><Ico k="out" /><span>Se déconnecter</span></button></form>
     </aside>
     <div className="shell-main">
-      <div className="topuser"><span style={{ textAlign: 'right' }}><b>{name}</b><small>{role === 'admin' ? 'Administrateur' : 'Élève'}</small></span><Avatar path={avatar} name={name} size={44} /></div>
+      <div className="topuser"><span style={{ textAlign: 'right' }}><b>{name}</b><small>Élève</small></span><Avatar path={avatar} name={name} size={44} /></div>
       <div className="mtop"><Logo round height={38} /><span className="flex items-center gap-2"><Link href="/" className="back" aria-label="Site d’accueil"><Ico k="globe" size={16} />Accueil</Link><b className="text-sm">{name}</b><Avatar path={avatar} name={name} size={36} /></span></div>
       {children}
     </div></div>)

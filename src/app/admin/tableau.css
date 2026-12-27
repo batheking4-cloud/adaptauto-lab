@@ -1,0 +1,34 @@
+/* Tableau de bord administrateur */
+.tb{display:grid;gap:16px}
+.tb-bonjour,.tb-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tb-raccourcis,.tb-outils{display:flex;gap:8px;flex-wrap:wrap}
+html body .shell.admin .tb-tete h2{font-size:16px;margin:0}
+html body .shell.admin :is(.tb-bouton,.tb-export){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--text);font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
+html body .shell.admin .tb-bouton:hover{border-color:#0f8a5f}
+html body .shell.admin .tb-export{background:#16203a;border-color:#16203a;color:#fff}.tb-export:disabled{opacity:.45}
+.tb-carte{padding:16px 18px;display:grid;gap:12px;align-content:start;min-width:0}
+.tb-chiffres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tb-chiffre{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.tb-chiffre b{font-size:34px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}.tb-chiffre span{color:var(--muted);font-size:13px}
+.tb-pied{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}.tb-pied p{margin:0;color:var(--muted);font-size:13px}
+.tb-mini{display:flex;align-items:flex-end;gap:4px;height:36px}.tb-mini i{width:7px;border-radius:4px;background:#0f8a5f}
+.tb-jauge{flex:1 1 100%;height:7px;border-radius:99px;background:#eceff2;overflow:hidden}.tb-jauge i{display:block;height:100%;border-radius:99px;background:#0f8a5f}.tb-jauge.orange i{background:#f26a12}
+.tb-ligne{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.tb-legende{display:flex;gap:14px;margin:0;font-size:13px}.tb-legende span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#0f8a5f;margin-right:6px}.tb-legende span+span::before{background:#f26a12}
+.tb-graphe{display:flex;gap:10px;min-height:240px;background:repeating-linear-gradient(#e8ebee 0 1px,transparent 1px 52px)}
+.tb-graphe figure{flex:1;min-width:0;margin:0;display:grid;grid-template-rows:1fr auto;gap:8px;justify-items:center}
+.tb-graphe figure>div{display:flex;gap:4px;align-items:flex-end;height:208px;justify-content:center;width:100%}
+.tb-graphe i{width:min(20px,40%);min-height:3px;border-radius:7px 7px 2px 2px;background:#0f8a5f}.tb-graphe i+i{background:#f26a12}
+.tb-graphe figcaption{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted)}
+.tb-vide{margin:0;color:var(--muted);font-size:14px}
+.tb-rang{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:42px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;font-size:14px}
+.tb-rang:last-child{border:0}.tb-rang:has(.tb-coche){justify-content:flex-start}
+.tb-coche{flex:none;width:22px;height:22px;display:grid;place-items:center;border:2px solid #cfd5dc;border-radius:50%;font-size:12px;font-weight:800}.tb-coche.on{background:#0f8a5f;border-color:#0f8a5f;color:#fff}
+.tb-puce{display:inline-block;padding:3px 10px;border-radius:8px;background:#eef1f4;color:#3d4759;font-size:12px;font-weight:600;white-space:nowrap}
+.tb-puce.ok{background:#e2f6ec;color:#0b6b49}.tb-puce.ko{background:#fde8e6;color:#a3221a}.tb-puce.attente{background:#ffeedd;color:#9a4100}
+.tb-faible{padding:8px 0;border-bottom:1px solid var(--line)}.tb-faible:last-child{border:0}.tb-faible p{margin:0;font-size:14px}.tb-faible small{color:#b34a05;font-weight:600}
+.tb-outils .input{width:auto;min-height:36px!important;padding:6px 12px!important;font-size:14px}.tb-outils input{flex:1 1 130px;min-width:0}
+.tb-defile{overflow-x:auto;border:1px solid var(--line);border-radius:12px}.tb-defile table{width:100%;border-collapse:collapse;font-size:13px}
+.tb-defile th,.tb-defile td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}.tb-defile th{background:#f7f9fa;font-weight:700}.tb-defile tr:last-child td{border:0}.tb-defile td:last-child{white-space:nowrap}
+.tb-histo .tb-bouton{justify-self:start}
+@media(min-width:640px){.tb-raccourcis{margin-left:auto}}
+@media(min-width:1180px){.tb-chiffres{grid-template-columns:repeat(4,minmax(0,1fr))}.tb-ligne{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.tb-ligne.inverse{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}}

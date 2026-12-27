@@ -2,7 +2,8 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import Logo from '@/components/Logo'
+import AuthShell from '@/components/AuthShell'
+import Champ from '@/components/Champ'
 // Connexion administrateur : aucune inscription possible ici. L'accès réel est protégé côté serveur (middleware + rôle vérifié) et par les règles de la base.
 export default function AdminLogin() {
   const sb = createClient(), router = useRouter()
@@ -21,14 +22,13 @@ export default function AdminLogin() {
       router.replace('/admin'); router.refresh()
     } catch { setNote({ t: 'err', m: 'Une erreur est survenue. Réessayez.' }) } finally { setBusy(false) }
   }
-  return (<main className="min-h-screen grid place-items-center p-5" style={{ background: 'radial-gradient(900px 500px at 70% -10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent),var(--bg)' }}>
-    <form onSubmit={submit} className="glass p-7 grid gap-4" style={{ width: 'min(100%,400px)' }}>
-      <div className="grid gap-3 justify-items-center text-center"><Logo round height={64} /><div><p className="muted text-sm">AUTO’NOMIE</p><h1 className="text-2xl font-semibold">Administration</h1></div></div>
-      <label className="grid gap-1"><span className="muted text-sm">Adresse e-mail</span><input className="input" type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} /></label>
-      {mode === 'login' && <label className="grid gap-1"><span className="muted text-sm">Mot de passe</span><input className="input" type="password" autoComplete="current-password" required value={pw} onChange={e => setPw(e.target.value)} /></label>}
-      {note && <p role={note.t === 'err' ? 'alert' : 'status'} className="text-sm" style={{ color: note.t === 'ok' ? '#30d158' : '#ff6b6b' }}>{note.m}</p>}
-      <button className="btn" disabled={busy}>{busy ? 'Patientez…' : mode === 'login' ? 'Se connecter' : 'Envoyer le lien'}</button>
-      <button type="button" className="link text-sm" onClick={() => { setMode(m => m === 'login' ? 'forgot' : 'login'); setNote(null) }}>{mode === 'login' ? 'Mot de passe oublié ?' : '← Retour à la connexion'}</button>
-      <a href="/" className="muted text-sm text-center">← Retour au site</a>
-    </form></main>)
+  return (<AuthShell actif="admin" titre={mode === 'login' ? 'Administration' : 'Mot de passe oublié'} texte={mode === 'login' ? 'Réservé à l’équipe de l’auto-école.' : 'Recevez un lien pour choisir un nouveau mot de passe.'}>
+    <form onSubmit={submit}>
+      <Champ label="Adresse e-mail" icone="mail" type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} />
+      {mode === 'login' && <Champ label="Mot de passe" icone="cle" type="password" autoComplete="current-password" required value={pw} onChange={e => setPw(e.target.value)}
+        aide={<button type="button" className="au-lien" onClick={() => { setMode('forgot'); setNote(null) }}>Mot de passe oublié ?</button>} />}
+      {note && <p role={note.t === 'err' ? 'alert' : 'status'} className={`au-note ${note.t}`}>{note.m}</p>}
+      <button className="au-go" disabled={busy}>{busy ? 'Patientez…' : mode === 'login' ? 'Se connecter' : 'Envoyer le lien'}</button>
+      {mode === 'forgot' && <button type="button" className="au-lien" onClick={() => { setMode('login'); setNote(null) }}>Retour à la connexion</button>}
+    </form></AuthShell>)
 }

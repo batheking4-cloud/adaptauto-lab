@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import Logo from '@/components/Logo'
-import Astro from './Astro'
+import AuthShell from '@/components/AuthShell'
+import Champ from '@/components/Champ'
 type Mode = 'login' | 'signup' | 'forgot'
 function Toast({ note, onClose }: { note: { t: 'ok' | 'err'; m: string } | null; onClose: () => void }) {
   useEffect(() => { if (!note || note.t === 'ok') return; const t = setTimeout(onClose, 8000); return () => clearTimeout(t) }, [note])
@@ -46,24 +46,20 @@ export default function Login() {
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/auth/callback?next=/reset-password` })
     setNote(error ? { t: 'err', m: `✗ Envoi impossible : ${error.message}` } : { t: 'ok', m: '✓ Si cette adresse existe, un lien de réinitialisation vient d’être envoyé.' }); setBusy(false)
   }
-  const title = mode === 'signup' ? 'Créer un compte élève' : mode === 'forgot' ? 'Mot de passe oublié' : 'Connexion'
+  const titre = mode === 'signup' ? 'Créer un compte élève' : mode === 'forgot' ? 'Mot de passe oublié' : 'Bienvenue sur votre espace élève'
+  const texte = mode === 'signup' ? 'Remplissez les champs ci-dessous.' : mode === 'forgot' ? 'Recevez un lien pour choisir un nouveau mot de passe.' : 'Connectez-vous pour accéder à vos cours, au Code, aux examens blancs et à vos résultats.'
   return (
-    <main className="lg"><div className="lg-box">
-      <form onSubmit={submit} className="lg-form" aria-label={title}>
-        <Logo height={124} />
-        <h1>{mode === 'login' ? 'Bon retour' : title}</h1>
-        <p className="muted">{mode === 'login' ? 'Connectez-vous à votre espace AUTO’NOMIE.' : 'AUTO’NOMIE'}</p>
-          <div className="grid gap-4 w-full">
-            {mode === 'signup' && <input className="input" placeholder="Nom complet" value={name} onChange={e => setName(e.target.value)} required autoComplete="name" />}
-            {mode === 'signup' && <><input className="input" type="tel" placeholder="Numéro WhatsApp (+221 77 000 00 00)" value={phone} onChange={e => setPhone(e.target.value)} required autoComplete="tel" /><p className="muted text-xs" style={{ marginTop: -8 }}>Utilisé uniquement par l’auto-école pour vous contacter sur WhatsApp.</p></>}
-            <input className="input" type="email" placeholder="E-mail" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" />
-            {mode !== 'forgot' && <input className="input" type="password" placeholder="Mot de passe" value={pw} onChange={e => setPw(e.target.value)} required autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />}</div>
-          <Toast note={note} onClose={() => setNote(null)} />
-          <button className="btn" disabled={busy}>{busy ? 'Un instant…' : mode === 'login' ? 'Se connecter' : mode === 'signup' ? 'Créer mon compte' : 'Envoyer le lien'}</button>
-          <div className="grid gap-2 justify-items-center">{mode === 'login' && <button type="button" className="link" style={{ textDecoration: 'underline', color: 'var(--muted)' }} onClick={() => { setMode('forgot'); setNote(null) }}>Mot de passe oublié ?</button>}
-            {mode !== 'login' && <button type="button" className="link" onClick={() => { setMode('login'); setNote(null) }}>← Retour à la connexion</button>}</div>
-        <div className="grid gap-3 justify-items-center">{mode === 'login' && <p className="muted text-sm text-center">Pas encore élève ? L’inscription se fait à l’agence : <a className="link" style={{ textDecoration: 'underline' }} href="/#contact">prendre rendez-vous</a>.</p>}</div>
+    <AuthShell actif="eleve" titre={titre} texte={texte}>
+      <form onSubmit={submit} aria-label={titre}>
+        {mode === 'signup' && <Champ label="Nom complet" icone="nom" type="text" value={name} onChange={e => setName(e.target.value)} required autoComplete="name" />}
+        {mode === 'signup' && <><Champ label="Numéro WhatsApp" icone="tel" type="tel" placeholder="+221 77 000 00 00" value={phone} onChange={e => setPhone(e.target.value)} required autoComplete="tel" /><p className="au-texte" style={{ fontSize: 12, marginTop: -8 }}>Utilisé uniquement par l’auto-école pour vous contacter sur WhatsApp.</p></>}
+        <Champ label="Adresse e-mail" icone="mail" type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" />
+        {mode !== 'forgot' && <Champ label="Mot de passe" icone="cle" type="password" value={pw} onChange={e => setPw(e.target.value)} required autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          aide={mode === 'login' ? <button type="button" className="au-lien" onClick={() => { setMode('forgot'); setNote(null) }}>Mot de passe oublié ?</button> : undefined} />}
+        <Toast note={note} onClose={() => setNote(null)} />
+        <button className="au-go" disabled={busy}>{busy ? 'Un instant…' : mode === 'login' ? 'Se connecter à mon espace' : mode === 'signup' ? 'Créer mon compte' : 'Envoyer le lien'}</button>
+        {mode !== 'login' && <button type="button" className="au-lien" onClick={() => { setMode('login'); setNote(null) }}>Retour à la connexion</button>}
       </form>
-      <div className="lg-space"><i /><i /><i /><Astro /></div>
-    </div></main>)
+      {mode === 'login' && <p className="au-texte">Pas encore élève ? L’inscription se fait à l’agence : <a className="au-lien" href="/#contact">prendre rendez-vous</a></p>}
+    </AuthShell>)
 }

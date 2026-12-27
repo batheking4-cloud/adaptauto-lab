@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-export default function TabBar({ items, more }: { items: [string, string, string][]; more: [string, string][] }) {
+export default function TabBar({ items, more }: { items: [string, string, React.ReactNode][]; more: [string, string][] }) {
   const p = usePathname() ?? ''; const [open, setOpen] = useState(false)
   if (p.startsWith('/eleve/jouer') || p.startsWith('/eleve/erreurs') || p.startsWith('/eleve/s-entrainer/jouer')) return null
   return (<>

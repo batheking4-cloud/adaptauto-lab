@@ -24,7 +24,7 @@ export default function Gestion({ page0, items0, demandes0 }: { page0: Page; ite
     setMsg(n ? `✓ ${n} texte(s) ajouté(s). Ajoutez vos photos, puis publiez.` : 'Les textes préparés sont déjà en place.')
   }
   return <><h1>Gestion de l’adaptation automobile</h1><a href="/adaptation" target="_blank">Voir la page publique (mise à jour en une minute au plus)</a>
-    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{[['page', 'Page et sections'], ...Object.entries(TYPES).map(([k, t]) => [k, t.label]), ['demandes', `Demandes (${dem.filter(d => d.statut === 'nouvelle').length})`]].map(([k, l]) => <button key={k} className="btn" style={{ opacity: onglet === k ? 1 : .6 }} onClick={() => { setOnglet(k); setMsg('') }}>{l}</button>)}</div>
+    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{[['page', 'Page et sections'], ...Object.entries(TYPES).map(([k, t]) => [k, t.label]), ['demandes', `Demandes (${dem.filter(d => d.statut === 'nouvelle').length})`]].map(([k, l]) => <button key={k} type="button" className="ad-choix" aria-pressed={onglet === k} onClick={() => { setOnglet(k); setMsg('') }}>{l}</button>)}</div>
     <p role="status">{msg}</p>
     {onglet === 'page' && <div className="card" style={{ padding: 16, display: 'grid', gap: 10 }}>
       {([['titre', 'Grand titre'], ['sous', 'Sous-titre'], ['bouton1', 'Premier bouton'], ['lien1', 'Lien du premier bouton'], ['bouton2', 'Second bouton'], ['lien2', 'Lien du second bouton'], ['confirmation', 'Message après une demande']] as const).map(([k, l]) => <div key={k}>{texte(l, p[k], v => setP({ ...p, [k]: v }))}</div>)}
