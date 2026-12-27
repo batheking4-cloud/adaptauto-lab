@@ -22,15 +22,16 @@ export default function Gestion({ page0, items0, demandes0 }: { page0: Page; ite
       {ordre.map((k, i) => <fieldset key={k} style={{ display: 'grid', gap: 6, padding: 8 }}><legend>{noms[k]}</legend>
         <span><label><input type="checkbox" checked={!p.caches.includes(k)} onChange={e => setP({ ...p, caches: e.target.checked ? p.caches.filter(x => x !== k) : [...p.caches, k] })} /> Affichée</label> <button disabled={!i} aria-label="Monter" onClick={() => bouge(i, -1)}>↑</button> <button disabled={i === ordre.length - 1} aria-label="Descendre" onClick={() => bouge(i, 1)}>↓</button></span>
         {k !== 'hero' && !k.startsWith('module:') && <>{texte('Titre', p.titres[k], v => setP({ ...p, titres: { ...p.titres, [k]: v } }))}{texte('Texte', p.textes[k], v => setP({ ...p, textes: { ...p.textes, [k]: v } }))}</>}</fieldset>)}
-      <p>Photos principale, atelier et galerie : <a href="/admin/images">Médiathèque</a>.</p>
+      <p>Photos principale, atelier et galerie : <a href="/admin/images">Photos et médias, bibliothèque</a>.</p>
       <button className="btn" onClick={() => dire(reglages({ ...p, ordre }))}>Enregistrer la page</button></div>}
     {TYPES[onglet] && <>{items.filter(i => i.type === onglet).sort((a, b) => a.position - b.position).map(i => <details key={i.id} className="card" style={{ padding: 14 }}><summary><b>{i.data.titre || 'Sans titre'}</b> {i.published ? '· publié' : '· brouillon'}</summary><div style={{ display: 'grid', gap: 8, marginTop: 10 }}>
-      {TYPES[onglet].champs.map(([k, l, t]) => { const set = (v: any) => maj(i.id, { data: { ...i.data, [k]: v } }), v = i.data[k]
+      {TYPES[onglet].champs.map(([k, l, t, choix]) => { const set = (v: any) => maj(i.id, { data: { ...i.data, [k]: v } }), v = i.data[k]
         return <div key={k}>{t === 'case' ? <label><input type="checkbox" checked={!!v} onChange={e => set(e.target.checked)} /> {l}</label>
           : t === 'image' ? <><b>{l}</b><Media value={v} onChange={set} /></>
           : t === 'images' ? <><b>{l}</b><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{(v ?? []).map((u: string) => <span key={u}><img src={u} alt="" width={80} /><button onClick={() => set(v.filter((x: string) => x !== u))}>Retirer</button></span>)}</div><Media onChange={u => u && set([...(i.data[k] ?? []), u])} /></>
           : t === 'video' ? <Video label={l} value={v} onChange={set} />
           : t === 'cat' ? <label>{l} <select className="input" value={v ?? ''} onChange={e => set(e.target.value)}><option value="">Aucune</option>{cats.map(c => <option key={c.slug} value={c.slug}>{c.data.titre}</option>)}</select></label>
+          : t === 'choix' ? <label>{l} <select className="input" value={v ?? ''} onChange={e => set(e.target.value)}>{choix!.map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select></label>
           : t === 'area' ? texte(l, v, set) : <label>{l}<input className="input" value={v ?? ''} onChange={e => set(e.target.value)} /></label>}</div> })}
       <label>Ordre <input className="input" type="number" value={i.position} onChange={e => maj(i.id, { position: +e.target.value })} /></label>
       <label><input type="checkbox" checked={i.published} onChange={e => maj(i.id, { published: e.target.checked })} /> Publié</label>

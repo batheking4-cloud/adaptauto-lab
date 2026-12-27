@@ -22,7 +22,15 @@ export default async function Adaptation() {
     faq: de('faq').length > 0 && <section>{tete('faq')}{[...new Set(de('faq').map(f => f.data.theme || 'Général'))].map(t => <div key={t}><h3>{t}</h3>{de('faq').filter(f => (f.data.theme || 'Général') === t).map(f => <details key={f.id} className="c"><summary>{f.data.titre}</summary><p>{f.data.detail}</p></details>)}</div>)}</section>,
     demande: <section id="demande">{tete('demande')}<img className="large-photo" data-slot="adapt-demande" alt="" hidden /><div className="c"><Demande besoins={cats.map(c => c.data.titre)} note={p.textes.demande} /></div></section>,
   }
-  for (const m of de('module')) S['module:' + m.id] = <section>{<h2>{m.data.titre}</h2>}<p>{m.data.detail}</p>{m.data.image && <img src={m.data.image} alt={m.data.titre} />}<Medias d={m.data} titre={m.data.titre} />{m.data.bouton && <a className="b" href={lienSur(m.data.lien)}>{m.data.bouton}</a>}</section>
+  for (const m of de('module')) {
+    const d = m.data, pr = d.presentation || '', cote = pr.startsWith('photo-') && d.image
+    const photo = d.image && <img src={d.image} alt={d.titre} />
+    const bouton = d.bouton && <a className="b" href={lienSur(d.lien)}>{d.bouton}</a>
+    const texte = pr === 'cartes' ? <div className="g">{String(d.detail || '').split('\n').filter(l => l.trim()).map((l, n) => <p key={n} className="c anim">{l}</p>)}</div> : <p>{d.detail}</p>
+    S['module:' + m.id] = <section>{cote
+      ? <div className={`duo ${pr}`}><div><h2>{d.titre}</h2>{texte}{bouton}</div>{photo}</div>
+      : <div className={pr === 'bandeau' ? 'bandeau' : undefined}><h2>{d.titre}</h2>{texte}{photo}{pr === 'bandeau' && bouton}</div>}<Medias d={d} titre={d.titre} />{!cote && pr !== 'bandeau' && bouton}</section>
+  }
   const ordre = [...p.ordre.filter(k => k in S), ...Object.keys(S).filter(k => !p.ordre.includes(k))]
-  return <main className="ad"><img className="fond" data-slot="adapt-fond" src="/photos/voiture.jpg" alt="" aria-hidden="true" /><nav><a href="/">AUTO’NOMIE</a><a href="#demande">Demander un accompagnement</a></nav>{ordre.filter(k => !p.caches.includes(k)).map(k => <div key={k}>{S[k]}</div>)}</main>
+  return <main className="ad"><img className="fond" data-slot="adapt-fond" src="/photos/voiture.jpg" alt="" aria-hidden="true" /><nav><a href="/">← Retour au site</a><a href="#demande">Demander un accompagnement</a></nav>{ordre.filter(k => !p.caches.includes(k)).map(k => <div key={k}>{S[k]}</div>)}</main>
 }

@@ -28,3 +28,8 @@
 .ad ol{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.ad ol li h3::before{content:counter(e);display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#d3121f;color:#fff;margin-bottom:12px}
 .ad details.c{margin-bottom:10px}
 @media(max-width:800px){.ad .tete{grid-template-columns:1fr;min-height:0}.ad .large-photo{aspect-ratio:4/3}}
+
+/* V12 : présentations des modules libres */
+.ad .duo{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-bottom:18px}.ad .duo>img{aspect-ratio:4/3}.ad .duo.photo-gauche>img{order:-1}
+.ad .bandeau{background:linear-gradient(120deg,#a50e18,#1d3a8a);border-radius:28px;padding:40px clamp(20px,4vw,48px)}.ad .bandeau h2::after{background:#fff}.ad .bandeau .b{background:#fff;color:#a50e18;box-shadow:none}.ad .bandeau>img{margin:12px 0}
+@media(max-width:800px){.ad .duo{grid-template-columns:1fr;gap:18px}.ad .duo.photo-gauche>img{order:0}}

@@ -10,7 +10,7 @@ export default async function Fiche({ params }: { params: Promise<{ slug: string
   if (!i) notFound()
   const d = i.data, cat = items.find(x => x.type === 'categorie' && x.slug === d.categorie)
   const lies = items.filter(x => x.type === 'equipement' && x.id !== i.id && x.data.categorie === (i.type === 'categorie' ? i.slug : d.categorie))
-  return <main className="ad"><nav><a href="/">AUTO’NOMIE</a><a href="/adaptation#solutions">Toutes les solutions</a></nav><section>
+  return <main className="ad"><nav><a href="/">← Retour au site</a><a href="/adaptation#solutions">Toutes les solutions</a></nav><section>
     <small><a href="/adaptation">Adaptation</a>{cat && <> › <a href={'/adaptation/' + cat.slug}>{cat.data.titre}</a></>}</small>
     <h1>{d.titre}</h1><p>{d.resume}</p>{d.image && <img src={d.image} alt={d.titre} />}
     {RUBRIQUES.map(([k, l]) => d[k] && <div key={k} className="c anim" style={{ margin: '14px 0' }}><h2>{l}</h2><p>{d[k]}</p></div>)}

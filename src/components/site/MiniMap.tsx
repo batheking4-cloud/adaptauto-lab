@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import NavLinks from '../NavLinks'
 // Carte interactive légère (aucune bibliothèque) : fond CARTO/OpenStreetMap, déplacement, zoom molette / pincement / boutons, marqueurs personnalisés, itinéraire.
 export type MMarker = { id: string; lat: number; lng: number; label?: string; sub?: string; kind?: 'agency' | 'place'; n?: number }
 const T = 256, MINZ = 3, MAXZ = 18, clampZ = (z: number) => Math.max(MINZ, Math.min(MAXZ, z))
@@ -51,7 +52,7 @@ export default function MiniMap({ markers, selected, onSelect, onPick, pick, hei
     {fail >= 3 && <p className="mm-off" role="status">Carte indisponible. {markers.map(k => <a key={k.id} href={`https://www.openstreetmap.org/?mlat=${k.lat}&mlon=${k.lng}#map=17/${k.lat}/${k.lng}`} target="_blank" rel="noreferrer">{k.label || 'Voir le lieu'} ({k.lat.toFixed(5)}, {k.lng.toFixed(5)})</a>)}</p>}
     {markers.map(m => { const p = at(m.lat, m.lng); return <button key={m.id} type="button" className={`mm-pin ${m.kind ?? 'place'}${m.id === selected ? ' sel' : ''}`} style={{ left: p.x, top: p.y }} aria-label={m.label || 'Lieu'} data-id={m.id} onClick={e => { e.stopPropagation(); if (e.detail === 0) onSelect?.(m.id) }}>{m.kind === 'agency' ? <img src={logo} alt="" draggable={false} /> : <b>{m.n ?? ''}</b>}</button> })}
     {pick && (() => { const p = at(pick.lat, pick.lng); return <i className="mm-pick" style={{ left: p.x, top: p.y }} aria-label="Position choisie" /> })()}
-    {sel && (() => { const p = at(sel.lat, sel.lng); return <div className="mm-card" style={{ left: Math.max(130, Math.min(size.w - 130, p.x)), ...(p.y > 190 ? { top: p.y - 66, transform: 'translate(-50%,-100%)' } : { top: p.y + 12 }) }} onPointerDown={e => e.stopPropagation()}><b>{sel.label}</b>{sel.sub && <span>{sel.sub}</span>}<div><a href={`https://www.google.com/maps/dir/?api=1&destination=${sel.lat},${sel.lng}`} target="_blank" rel="noopener noreferrer">Itinéraire</a><a href={`https://waze.com/ul?ll=${sel.lat},${sel.lng}&navigate=yes`} target="_blank" rel="noopener noreferrer">Waze</a></div></div> })()}
+    {sel && (() => { const p = at(sel.lat, sel.lng); return <div className="mm-card" style={{ left: Math.max(158, Math.min(size.w - 158, p.x)), ...(p.y > 190 ? { top: p.y - 66, transform: 'translate(-50%,-100%)' } : { top: p.y + 12 }) }} onPointerDown={e => e.stopPropagation()}><b>{sel.label}</b>{sel.sub && <span>{sel.sub}</span>}<NavLinks lat={sel.lat} lng={sel.lng} /></div> })()}
     <div className="mm-ctl"><button type="button" aria-label="Zoom avant" onClick={() => zoomAt(size.w / 2, size.h / 2, view.zoom + 1)}>+</button><button type="button" aria-label="Zoom arrière" onClick={() => zoomAt(size.w / 2, size.h / 2, view.zoom - 1)}>−</button><button type="button" aria-label="Recentrer" onClick={() => setView(fit(markers, size.w, size.h))}>◎</button></div>
     {coarse && !active && <button type="button" className="mm-act" onClick={() => setActive(true)}>Toucher pour déplacer la carte</button>}
     {coarse && active && <button type="button" className="mm-done" onClick={() => setActive(false)}>Terminer</button>}

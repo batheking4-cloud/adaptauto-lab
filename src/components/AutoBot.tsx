@@ -8,7 +8,7 @@ type M = { role: 'user' | 'assistant'; content: string }
 export default function AutoBot() {
   const path = usePathname() ?? '', cache = /^\/(admin|eleve|login|connexion)/.test(path)
   const [cfg, setCfg] = useState<{ bot: Bot; tel: string; wa: string } | null>(null), [open, setOpen] = useState(false), [bulle, setBulle] = useState(false)
-  const [msgs, setMsgs] = useState<M[]>([]), [q, setQ] = useState(''), [busy, setBusy] = useState(false), [ok, setOk] = useState(false)
+  const [msgs, setMsgs] = useState<M[]>([]), [q, setQ] = useState(''), [busy, setBusy] = useState(false), [ok, setOk] = useState(false), [range, setRange] = useState(false)
   const conv = useRef(''), fin = useRef<HTMLDivElement>(null)
   const lire = (k: string) => { try { return sessionStorage.getItem(k) } catch { return null } }
   const ecrire = (k: string, v: string) => { try { sessionStorage.setItem(k, v) } catch {} }
@@ -20,6 +20,19 @@ export default function AutoBot() {
     setOk(!!lire('bot-ok')); if (!lire('bot-vu')) setBulle(true)
   }, [cache, cfg])
   useEffect(() => { fin.current?.scrollIntoView({ block: 'nearest' }) }, [msgs, busy, open])
+  // Téléphone : AutoBot s’écarte pendant le défilement et la bulle se ferme seule, pour ne pas cacher les boutons
+  useEffect(() => {
+    if (!matchMedia('(max-width:1023px)').matches) return
+    let t: ReturnType<typeof setTimeout>
+    const defile = () => { setRange(true); setBulle(false); clearTimeout(t); t = setTimeout(() => setRange(false), 900) }
+    addEventListener('scroll', defile, { passive: true })
+    return () => { removeEventListener('scroll', defile); clearTimeout(t) }
+  }, [])
+  useEffect(() => {
+    if (!bulle || !matchMedia('(max-width:1023px)').matches) return
+    const t = setTimeout(() => { setBulle(false); ecrire('bot-vu', '1') }, 6000)
+    return () => clearTimeout(t)
+  }, [bulle])
   if (cache || !cfg?.bot.actif) return null
   const { bot } = cfg, wa = waLink(cfg.wa, 'Bonjour AUTO’NOMIE, j’ai une question.')
   const fermerBulle = () => { setBulle(false); ecrire('bot-vu', '1') }
@@ -41,7 +54,7 @@ export default function AutoBot() {
       <nav>{wa && <a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>}{cfg.tel && <a href={'tel:' + cfg.tel.replace(/\s/g, '')}>Appeler</a>}<a href="/adaptation#demande">Demande ou rendez-vous</a></nav>
     </div>}
     {!open && bulle && <div className="bot-bulle"><span>{bot.bulle}</span><button aria-label="Fermer la bulle" onClick={fermerBulle}>✕</button></div>}
-    <button className={`bot-fab${busy ? ' pense' : ''}`} aria-label={`Discuter avec ${bot.nom}`} aria-expanded={open} onClick={() => { setOpen(!open); fermerBulle() }}>
+    <button className={`bot-fab${busy ? ' pense' : ''}${range ? ' range' : ''}`} aria-label={`Discuter avec ${bot.nom}`} aria-expanded={open} onClick={() => { setOpen(!open); fermerBulle() }}>
       <span className={image === '/autobot.webp' ? 'duo' : undefined}><img src={image} alt="" />{image === '/autobot.webp' && <><img className="salut" src="/autobot-salut.webp" alt="" /><i style={{ left: '50.2%', top: '20.4%' }} /><i style={{ left: '71.4%', top: '19.8%' }} /></>}</span></button>
   </div>
 }

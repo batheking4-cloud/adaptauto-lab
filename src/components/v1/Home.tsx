@@ -3,7 +3,10 @@ import './v1.css'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { coord, intl, type SiteContent, type Photo } from '@/lib/siteShared'
 import type { Row } from '@/lib/v1'
+import { lienSur } from '@/lib/adapt'
 import MiniMap from '../site/MiniMap'
+import NavLinks from '../NavLinks'
+import type { Simu } from '@/lib/simu'
 
 function Volant({ size }: { size: number }) {
   const ref = useRef<SVGSVGElement>(null)
@@ -37,6 +40,7 @@ const PERMIS: Record<string, string> = { 'Permis A': 'moto', 'Permis B': 'voitur
 function Riche({ t }: { t: string }) { return <>{String(t ?? '').split('\n').filter(Boolean).map((l, i) => /^(-|\d+\.) /.test(l) ? <p className="v-li" key={i}>{l.replace(/^- /, '• ')}</p> : <p key={i}>{l}</p>)}</> }
 function Faq({ liste }: { liste: Row[] }) {
   const cats = [...new Set(liste.map(f => f.cat || 'Informations pratiques'))], [cat, setCat] = useState(cats[0])
+  useEffect(() => { const f = (e: any) => setCat(e.detail); addEventListener('faq-cat', f); return () => removeEventListener('faq-cat', f) }, [])
   return <><p className="v-center">{cats.map(k => <button key={k} className={'v-btn' + (k === cat ? '' : ' line')} aria-pressed={k === cat} onClick={() => setCat(k)}>{k}</button>)}</p><div className="v-faq">{liste.filter(f => (f.cat || 'Informations pratiques') === cat).map((f, i) => <details key={cat + i} open={i === 0}><summary>{f.q}</summary><Riche t={f.r} /></details>)}</div></>
 }
 function Haut() {
@@ -45,9 +49,9 @@ function Haut() {
   return <button className={vu ? 'v-haut on' : 'v-haut'} tabIndex={vu ? 0 : -1} aria-label="Revenir en haut" onClick={() => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}><span aria-hidden="true">😊☝️</span><b aria-hidden="true">↑</b></button>
 }
 const NAV = [['Formations', 'tarifs'], ['Adaptation', '/adaptation'], ['Témoignages', 'avis'], ['FAQ', 'faq'], ['Contact', 'contact']]
-export type HomeData = { c: SiteContent; x: Record<string, Row[]>; photos: Photo[]; base: string }
-export default function Home({ c, x, photos, base, seul, o = {}, corps, pages = [] }: HomeData & { seul?: string; o?: any; corps?: React.ReactNode; pages?: { slug: string; title: string }[] }) {
-  const [legal, setLegal] = useState(''), [perf, setPerf] = useState(false), [menu, setMenu] = useState(false), piste = useRef<HTMLDivElement>(null), [ecrans, setEcrans] = useState<number[]>([])
+export type HomeData = { c: SiteContent; x: Record<string, Row[]>; photos: Photo[]; base: string; simu?: Simu }
+export default function Home({ c, x, photos, base, simu, seul, o = {}, corps, pages = [] }: HomeData & { seul?: string; o?: any; corps?: React.ReactNode; pages?: { slug: string; title: string }[] }) {
+  const [legal, setLegal] = useState(''), [perf, setPerf] = useState(false), [menu, setMenu] = useState(false), [panneau, setPanneau] = useState(''), piste = useRef<HTMLDivElement>(null), [ecrans, setEcrans] = useState<number[]>([])
   const wa = intl(c.contact.whatsapp), tel = intl(c.contact.phone), P = c.perfectionnement
   const msg = (t: string) => wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Bonjour AUTO’NOMIE, ' + t)}` : '#contact'
   const cta = x.cta[0] ?? {}, foot = x.footer[0] ?? {}
@@ -61,11 +65,10 @@ export default function Home({ c, x, photos, base, seul, o = {}, corps, pages = 
   const Titre = ({ t, s }: { t: string; s?: string }) => <header className="v-head"><h2>{t}</h2>{s && <p>{s}</p>}</header>
   const S: Record<string, React.ReactNode> = {
     hero: <section className="v-hero"><img data-slot={slot('fond', o.image)} src={o.image || '/photos/hero.jpg'} alt="Une élève au volant accompagnée de son moniteur" />
-      <div><h1>{o.titre || c.hero.title}</h1><p>{o.texte || c.hero.subtitle}</p><a className="v-btn" href={msg('je souhaite commencer ma formation.')}>{cta.bouton || 'Commencer ma formation'}</a> <a className="v-btn glass" href="#tarifs">Découvrir les permis</a></div>
-      <aside><Volant size={120} /><b>Prenez le volant</b></aside></section>,
+      <div><h1>{o.titre || c.hero.title}</h1><p>{o.texte || c.hero.subtitle}</p><a className="v-btn" href={msg('je souhaite commencer ma formation.')}>{cta.bouton || 'Commencer ma formation'}</a> <a className="v-btn glass" href="#tarifs">Découvrir les permis</a></div></section>,
     stats: <section className="v-sec v-stats">{stats.map((s, i) => <div key={i}><b><Compte v={s.valeur} /></b><span>{s.label}</span></div>)}</section>,
     tarifs: <section className="v-sec v-warm" id="tarifs"><Titre t={o.titre || 'Permis et tarifs'} s={o.texte || 'Choisissez la formation qui vous correspond.'} />
-      <div className="v-grid">{c.formations.map(f => <article key={f.id}>{PERMIS[SPEC(f.title)[0]] && <img className="v-photo" data-slot={PERMIS[SPEC(f.title)[0]]} src={`/photos/${PERMIS[SPEC(f.title)[0]]}.jpg`} alt="" />}<h3 className="v-permis"><em>{SPEC(f.title)[0]}</em>{SPEC(f.title)[1]}</h3><p>{f.desc}</p><strong><Compte v={f.price || 'À confirmer'} /></strong><p>{f.duration}</p><a className="v-btn" href={msg('des informations sur : ' + f.title)}>Demander des renseignements</a></article>)}</div>
+      <div className="v-grid">{c.formations.map(f => <article key={f.id} id={PERMIS[SPEC(f.title)[0]] && 'permis-' + PERMIS[SPEC(f.title)[0]]}>{PERMIS[SPEC(f.title)[0]] && <img className="v-photo" data-slot={PERMIS[SPEC(f.title)[0]]} src={`/photos/${PERMIS[SPEC(f.title)[0]]}.jpg`} alt="" />}<h3 className="v-permis"><em>{SPEC(f.title)[0]}</em>{SPEC(f.title)[1]}</h3><p>{f.desc}</p><strong><Compte v={f.price || 'À confirmer'} /></strong><p>{f.duration}</p><a className="v-btn" href={msg('des informations sur : ' + f.title)}>Demander des renseignements</a></article>)}</div>
       <div className="v-grid">{c.tarifs.map(t => <article key={t.id}><h3>{t.title}</h3>{t.price && <strong><Compte v={t.price} /></strong>}<ul>{t.included?.map((i, k) => <li key={k}>{i}</li>)}{t.excluded?.map((i, k) => <li key={'n' + k}>Non inclus : {i}</li>)}</ul>{[t.fees, t.payment, t.conditions].filter(Boolean).map((i, k) => <p key={k}>{i}</p>)}</article>)}</div></section>,
     adaptation: <section className="v-sec" id="adaptation"><div className="v-bande"><img data-slot={slot('commandes-adaptees', o.image)} src={o.image || '/photos/commandes-adaptees.jpg'} alt="Commandes de conduite adaptées" /><div><h2>{o.titre || 'Adaptation automobile'}</h2><p>{o.texte || 'Conduire en autonomie, avec des commandes pensées pour vous.'}</p>
       <a className="v-btn" href={msg('je souhaite parler d’une adaptation de véhicule.')}>Demander une étude</a></div></div>
@@ -73,7 +76,8 @@ export default function Home({ c, x, photos, base, seul, o = {}, corps, pages = 
     </section>,
     services: <section className="v-sec"><Titre t={o.titre || 'Nos autres services'} />
       <div className="v-rows">{c.services.filter(s => s.title && s.id !== 's2').map(s => { const [id, img] = svc[s.id] ?? [s.id, '']; return <article key={s.id} id={id} className="v-panel">{img ? <img data-slot={img} src={`/photos/${img}.jpg`} alt="" /> : <span />}<h3>{s.title}</h3><p>{s.desc}</p><a className="v-btn line" href={msg('des informations sur : ' + s.title)}>En savoir plus</a></article> })}
-        {P.title && <article id="perfectionnement" className="v-panel"><img data-slot="perfectionnement" src="/photos/voiture.jpg" alt="" /><h3>{P.title}</h3><div><p>{P.text}</p><button className="v-btn" aria-haspopup="dialog" onClick={() => setPerf(true)}>Voir les modalités</button></div><a className="v-btn line" href={msg('des informations sur le perfectionnement.')}>En savoir plus</a></article>}</div></section>,
+        {P.title && <article id="perfectionnement" className="v-panel"><img data-slot="perfectionnement" src="/photos/voiture.jpg" alt="" /><h3>{P.title}</h3><div><p>{P.text}</p><button className="v-btn" aria-haspopup="dialog" onClick={() => setPerf(true)}>Voir les modalités</button></div><a className="v-btn line" href={msg('des informations sur le perfectionnement.')}>En savoir plus</a></article>}
+        {simu?.actif && <article id="conception-simulateurs" className="v-panel v-simu">{simu.photo ? <img src={simu.photo} alt={simu.alt} /> : <i aria-hidden="true" />}<h3>{simu.titre}</h3><p>{simu.court}</p><div><a className="v-btn" href={lienSur(simu.lien1)}>{simu.bouton1}</a> <a className="v-btn line" href={lienSur(simu.lien2)}>{simu.bouton2}</a></div></article>}</div></section>,
     etapes: <section className="v-sec v-warm"><Titre t={o.titre || 'De l’inscription au permis'} /><img className="v-large" data-slot="inscription" alt="" hidden /><ol className="v-rows">{c.steps.map((s, i) => <li key={i} className="v-panel v-etape"><b>{i + 1}</b><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>
       {c.documents.length > 0 && <div className="v-acc v-docs" id="documents"><h3>Indications sur les pièces à fournir</h3>{c.documents.map(d => <details key={d.id} className="v-panel"><summary>{d.name}</summary><dl>{[['À quoi elle sert', d.purpose], ['Où l’obtenir', d.where], ['Comment', d.how], ['Conditions', d.conditions], ['À savoir', d.info]].filter(x => x[1]).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></details>)}</div>}</section>,
     avis: <>{avis.length > 0 && <section className="v-sec" id="avis"><Titre t={o.titre || 'Ils prennent la route'} />
@@ -85,12 +89,25 @@ export default function Home({ c, x, photos, base, seul, o = {}, corps, pages = 
     faq: <section className="v-sec v-color" id="faq"><Titre t={o.titre || 'Questions fréquentes'} /><Faq liste={x.faq} /></section>,
     contact: <section className="v-sec v-center" id="contact"><Titre t={o.titre || cta.titre} s={o.texte || cta.texte} /><a className="v-btn" href={msg('je souhaite prendre rendez-vous.')}>Contacter AUTO’NOMIE</a> {tel && <a className="v-btn line" href={'tel:+' + tel}>Appeler</a>}<p>{c.appointment.text}</p><img className="v-large" data-slot="contact" alt="" hidden />
       {ag && <MiniMap dark={false} height={360} label="Carte de l’agence" markers={[{ id: 'a', lat: ag.lat, lng: ag.lng, label: c.agency.name, sub: c.agency.address, kind: 'agency' }]} selected="a" />}
-      {lieux.length > 0 && <ul>{lieux.map(p => <li key={p.id}><a href={`https://www.google.com/maps/search/?api=1&query=${coord(p.lat, p.lng)!.lat},${coord(p.lat, p.lng)!.lng}`}>{p.name}</a> {p.address}</li>)}</ul>}</section>,
+      {lieux.length > 0 && <ul>{lieux.map(p => <li key={p.id}><a href={`https://www.google.com/maps/search/?api=1&query=${coord(p.lat, p.lng)!.lat},${coord(p.lat, p.lng)!.lng}`}>{p.name}</a> {p.address}<NavLinks {...coord(p.lat, p.lng)!} /></li>)}</ul>}</section>,
+  }
+  const sous: Record<string, [string, string, string?][]> = {
+    tarifs: [...c.formations.map(f => { const [p, d] = SPEC(f.title); return [PERMIS[p] ? `${p} : ${{ moto: 'moto', voiture: 'voiture', camion: 'poids lourd' }[PERMIS[p]]}` : d || p, PERMIS[p] ? '#permis-' + PERMIS[p] : '#tarifs'] as [string, string] }), ...(P.title ? [['Cours de perfectionnement', '#perfectionnement'] as [string, string]] : [])],
+    '/adaptation': [['Solutions d’adaptation', '/adaptation#solutions'], ['Commandes adaptées', '#adaptation'], ['Accompagnement personnalisé', '/adaptation#demande']],
+    avis: avis.length ? [['Avis et retours des élèves', '#avis']] : [],
+    faq: [...new Set(x.faq.map(f => f.cat || 'Informations pratiques'))].map(k => [k, '#faq', k] as [string, string, string]),
+    contact: [['Nous contacter', '#contact'], ['WhatsApp', msg('j’ai une question.')], ...(tel ? [['Téléphone', 'tel:+' + tel] as [string, string]] : []), ['Demande de renseignements', msg('je souhaite des renseignements.')]],
+    '/vehicule': [['Découvrir le véhicule en 3D', '/vehicule']],
   }
   if (seul) return <div className="v1">{S[seul]}</div>
   return (<div className="v1" id="accueil">
     <nav className="v-nav"><a className="v-logo" href="#accueil"><Volant size={34} />AUTO’NOMIE</a>
-      <div className={menu ? 'v-links open' : 'v-links'} onClick={() => setMenu(false)}>{NAV.map(([l, h]) => <a key={h} href={h.startsWith('/') ? h : '#' + h}>{l}</a>)}<a href="/vehicule">Véhicule</a>{pages.map(p => <a key={p.slug} href={'/p/' + p.slug}>{p.title}</a>)}</div>
+      <div className={menu ? 'v-links open' : 'v-links'} onClick={e => { const l = (e.target as HTMLElement).closest('a'); if (l) { l.blur(); setMenu(false); setPanneau('') } }} onKeyDown={e => { if (e.key === 'Escape') { setPanneau(''); (document.activeElement as HTMLElement)?.blur() } }}>
+        {[...NAV, ['Véhicule', '/vehicule']].map(([l, h]) => <div key={h} className={'v-item' + (panneau === h ? ' on' : '')} onPointerLeave={e => e.pointerType === 'mouse' && setPanneau('')}>
+          <a href={h.startsWith('/') ? h : '#' + h}>{l}</a>
+          {sous[h]?.length > 0 && <><button className="v-chev" aria-expanded={panneau === h} aria-label={`Rubriques : ${l}`} onClick={() => setPanneau(panneau === h ? '' : h)}>▾</button>
+            <div className="v-sous">{sous[h].map(([t, href, cat]) => <a key={t} href={href} onClick={() => cat && dispatchEvent(new CustomEvent('faq-cat', { detail: cat }))}>{t}</a>)}</div></>}</div>)}
+        {pages.map(p => <a key={p.slug} href={'/p/' + p.slug}>{p.title}</a>)}</div>
       <a className="v-btn glass" href="/login">Espace élève</a><button className="v-btn glass v-menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menu</button></nav>
     {corps ?? Object.entries(S).map(([k, v]) => <Fragment key={k}>{v}</Fragment>)}
     <footer className="v-foot">

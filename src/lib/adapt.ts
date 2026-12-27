@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 export type Item = { id: string; type: string; slug: string; data: any; position: number; published: boolean }
-type Champ = [string, string, ('text' | 'area' | 'image' | 'images' | 'cat' | 'case' | 'video')?]
+type Champ = [string, string, ('text' | 'area' | 'image' | 'images' | 'cat' | 'case' | 'video' | 'choix')?, [string, string][]?]
 const base: Champ[] = [['titre', 'Titre']]
 const media: Champ[] = [['image', 'Image principale', 'image'], ['galerie', 'Galerie', 'images'], ['video', 'Vidéo : lien https (facultatif)', 'video']]
 export const TYPES: Record<string, { label: string; champs: Champ[] }> = {
@@ -9,7 +9,7 @@ export const TYPES: Record<string, { label: string; champs: Champ[] }> = {
   realisation: { label: 'Réalisations', champs: [...base, ['categorie', 'Catégorie', 'cat'], ['resume', 'Description et solutions installées', 'area'], ['avant', 'Photo avant', 'image'], ['apres', 'Photo après', 'image'], ...media] },
   etape: { label: 'Étapes du parcours', champs: [...base, ['detail', 'Explication', 'area']] },
   faq: { label: 'Questions fréquentes', champs: [['titre', 'Question'], ['theme', 'Thème'], ['detail', 'Réponse', 'area']] },
-  module: { label: 'Modules libres', champs: [...base, ['detail', 'Texte', 'area'], ...media, ['bouton', 'Texte du bouton'], ['lien', 'Lien du bouton']] },
+  module: { label: 'Modules libres', champs: [...base, ['presentation', 'Présentation', 'choix', [['', 'Texte puis photos'], ['photo-gauche', 'Photo à gauche, texte à droite'], ['photo-droite', 'Texte à gauche, photo à droite'], ['cartes', 'Cartes : une par ligne du texte'], ['bandeau', 'Bandeau d’appel coloré']]], ['detail', 'Texte', 'area'], ...media, ['bouton', 'Texte du bouton'], ['lien', 'Lien du bouton']] },
 }
 export const SECTIONS: [string, string][] = [['hero', 'Bannière'], ['solutions', 'Solutions'], ['equipements', 'Équipements'], ['parcours', 'Parcours'], ['realisations', 'Réalisations'], ['atelier', 'Atelier et savoir-faire'], ['faq', 'Questions fréquentes'], ['demande', 'Demande d’accompagnement']]
 export const DEF = {
