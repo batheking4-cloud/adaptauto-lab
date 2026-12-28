@@ -79,3 +79,37 @@ Ne pas modifier les photos publiques sans mon accord. Ne publier ni réalisation
 - Corrigé : le bouton « Installer » de l’accueil mobile n’affichait rien. Logo sombre sur mobile ; plus d’invitation après installation.
 - Testé en téléphone simulé (390 px) et ordinateur avec une fausse base : accueil public seulement. Espace élève non vu à l’écran.
 - Non fait : points 7 (Constructeur) et 8 (présentation d’adaptation).
+
+## V24 (28 décembre 2026)
+- Espace élève vu à l’écran en téléphone simulé (390 px, fausse base) : accueil, cours, s’entraîner, examen blanc (consignes), résultats, profil, erreurs, parcours. Aucun débordement horizontal.
+- Corrigé : boutons restés gris (ex. « Retour » de Mes erreurs).
+- Pas encore vus : leçon ouverte, questionnaire en cours, résultats avec des notes (données fictives vides).
+
+## V25 (28 décembre 2026)
+- Connexion sur téléphone d’après la nouvelle image (noir et orange) : onglets Élève / Administration, « Retenir mon e-mail », contacts WhatsApp / appel / site. Pas de Google, Facebook, Apple ni inscription libre (inscription à l’agence).
+- Corrigé : un administrateur sur une page élève au téléphone avait les onglets élève à la place de son menu ; invitation d’installation déplacée en haut sur la connexion.
+
+## V26 (28 décembre 2026)
+- Questionnaire vu à l’écran (téléphone simulé, fausse base) : départ, question, correction, résultats avec une note.
+- Corrigé sur mobile : ancien décor rose/rouge, bouton pause, bonne réponse illisible dans la correction.
+- Ajouté : message « Pas de connexion Internet » (téléphone seulement).
+- Pas encore vus : leçon ouverte, question avec image ou audio, bilan de fin. À voir : en cas de coupure, le questionnaire affiche un message technique en anglais.
+
+## V27 (28 décembre 2026)
+- Ancien thème clair / en relief neutralisé dans tout l’espace élève au téléphone (variables forcées, ombres retirées), page « introuvable » comprise.
+- Contrôlé en thème clair : accueil, cours, leçon, s’entraîner, quiz, examen (consignes), résultats, erreurs, parcours (liste), profil. Questionnaire vu en V26.
+- Non contrôlés : détail d’un parcours et ses étapes, épreuve d’examen en cours, bilan de fin, vraie base.
+
+## V28 (28 décembre 2026)
+- « Cours » : chapitres illustrés à faire glisser. Fondu entre les écrans. Véhicule, adaptation, simulateurs : noir et orange avec barre du bas. Tablettes tactiles jusqu’à 1366 px : application mobile.
+- Un iPad avec clavier à pavé tactile peut encore être vu comme un ordinateur.
+
+## V29 (28 décembre 2026)
+- Mobile : cours, leçon, s’entraîner, quiz, examen, résultats, erreurs, parcours en thème crème et cartes colorées (images Base1 / Base 2), décors auto-école animés, confettis et secousse selon la réponse. Accueil, profil et connexion restent noir et orange. `components/mobile/quiz.css`, `QuizSkin.tsx`.
+- Message réseau en français ; bulle d’AutoBot masquée sur les pages mobiles publiques et la connexion. Aucune donnée ni règle de notation modifiée.
+- Non contrôlés : épreuve d’examen chronométrée avec questions, images et audio, détail d’un parcours, vrais téléphones, vraie base.
+
+## V30 (28 décembre 2026)
+- Contrôlés (téléphone simulé, fausse base) : choix de diapositive, examen chronométré avec images, parcours et détail.
+- Ajouté : toucher une image du questionnaire pour l’agrandir (deux niveaux). Images hautes réduites pour tenir à l’écran.
+- À vérifier : `public/cours/p19_1.jpg` porte la marque Ornikar (droits à confirmer). Audio et vrais téléphones non testés.

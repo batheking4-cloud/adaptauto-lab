@@ -1,0 +1,55 @@
+.m-qhero{display:none}
+@media (max-width:1366px) and (hover:none) and (pointer:coarse){
+html body:has(.m-app):has(.m-quiz),html body:has(.m-app):has(.m-quiz) :is([data-mode],.shell,.gscene,main){--bg:#efeae2;--surf:#fff;--card:#fff;--text:#111;--muted:#62605c;--line:#e2dcd1;--accent:#6c4fd0;--t-bg:#efeae2;--t-card:#fff;--t-text:#111;--t-btn:#111;--t-on:#fff;color-scheme:light}
+html body:has(.m-app):has(.m-quiz),html body:has(.m-app):has(.m-quiz) main,html body:has(.m-app):has(.m-quiz) :is(.shell:not(.admin),.shell-main),html body:has(.m-app):has(.m-quiz) .gscene{background:#efeae2!important;color:#111!important}
+html body:has(.m-app):has(.m-quiz) :is(h1,h2,h3){font-family:Anton,Impact,sans-serif!important;font-weight:400!important;color:#111!important;letter-spacing:.01em}
+html body:has(.m-app):has(.m-quiz) :is(.glass,.slidecard){background:#fff!important;border:0!important;color:#111!important;transition:transform .15s}
+html body:has(.m-app):has(.m-quiz) :is(.glass,.slidecard):active{transform:scale(.97)}
+html body:has(.m-app):has(.m-quiz) :is(.muted){color:#62605c!important}
+html body:has(.m-app):has(.m-quiz) :is(input,select,textarea){background:#fff!important;color:#111!important;border:1px solid #d8d1c4!important}
+html body:has(.m-app):has(.m-quiz) :is(.btn,.gprimary){background:#111!important;color:#fff!important;border-radius:99px!important;box-shadow:none!important}
+html body:has(.m-app):has(.m-quiz) .btn-ghost{background:#fff!important;color:#111!important}
+html body:has(.m-app):has(.m-quiz) :is(a.back,a.link){color:#111!important}
+html body:has(.m-app):has(.m-quiz) .grid>button.glass:nth-of-type(4n+1){background:#7a5fd0!important;color:#fff!important}
+html body:has(.m-app):has(.m-quiz) .grid>button.glass:nth-of-type(4n+2){background:#ffc53d!important}
+html body:has(.m-app):has(.m-quiz) .grid>button.glass:nth-of-type(4n+3){background:#e8583d!important;color:#fff!important}
+html body:has(.m-app):has(.m-quiz) .grid>button.glass:nth-of-type(4n){background:#3f7d5c!important;color:#fff!important}
+html body:has(.m-app):has(.m-quiz) .grid>button.glass:is(:nth-of-type(4n+1),:nth-of-type(4n+3),:nth-of-type(4n)) *{color:#fff!important}
+html body:has(.m-app):has(.m-quiz) .grid>button.glass.on{outline:3px solid #111;outline-offset:2px}
+html body:has(.m-app):has(.m-quiz) .m-cover{color:#fff;border:0}html body:has(.m-app):has(.m-quiz) .m-cover:nth-child(4n+1){background:#7a5fd0}html body:has(.m-app):has(.m-quiz) .m-cover:nth-child(4n+2){background:#e8583d}html body:has(.m-app):has(.m-quiz) .m-cover:nth-child(4n+3){background:#3f7d5c}html body:has(.m-app):has(.m-quiz) .m-cover:nth-child(4n){background:#111}html body:has(.m-app):has(.m-quiz) .m-cover small{color:#fff}
+html body:has(.m-app):has(.m-quiz) .m-slides{padding:0 16px}
+html body:has(.m-app):has(.m-quiz) .mnav{background:#fff;border-color:#e2dcd1}html body:has(.m-app):has(.m-quiz) .mnav a{color:#555}html body:has(.m-app):has(.m-quiz) .mnav a.on{background:#111;color:#fff;box-shadow:none}
+html body:has(.m-app):has(.m-quiz) .m-qhero{display:block;padding:16px 16px 0;color:#111}.m-qhero h2{font-size:30px;margin-bottom:10px}
+.m-qhero div{position:relative;overflow:hidden;min-height:150px;border-radius:28px;padding:18px;background:#7a5fd0;color:#fff}
+.m-qhero p{display:grid;gap:6px;justify-items:start;max-width:60%;font-size:13px}.m-qhero b{font-size:18px}
+.m-qhero a{background:#111;color:#fff;border-radius:99px;padding:11px 18px;margin-top:6px}
+.m-feu{position:absolute;right:78px;top:22px;display:grid;gap:6px;padding:8px;border-radius:18px;background:#111}
+.m-feu i{width:20px;height:20px;border-radius:50%;background:#e8483d;opacity:.25;animation:m-feu 3s infinite}.m-feu i:nth-child(2){background:#ffc53d;animation-delay:1s}.m-feu i:nth-child(3){background:#35c46a;animation-delay:2s}
+.m-panneau{position:absolute;right:18px;top:18px;font-size:40px;animation:m-saut 2.4s ease-in-out infinite}.m-auto{position:absolute;right:20px;bottom:10px;font-size:52px;animation:m-saut 1.6s ease-in-out infinite}
+html body:has(.m-app):has(.m-quiz) .gscene :is(.gfloat,.gcar,.groad,.gsign){display:block!important}
+html body:has(.m-app):has(.m-quiz) .gscene .gfloat{opacity:.55}
+html body:has(.m-app):has(.m-quiz) .gscene .gtop .gpill,html body:has(.m-app):has(.m-quiz) .gscene .gwrap .gpill{background:#fff!important;color:#111!important;border:0!important}
+html body:has(.m-app):has(.m-quiz) .gscene .gwrap .gtitle{background:#111!important;color:#fff!important;border:0!important;font-family:Anton,Impact,sans-serif}
+html body:has(.m-app):has(.m-quiz) .gscene .gwrap .gcard{background:#7a5fd0!important;border:0!important;color:#fff!important;padding-bottom:110px!important}
+html body:has(.m-app):has(.m-quiz) .gscene .gwrap :is(.gq,.gcount,.gtxt){color:#fff!important}html body:has(.m-app):has(.m-quiz) .gscene .gwrap h2.gq{color:#fff!important}
+html body:has(.m-app):has(.m-quiz) .gscene .gwrap .ghead{color:#fff!important}
+html body:has(.m-app):has(.m-quiz) .gscene .gwrap .gbar{background:#ffffff40!important}html body:has(.m-app):has(.m-quiz) .gscene .gwrap .gbar>*{background:#ffc53d!important}
+html body:has(.m-app):has(.m-quiz) .gscene .gwrap .gbtn{background:#fff!important;color:#111!important;border:3px solid #fff!important}
+html body:has(.m-app):has(.m-quiz) .gscene .gwrap .gbtn.sel{background:#ffc53d!important;border-color:#111!important;box-shadow:none!important}
+html body:has(.m-app):has(.m-quiz) .gscene .gwrap .gbtn.ok{background:#35c46a!important;border-color:#fff!important;animation:m-pop .5s}
+html body:has(.m-app):has(.m-quiz) .gscene .gwrap .gbtn.ko{background:#ff8a80!important;border-color:#fff!important;animation:m-non .45s}
+html body:has(.m-app):has(.m-quiz) .gscene .gwrap .gfb{background:#fff!important;border:0}html body:has(.m-app):has(.m-quiz) .gscene .gwrap .gfb :not(.gchip,button){color:#111!important}
+html body:has(.m-app):has(.m-quiz) .gscene .gwrap .gprimary{background:#111!important;color:#fff!important}
+html body:has(.m-app):has(.m-quiz) .gscene:has(.gbtn.ok):not(:has(.gbtn.ko))::after{content:"🎉 ⭐ 🚗 🏁 ⭐ 🎉";position:fixed;left:0;right:0;top:0;text-align:center;font-size:30px;pointer-events:none;z-index:20;animation:m-pluie 1.4s ease-in forwards}
+html body:has(.m-app):has(.m-quiz) .gscene .gwrap{background:transparent!important}
+html body .gscene .gwrap img{max-height:36vh;object-fit:contain;cursor:zoom-in}
+.m-zoom{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:#000;padding:calc(10px + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom)}
+.m-zoom button{align-self:flex-end;margin:0 12px 10px;min-height:44px;padding:0 18px;border-radius:99px;background:#fff;color:#111;font-weight:700}
+.m-zoom div{flex:1;overflow:auto;display:grid;align-items:center}.m-zoom img{width:100%}.m-zoom img.big{width:240%;max-width:none}
+}
+@keyframes m-feu{0%,32%{opacity:1}34%,100%{opacity:.25}}
+@keyframes m-saut{50%{transform:translateY(-8px) rotate(4deg)}}
+@keyframes m-pop{40%{transform:scale(1.07)}}
+@keyframes m-non{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes m-pluie{to{transform:translateY(70vh) rotate(8deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.m-qhero *,.gscene,.gscene *,.gscene::after{animation:none!important}}

@@ -17,6 +17,8 @@ export default function AuthShell({ actif, titre, texte, children }: { actif: 'e
         <Link href="/connexion-admin" aria-current={actif === 'admin' ? 'page' : undefined}>Administration</Link>
       </nav>
       {children}
+      <div className="au-m au-contacts"><span>Ou contactez-nous</span><div>
+        <a href="https://wa.me/221772846335" aria-label="WhatsApp">💬</a><a href="tel:+221772846335" aria-label="Appeler">📞</a><Link href="/" aria-label="Retour au site">🌐</Link></div></div>
       <p className="au-aide">Assistance : <a href="tel:+221772846335">+221 77 284 63 35</a></p>
       <Link href="/" className="au-lien">Retour au site</Link>
     </div></section>

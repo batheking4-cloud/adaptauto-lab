@@ -2,6 +2,8 @@ import './globals.css'
 import './theme.css'
 import './skin.css'
 import '@/components/mobile/mobile.css'
+import PubNav from '@/components/mobile/PubNav'
+import '@/components/mobile/quiz.css'
 import Install from '@/components/mobile/Install'
 import { css, DEFAUT, type Theme } from '@/lib/theme'
 import type { Metadata, Viewport } from 'next'
@@ -32,5 +34,5 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     if (data) { mode = data.mode === 'light' ? 'light' : 'dark'; if (/^#[0-9a-fA-F]{6}$/.test(data.primary_color)) color = data.primary_color.toLowerCase() === '#1a8cff' ? '#00d46a' : data.primary_color; wa = data.whatsapp_number || '' }
   } catch {}
   const theme = await getTheme().catch(() => DEFAUT)
-  return <html lang="fr" data-mode={theme.mode}><body><style id="theme" dangerouslySetInnerHTML={{ __html: css(theme) }} /><Swap /><HomeLink /><ImgDiag />{children}{wa && <WaFab number={wa} />}<Install /><AutoBot /></body></html>
+  return <html lang="fr" data-mode={theme.mode}><body><style id="theme" dangerouslySetInnerHTML={{ __html: css(theme) }} /><Swap /><HomeLink /><ImgDiag />{children}{wa && <WaFab number={wa} />}<Install /><PubNav /><AutoBot /></body></html>
 }

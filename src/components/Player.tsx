@@ -11,6 +11,7 @@ export type Quiz = { id: string; kind: string; title: string; intro_text: string
 type Det = { question_id: string; text: string; selected: string[]; correct_ids: string[]; is_correct: boolean; explanation: string; options: Opt[]; image_path?: string | null }
 type Res = { score_pct: number; correct: number; wrong: number; total: number; passed: boolean | null; pass_score: number; details: Det[] }
 type Fb = { is_correct: boolean; correct_ids: string[]; explanation: string; correction_audio_path?: string | null }
+const reseau = (m: string) => /fetch|network|load failed/i.test(m) && matchMedia('(pointer: coarse)').matches ? 'Connexion perdue. Vérifie ton réseau puis réessaie.' : m
 const DECOR: [string, number, number][] = [['🚗', 6, 22], ['🚦', 90, 30], ['🛑', 12, 62], ['⚠️', 84, 70], ['🚸', 50, 12]]
 function Car({ mood }: { mood: string }) {
   return (<svg className={`gcar ${mood}`} viewBox="0 0 160 90" aria-hidden="true">
@@ -76,12 +77,12 @@ export default function Player({ quiz, practice = false, preview = false, back =
     if (done.current) return; done.current = true; setBusy(true); stopAudio(); if (exam && !preview) clockClear(window.localStorage, tkey)
     if (session) {
       const { data, error } = await sb.rpc('finish_practice', { p_session: session, p_answers: answers.current.map((a: any) => ({ question_id: a.question_id, selected: a.selected })) })
-      if (error) { setErr(error.message); done.current = false } else { setRes(data as Res); setPhase('end'); router.refresh() }
+      if (error) { setErr(reseau(error.message)); done.current = false } else { setRes(data as Res); setPhase('end'); router.refresh() }
       return setBusy(false)
     }
     if (practice) { const c = answers.current.filter((a: any) => a.ok).length, n = quiz.questions.length; setRes({ score_pct: Math.round(100 * c / Math.max(1, n)), correct: c, wrong: n - c, total: n, passed: null, pass_score: 0, details: [] }); setPhase('end'); return setBusy(false) }
     const { data, error } = await sb.rpc('submit_attempt', { p_quiz: quiz.id, p_answers: answers.current, p_preview: preview })
-    if (error) { setErr(error.message); done.current = false } else { setRes(data as Res); setPhase('end'); router.refresh(); if (quiz.slide_no) document.cookie = 'ecrit_ok=; path=/; max-age=0' }
+    if (error) { setErr(reseau(error.message)); done.current = false } else { setRes(data as Res); setPhase('end'); router.refresh(); if (quiz.slide_no) document.cookie = 'ecrit_ok=; path=/; max-age=0' }
     setBusy(false)
   }
   const tkey = `adaptauto_exam_t0_${quiz.id}`, totalMs = (quiz.duration_min ?? 0) * 60000, t0 = useRef(0)
@@ -93,7 +94,7 @@ export default function Player({ quiz, practice = false, preview = false, back =
   async function validate() {
     if (lockRef.current) return
     setBusy(true); setErr(''); const { data, error } = await sb.rpc('check_answer', { p_question: q.id, p_selected: sel, p_record: practice && !session }); setBusy(false)
-    if (error) return setErr(error.message)
+    if (error) return setErr(reseau(error.message))
     setFb(data); setMood(data.is_correct ? 'happy' : 'sad')
     answers.current = [...answers.current.filter(x => x.question_id !== q.id), { question_id: q.id, selected: sel, ok: data.is_correct }]
   }

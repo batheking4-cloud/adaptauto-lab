@@ -39,7 +39,7 @@ export default async function Eleve() {
       <div className="glass p-5 grid gap-2"><b>Cours suivis : {coursePct} %</b><div className="m-bar"><i style={{ width: `${coursePct}%` }} /></div></div>
       {cont}{recent}<StudentDocs userId={user.id} />
     </div>
-    <div className="hidden lg:block">
+    <div className="m-old hidden lg:block">
       <section className={`hero${url ? '' : ' nophoto'}`}>
         <div className="hero-ph" style={url ? { backgroundImage: `url(${url})` } : undefined} aria-hidden="true">{!url && <span className="hero-sil"><Avatar size={200} /></span>}</div>
         <div className="hero-in"><h1>Bonjour {first} 👋</h1><p className="hero-sub">Prêt à t’entraîner ?</p>

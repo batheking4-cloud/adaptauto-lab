@@ -14,6 +14,8 @@ export default function Login() {
   const router = useRouter(); const sb = createClient()
   const [mode, setMode] = useState<Mode>('login'); const [name, setName] = useState(''); const [phone, setPhone] = useState(''); const [email, setEmail] = useState(''); const [pw, setPw] = useState('')
   const [note, setNote] = useState<{ t: 'ok' | 'err'; m: string } | null>(null); const [busy, setBusy] = useState(false)
+  const [keep, setKeep] = useState(false)
+  useEffect(() => { try { const m = localStorage.getItem('au-email'); if (m) { setEmail(m); setKeep(true) } } catch {} }, [])
   const explain = (e: any): string => {
     const m = String(e?.message ?? ''), st = Number(e?.status ?? 0)
     if ((typeof navigator !== 'undefined' && !navigator.onLine) || /failed to fetch|networkerror|load failed|network request/i.test(m) || (e?.name === 'AuthRetryableFetchError' && !st)) return 'Problème de connexion Internet : vérifiez votre réseau puis réessayez.'
@@ -33,6 +35,7 @@ export default function Login() {
       if (res.error || !res.data?.session) { fail(explain(res.error ?? { message: 'Aucune session reçue.' })); return setBusy(false) }
       const prof = await sb.from('profiles').select('role').eq('id', res.data.user.id).single()
       if (prof.error || !prof.data) { await sb.auth.signOut(); fail('votre profil n’a pas pu être chargé (serveur indisponible ou compte incomplet).'); return setBusy(false) }
+      try { keep ? localStorage.setItem('au-email', email) : localStorage.removeItem('au-email') } catch {}
       setNote({ t: 'ok', m: 'Connexion réussie. Bienvenue !' }); setTimeout(() => { router.replace('/espace'); router.refresh() }, 900); return
     }
     if (mode === 'signup') {
@@ -56,6 +59,7 @@ export default function Login() {
         <Champ label="Adresse e-mail" icone="mail" type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" />
         {mode !== 'forgot' && <Champ label="Mot de passe" icone="cle" type="password" value={pw} onChange={e => setPw(e.target.value)} required autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
           aide={mode === 'login' ? <button type="button" className="au-lien" onClick={() => { setMode('forgot'); setNote(null) }}>Mot de passe oublié ?</button> : undefined} />}
+        {mode === 'login' && <label className="au-m au-garde"><input type="checkbox" checked={keep} onChange={e => setKeep(e.target.checked)} />Retenir mon e-mail</label>}
         <Toast note={note} onClose={() => setNote(null)} />
         <button className="au-go" disabled={busy}>{busy ? 'Un instant…' : mode === 'login' ? 'Se connecter à mon espace' : mode === 'signup' ? 'Créer mon compte' : 'Envoyer le lien'}</button>
         {mode !== 'login' && <button type="button" className="au-lien" onClick={() => { setMode('login'); setNote(null) }}>Retour à la connexion</button>}
