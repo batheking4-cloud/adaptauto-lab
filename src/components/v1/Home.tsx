@@ -6,6 +6,8 @@ import type { Row } from '@/lib/v1'
 import { lienSur } from '@/lib/adapt'
 import MiniMap from '../site/MiniMap'
 import NavLinks from '../NavLinks'
+import Zoom from './Zoom'
+import Partenaires from './Partenaires'
 import type { Simu } from '@/lib/simu'
 import { texteDe, type Libelles } from '@/lib/libelles'
 
@@ -53,6 +55,7 @@ const NAV = [['Formations', 'tarifs'], ['Adaptation', '/adaptation'], ['Simulate
 export type HomeData = { c: SiteContent; x: Record<string, Row[]>; photos: Photo[]; base: string; simu?: Simu; lib?: Libelles }
 export default function Home({ c, x, photos, base, simu, lib, seul, o = {}, corps, pages = [] }: HomeData & { seul?: string; o?: any; corps?: React.ReactNode; pages?: { slug: string; title: string }[] }) {
   const [legal, setLegal] = useState(''), [perf, setPerf] = useState(false), [menu, setMenu] = useState(false), [panneau, setPanneau] = useState(''), piste = useRef<HTMLDivElement>(null), [ecrans, setEcrans] = useState<number[]>([])
+  const zone = useRef<HTMLDivElement>(null)
   const wa = intl(c.contact.whatsapp), tel = intl(c.contact.phone), P = c.perfectionnement
   const T = (k: string) => texteDe(lib, k)
   const msg = (t: string) => wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Bonjour AUTO’NOMIE, ' + t)}` : '#contact'
@@ -85,7 +88,7 @@ export default function Home({ c, x, photos, base, simu, lib, seul, o = {}, corp
     avis: <>{avis.length > 0 && <section className="v-sec" id="avis"><Titre t={o.titre || T('t_avis')} />
       <div className="v-car" ref={piste}>{avis.map((t, i) => <figure key={i}><small>{t.exemple ? 'Exemple de démonstration' : t.date}</small><blockquote>{t.texte}</blockquote>{!t.exemple && Number(t.note) > 0 && <p>Note : {t.note} / 5</p>}<figcaption>{t.photo && t.accord ? <img src={t.photo} alt="" /> : <i className="v-ini" aria-hidden="true">{String(t.prenom ?? '?').slice(0, 1)}</i>}<b>{t.prenom}</b><span>{t.formation}</span></figcaption></figure>)}</div>
       <p className="v-center v-fleches"><button aria-label="Témoignage précédent" onClick={() => glisse(-1)}><span>←</span></button><button aria-label="Témoignage suivant" onClick={() => glisse(1)}><span>→</span></button></p></section>}</>,
-    partenaires: <>{parts.length > 0 && <section className="v-sec"><Titre t={o.titre || T('t_partenaires')} /><div className="v-grid">{parts.map((p, i) => <article key={i}>{p.logo && <img className="v-part" src={p.logo} alt="" />}<small>{p.type}</small><h3>{p.nom}</h3><p>{p.description}</p>{/^https?:\/\//.test(p.lien) && <a href={p.lien} target="_blank" rel="noopener noreferrer">Visiter le site</a>}</article>)}</div></section>}</>,
+    partenaires: <>{parts.length > 0 && <section className="v-sec"><Titre t={o.titre || T('t_partenaires')} /><Partenaires liste={parts} /></section>}</>,
     espace: <>{<section className="v-shots">{[1, 2, 3, 4].map(n => <img key={n} src={`${base}/slots/ecran-${n}`} alt="Espace élève" hidden={!ecrans.includes(n)} ref={el => { if (el?.complete && el.naturalWidth && !ecrans.includes(n)) setEcrans(a => a.includes(n) ? a : [...a, n]) }} onLoad={() => setEcrans(a => a.includes(n) ? a : [...a, n])} />)}</section>}</>,
     galerie: <>{photos.length > 0 && <section className="v-sec"><Titre t={o.titre || T('t_galerie')} /><div className="v-grid">{photos.map(p => <figure key={p.id}><img src={`${base}/${p.path}`} alt={p.caption || 'Auto-école'} />{p.caption}</figure>)}</div></section>}</>,
     faq: <section className="v-sec v-color" id="faq"><Titre t={o.titre || T('t_faq')} /><Faq liste={x.faq} /></section>,
@@ -103,7 +106,7 @@ export default function Home({ c, x, photos, base, simu, lib, seul, o = {}, corp
     '/simulateurs': [['Conception de simulateurs', '/simulateurs'], ['Demander un devis', '/simulateurs#devis']],
   }
   if (seul) return <div className="v1">{S[seul]}</div>
-  return (<div className="v1" id="accueil">
+  return (<div className="v1" id="accueil" ref={zone}>
     <nav className="v-nav"><a className="v-logo" href="#accueil"><Volant size={34} />AUTO’NOMIE</a>
       <div className={menu ? 'v-links open' : 'v-links'} onClick={e => { const l = (e.target as HTMLElement).closest('a'); if (l) { l.blur(); setMenu(false); setPanneau('') } }} onKeyDown={e => { if (e.key === 'Escape') { setPanneau(''); (document.activeElement as HTMLElement)?.blur() } }}>
         {[...NAV, ['Véhicule', '/vehicule']].filter(n => n[1] !== '/simulateurs' || simu?.actif !== false).map(([l, h]) => <div key={h} className={'v-item' + (panneau === h ? ' on' : '')} onPointerLeave={e => e.pointerType === 'mouse' && setPanneau('')}>
@@ -121,6 +124,7 @@ export default function Home({ c, x, photos, base, simu, lib, seul, o = {}, corp
       <div className="v-bas"><span>{T('mention')}</span><span>© {new Date().getFullYear()} AUTO’NOMIE</span>{[['mentions', 'Mentions légales'], ['confidentialite', 'Politique de confidentialité'], ['conditions', 'Conditions d’utilisation']].map(([k, l]) => <button key={k} onClick={() => setLegal(k)}>{l}</button>)}</div>
     </footer>
     <Haut />
+    <Zoom zone={zone} />
     {perf && <dialog className="v-panel v-perf" aria-label={P.title} ref={d => { if (d && !d.open) d.showModal() }} onClose={() => setPerf(false)} onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close() }}><div>
       <form method="dialog"><button className="v-btn line">Fermer</button></form><h2>{P.title}</h2>{P.price && <strong>{P.price}</strong>}
       <div className="v-perf-blocs">{([['Modalités', P.modalities], ['Conditions', P.conditions], ['À savoir', [P.info]]] as [string, string[]][]).filter(([, l]) => l.some(Boolean)).map(([t, l]) => <section key={t}><h3>{t}</h3><ul>{l.filter(Boolean).map((v, i) => <li key={i}>{v}</li>)}</ul></section>)}</div>

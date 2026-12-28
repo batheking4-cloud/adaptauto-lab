@@ -1,3 +1,4 @@
+import Landing from '@/components/mobile/Landing'
 import type { Metadata } from 'next'
 import { createClient } from '@supabase/supabase-js'
 import AccueilCms from '@/lib/cms/AccueilCms'
@@ -17,5 +18,5 @@ async function cms() {
 }
 export default async function Page() {
   const [{ content, photos }, x, simu, lib] = await Promise.all([getSite(), getV1(), lireSimu(), lireLibelles()])
-  return <AccueilCms {...await cms()} simu={simu} lib={lib} c={content} x={x} photos={photos} base={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media`} />
+  return <><Landing /><AccueilCms {...await cms()} simu={simu} lib={lib} c={content} x={x} photos={photos} base={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media`} /></>
 }

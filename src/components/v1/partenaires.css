@@ -1,0 +1,20 @@
+/* « Ils nous accompagnent » : logos sans fond, fondus dans la carte */
+.pa{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;max-width:1180px;margin:0 auto 20px}
+.pa article{--x:50%;--y:0%;position:relative;isolation:isolate;overflow:hidden;flex:1 1 280px;max-width:380px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 26px;border-radius:30px;background:#fff;color:var(--i);border:1px solid color-mix(in srgb,currentColor 12%,transparent);transition:translate .35s,box-shadow .35s}
+.pa article::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(260px circle at var(--x) var(--y),color-mix(in srgb,#f26a12 22%,transparent),transparent 70%),linear-gradient(165deg,color-mix(in srgb,#0e8a5f 13%,transparent),transparent 55%);pointer-events:none}
+@media(hover:hover){.pa article:hover{translate:0 -8px;box-shadow:0 28px 50px -30px #000a}.pa article:hover .pa-visuel img{scale:1.08;rotate:-2deg}.pa article:hover .pa-ombre{rotate:-4deg;scale:1.12;opacity:.11}}
+.pa-ombre{position:absolute;z-index:-1;right:-14%;bottom:-8%;width:66%;height:52%;object-fit:contain;opacity:.06;rotate:-12deg;filter:grayscale(1);transition:.5s;pointer-events:none}
+.pa-visuel{display:grid;place-items:center;width:100%;height:132px;margin-bottom:18px}
+.pa-visuel img{display:block;max-width:100%;max-height:132px;width:auto;height:auto;object-fit:contain;transition:scale .4s,rotate .4s;filter:drop-shadow(0 12px 14px #0003)}
+.pa .logo img{width:100%;height:100%}
+.pa.nuit .sombre img{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 10px #ffffff73)}
+.pa.nuit .pa-ombre{filter:grayscale(1) brightness(3)}
+/* Photo : elle occupe le haut de la carte et se fond dedans */
+.pa .photo{width:calc(100% + 52px);height:190px;margin:-30px -26px 8px;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.pa .photo img{width:100%;height:100%;max-height:none;object-fit:cover;filter:none}
+.pa .photo img:hover{rotate:0deg}
+.pa-initiale{width:104px;height:104px;margin:14px 0 32px;border-radius:32px;rotate:-6deg;background:linear-gradient(135deg,#0e8a5f,#f26a12);color:#fff;font:600 3rem Newsreader,Georgia,serif}
+.pa small{padding:3px 12px;border-radius:99px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);font-size:12px;font-weight:600;letter-spacing:.04em;margin-bottom:10px}
+.v1 .pa h3{margin:0 0 8px}.pa p{margin:0 0 14px}
+.pa a{margin-top:auto;font-weight:600;text-decoration:none;border-bottom:2px solid #f26a12}
+@media(prefers-reduced-motion:reduce){.pa article,.pa-visuel img,.pa-ombre{transition:none}}

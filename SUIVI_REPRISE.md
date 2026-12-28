@@ -1,12 +1,12 @@
-# AUTO’NOMIE : reprise du projet (27 décembre 2026, version V18)
+# AUTO’NOMIE : reprise du projet (27 décembre 2026, version V20)
 
 ## Message à coller dans la nouvelle conversation
-> Voici mon projet AUTO’NOMIE (zip V18) et le fichier SUIVI_REPRISE.md. Lis d’abord ce fichier en entier, puis le projet. Ne reconstruis rien et ne supprime aucune fonctionnalité. Mes priorités d’abord, puis « Reste à faire » dans l’ordre. Livre-moi le résultat avant de demander des confirmations, teste avant d’envoyer le zip et mets le suivi à jour. À la fin, redonne-moi le même pack de reprise. Réponds en français, simplement. Mes essais en ligne de la V18 et mes priorités : (je les ajoute ici avec des captures)
+> Voici mon projet AUTO’NOMIE (zip V20) et le fichier SUIVI_REPRISE.md. Lis d’abord ce fichier en entier, puis le projet. Ne reconstruis rien et ne supprime aucune fonctionnalité. Mes priorités d’abord, puis « Reste à faire » dans l’ordre. Livre-moi le résultat avant de demander des confirmations, teste avant d’envoyer le zip et mets le suivi à jour. À la fin, redonne-moi le même pack de reprise. Réponds en français, simplement. Mes essais en ligne de la V20 et mes priorités : (je les ajoute ici avec des captures)
 
 ## Projet et installation
 - Next.js 15, Supabase, Vercel. Code dans `adaptauto-lab-main`. Auto-école à Pikine/Dakar ; téléphone officiel 77 284 63 35.
 - Ma méthode : je copie les fichiers sur GitHub, Vercel déploie. Aucune commande à taper.
-- SQL Supabase : `supabase/18` à `23_simulateurs.sql` (vérifier avec moi qu’ils ont été exécutés). La V18 n’ajoute aucun SQL.
+- SQL Supabase : `supabase/18` à `23_simulateurs.sql` (vérifier avec moi qu’ils ont été exécutés). Les V18 à V20 n’ajoutent aucun SQL.
 - Variables Vercel : `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`. Facultatives : `GROQ_API_KEY`, `ANTHROPIC_API_KEY` (payante), `GEMINI_MODEL`.
 - Versions à garder : `@google/model-viewer` 4.0.0, `three` ^0.169, `@puckeditor/core` 0.21.2, `simple-icons` 13.21.0.
 
@@ -15,7 +15,18 @@
 - V12 à V17 : col d’AutoBot, présentations d’adaptation, Maps/Waze, simulateurs, menus, textes modifiables, animation du véhicule, réparation de l’éditeur du Constructeur et 4 modèles de section.
 - V18 : **nouvelle page de connexion** (photo + formulaire, onglets Élève / Administration, œil du mot de passe) ; **nouvelle administration** d’après l’image de référence (menu groupé et réductible, recherche, cloche des demandes, 4 chiffres, graphique par catégorie, à traiter, points faibles, historique avec filtre et export CSV) ; barre du bas au téléphone ; réparation de « Personnaliser » (une page cochée « masquée » restait visible sur ordinateur).
 
+- V19 : **zoom des photos de l’accueil** (la photo grandit depuis sa place, flèches, vignettes, loupe, clavier et glissement) ; Constructeur : **« Mes modèles »** (enregistrer la page ou un bloc, 30 maximum) et libellés de l’éditeur en français.
+
+- V20 : section **« Ils nous accompagnent »** refaite : fond blanc des logos effacé à l’affichage (fichiers d’origine intacts), logo en filigrane dans la carte, effet au survol, photos fondues, initiale si pas de logo, thèmes clair et sombre. Testé avec des logos inventés, pas avec les vrais. Code : `components/v1/Partenaires.tsx`, `partenaires.css`.
+
+## Vérification du code (V19)
+- Faits : types, analyse statique, droits SQL (RLS), contrôle admin des actions, visite des pages publiques, admin et élève. Pas d’erreur bloquante trouvée. Ce n’est pas un audit de sécurité complet.
+- Laissé en l’état : code inutilisé (`SiteStory.tsx`, `Astro.tsx`, inscription dans `login/page.tsx`, quelques variables).
+- À surveiller : `npm audit` signale des failles dans des paquets indirects (`happy-dom` via Puck 0.21.2, `postcss` via Next 15). Le corriger demande de changer des versions « à garder » : à faire dans une version à part, avec essais.
+- Il n’y a pas de `package-lock.json` : Vercel peut installer des versions plus récentes d’un déploiement à l’autre.
+
 ## Repères techniques
+- Zoom : `components/v1/Zoom.tsx`, `zoom.css` (exclut liens, boutons, portraits, logos, carte). Modèles : clé `cms_modeles` de `site_content` (lisible publiquement : rien de confidentiel).
 - Connexion : `components/AuthShell.tsx`, `Champ.tsx`, `auth.css`. Photo `public/photos/connexion.jpg`, remplaçable dans « Photos et médias » → « Connexion ».
 - Administration : `components/AdminShell.tsx`, `AIco.tsx`, `admin.css` ; tableau de bord `app/admin/page.tsx`, `Historique.tsx`, `tableau.css`. `Shell.tsx` sert l’espace élève.
 - Nouvelle page admin : l’ajouter dans `AdminShell.tsx`, `lib/cms/admin.ts` (MENU) et `app/admin/layout.tsx` (menu « Plus »).
@@ -25,11 +36,13 @@
 
 ## Testé / non testé
 - V18, avec une fausse base : compilation, connexion (erreur, réussite, mot de passe oublié), toutes les pages admin, 390 / 768 / 1024 / 1366 px sans débordement, export CSV, menu réduit, menu personnalisé, ouverture de l’éditeur, espace élève.
+- V19, avec une fausse base : zoom (ordinateur et téléphone simulé), ajout et suppression de modèles.
 - **Non testé : aucun essai en ligne depuis la V12** (vraie base, envoi de photos, liens Maps/Waze, vrai téléphone, Safari, Firefox). Inscription non retestée.
 
 ## Reste à faire
 Attend le propriétaire :
-1. Essais en ligne avec captures (connexion et administration d’abord).
+1. Essais en ligne avec captures (zoom sur un vrai téléphone, connexion, administration).
+- Dans Supabase → Authentication, vérifier que « Allow new users to sign up » est **désactivé** (la création d’élèves par l’admin continue de marcher).
 2. Exécuter `supabase/23_simulateurs.sql` ; photos et galerie des simulateurs ; modules à remplir puis afficher.
 3. Photos des équipements et réalisations ; relire les textes ; ne publier que l’offre réelle. Couleur d’AutoBot.
 4. Véhicule : image de référence, photos du coffre et du toit ; anciennes images EOS à trancher.
@@ -37,7 +50,7 @@ Attend le propriétaire :
 6. Connexion avec Google : la vouloir ou non (voir « À vérifier »).
 
 Faisable sans attendre :
-7. Constructeur : enregistrer ses propres modèles, styles par élément, interactions, dossiers, recadrage, SVG et vidéos, comparaison de versions, boutons en anglais.
+7. Constructeur : styles par élément, interactions, dossiers, recadrage, SVG et vidéos, comparaison de versions.
 8. Adaptation : présentation inspirée de sojadis.com (non consulté).
 
 ## À vérifier par moi
@@ -50,3 +63,19 @@ Faisable sans attendre :
 
 ## Règles
 Ne pas modifier les photos publiques sans mon accord. Ne publier ni réalisation ni équipement fictif. Préserver connexion, cours, examens, jeux, profils et données.
+
+## V21 (28 décembre 2026) : AUTO’NOMIE Mobile, première maquette (à valider)
+- Fait : `components/mobile/` (thème noir/orange, 5 onglets, invitation d’installation), accueil élève mobile, `/eleve/profil`, manifeste, icônes, `public/sw.js` (aucun cache). Actif seulement sur écran tactile de moins de 1024 px. Aucun SQL.
+- Reste : accueil public mobile, finition des écrans Connexion, Cours, S’entraîner, Résultats, questionnaires ; bouton « Installer » permanent ; icône Partager illustrée ; détection « déjà installée » depuis le navigateur.
+- Non testé : rendu visuel, vrai iPhone/Android, installation, vraie base. L’image de référence n’a pas été reçue.
+
+## V22 (28 décembre 2026) : mobile d’après l’image de référence
+- Fait : accueil public mobile (`components/mobile/Landing.tsx`, site complet derrière « Voir tout le site »), en-tête et 3 chiffres sur l’accueil élève, habillage cours / questionnaires / examen / résultats, bouton « Installer » permanent (accueil public et Profil), guide iPhone illustré.
+- Point 5 de l’ancien « Reste à faire » : répondu (oui, même style sur téléphone).
+- Non fait : Constructeur (point 7) et présentation d’adaptation (point 8).
+- Non testé : rendu visuel, vrais téléphones, installation, vraie base.
+
+## V23 (28 décembre 2026)
+- Corrigé : le bouton « Installer » de l’accueil mobile n’affichait rien. Logo sombre sur mobile ; plus d’invitation après installation.
+- Testé en téléphone simulé (390 px) et ordinateur avec une fausse base : accueil public seulement. Espace élève non vu à l’écran.
+- Non fait : points 7 (Constructeur) et 8 (présentation d’adaptation).

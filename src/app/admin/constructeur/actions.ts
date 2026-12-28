@@ -40,3 +40,27 @@ export async function retirer(id: string, supprimer: boolean): Promise<string> {
   const { error } = supprimer ? await sb.from('cms_pages').delete().eq('id', id) : await sb.from('cms_pages').update({ published: null }).eq('id', id)
   if (error) return error.message; revalidatePath('/'); revalidatePath('/p/[slug]', 'page'); revalidatePath('/admin/constructeur'); return ''
 }
+
+// Modèles enregistrés par l’administrateur (site_content, sans nouveau SQL)
+export type Modele = { id: string; nom: string; blocs: any[] }
+async function changerModeles(f: (l: Modele[]) => Modele[] | string): Promise<{ erreur: string; liste: Modele[] }> {
+  const { sb } = await requireRole('admin')
+  const r = await sb.from('site_content').select('value').eq('key', 'cms_modeles').maybeSingle()
+  // Lecture en échec : ne rien écrire, sinon les modèles déjà enregistrés seraient écrasés
+  if (r.error) return { erreur: r.error.message, liste: [] }
+  const avant = (Array.isArray(r.data?.value) ? r.data.value : []) as Modele[], apres = f(avant)
+  if (typeof apres === 'string') return { erreur: apres, liste: avant }
+  const { error } = await sb.from('site_content').upsert({ key: 'cms_modeles', value: apres, updated_at: new Date().toISOString() })
+  return error ? { erreur: error.message, liste: avant } : { erreur: '', liste: apres }
+}
+export async function ajouterModele(nom: string, blocs: any[]) {
+  return changerModeles(l => {
+    const n = String(nom ?? '').trim().slice(0, 60)
+    if (!n) return 'Donnez un nom au modèle.'
+    if (!blocs?.length || !valide({ content: blocs })) return 'Il n’y a rien à enregistrer.'
+    if (l.length >= 30) return '30 modèles maximum : supprimez-en un.'
+    const tous = [...l, { id: crypto.randomUUID(), nom: n, blocs }]
+    return JSON.stringify(tous).length > 800000 ? 'Modèles trop volumineux : supprimez-en un.' : tous
+  })
+}
+export async function supprimerModele(id: string) { return changerModeles(l => l.filter(m => m.id !== id)) }

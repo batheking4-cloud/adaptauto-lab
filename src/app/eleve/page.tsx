@@ -30,6 +30,15 @@ export default async function Eleve() {
     <Link href="/eleve/s-entrainer" className="btn" style={{ background: '#fff', color: 'var(--accent)', width: 'fit-content' }}>S’entraîner →</Link></>}</div>
   const recent = <div className="glass p-5"><h2 className="font-semibold mb-2">Derniers résultats</h2>{a.length ? a.slice(0, 5).map((x, i) => <div key={i} className="flex justify-between gap-3 text-sm py-2" style={{ borderBottom: '1px solid var(--line)' }}><span>{x.quizzes?.title ?? (x.kind === 'practice' ? 'Entraînement (S’entraîner)' : 'Contenu supprimé')} <span className="muted">· {x.correct} bonnes / {x.wrong} mauvaises</span></span><span className="font-semibold">{x.score_pct} %</span></div>) : <p className="muted text-sm">Pas encore de résultat. Lance un premier entraînement !</p>}</div>
   return (<>
+    <div className="m-home">
+      <Link href="/eleve/profil" className="m-top"><Avatar path={profile.avatar_path ?? null} name={profile.full_name} size={52} /><span>Content de te revoir,<b>{first}</b></span></Link>
+      <p className="m-title">Prêt à prendre<br />la route ?</p>
+      <div className="m-hero"><b>Continue ton apprentissage</b></div>
+      <div className="m-stats"><Link href="/eleve/cours"><b>{coursePct}%</b>Cours suivis</Link><Link href="/eleve/resultats"><b>{avg}%</b>Moyenne</Link><Link href="/eleve/erreurs"><b>{nerr}</b>Erreurs</Link></div>
+      <div className="m-row">{[['Mes cours','/eleve/cours','p11_1'],['S’entraîner','/eleve/s-entrainer','p14_1'],['Examen blanc','/eleve/examen-ecrit','p19_1'],['Mes erreurs','/eleve/erreurs','p22_1']].map(([l,h,i]) => <Link key={h} href={h} className="m-card" style={{ backgroundImage: `linear-gradient(#0000,#000d),url(/cours/${i}.jpg)` }}>{l}</Link>)}</div>
+      <div className="glass p-5 grid gap-2"><b>Cours suivis : {coursePct} %</b><div className="m-bar"><i style={{ width: `${coursePct}%` }} /></div></div>
+      {cont}{recent}<StudentDocs userId={user.id} />
+    </div>
     <div className="hidden lg:block">
       <section className={`hero${url ? '' : ' nophoto'}`}>
         <div className="hero-ph" style={url ? { backgroundImage: `url(${url})` } : undefined} aria-hidden="true">{!url && <span className="hero-sil"><Avatar size={200} /></span>}</div>
@@ -48,7 +57,7 @@ export default async function Eleve() {
         <div className="gl c4"><CH ic="📖" t="Cours" s="par chapitre" /><Equalizer values={chVals} /><div className="big"><b>{coursePct}%</b><small>du cours terminé</small></div><Link href="/eleve/cours" className="link" style={{ width: 'fit-content' }}>Reprendre le cours →</Link></div>
       </section>
     </div>
-    <div className="lg:hidden grid gap-5">
+    <div className="m-old lg:hidden grid gap-5">
       <section className={`mhero${url ? '' : ' nophoto'}`}><div className="hero-ph" style={url ? { backgroundImage: `url(${url})` } : undefined} aria-hidden="true" /><div style={{ position: 'relative' }}><p className="hero-sub">Mon espace</p><h1 className="text-2xl font-semibold" style={{ color: url ? '#fff' : undefined }}>Bonjour {first} 👋</h1></div></section>
       <details className="glass p-4"><summary className="cursor-pointer font-semibold">📷 Ma photo</summary><div className="mt-3">{upl}</div></details>
       {cont}
