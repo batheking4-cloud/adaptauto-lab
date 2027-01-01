@@ -113,3 +113,9 @@ Ne pas modifier les photos publiques sans mon accord. Ne publier ni réalisation
 - Contrôlés (téléphone simulé, fausse base) : choix de diapositive, examen chronométré avec images, parcours et détail.
 - Ajouté : toucher une image du questionnaire pour l’agrandir (deux niveaux). Images hautes réduites pour tenir à l’écran.
 - À vérifier : `public/cours/p19_1.jpg` porte la marque Ornikar (droits à confirmer). Audio et vrais téléphones non testés.
+
+## V32 (31 décembre 2026) : document « application intelligente », module 1 sur 11 (cockpit)
+- **SQL à exécuter : `supabase/24_cockpit.sql`** (difficultés, recommandation, objectif). Sans lui, la carte affiche « Bientôt disponible ».
+- Cockpit mobile : progression des cours séparée de l’estimation d’examen (moyenne des 5 derniers examens), reprise de la dernière page (sur l’appareil), 3 difficultés, recommandation, objectif. `components/mobile/Cockpit.tsx`, `Reprendre.tsx`.
+- Ordre des modules suivants : AutoBot, révisions, statistiques, gamification, simulateur, carnet, réservations, notifications, hors connexion, conduite adaptée. Attendre la validation visuelle du cockpit.
+- Existant réutilisable : AutoBot (bot_config, bot_knowledge, bot_messages), attempt_answers, adapt_items / adapt_demandes. Aucune table pour carnet, réservations, notifications.

@@ -122,4 +122,10 @@ html body:has(.m-pubnav) .ad .tete figure img{border-color:#ff7a1a55!important;b
 html body:has(.m-pubnav) .ad a:not(.b){color:#ff9a4d}
 html body .shell:not(.admin) .topuser{display:none!important}
 body:has(.m-pubnav,.m-land,.au) .bot-bulle{display:none!important}
+.ck-main{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:18px}.ck-main p{color:#a2a2aa;font-size:13px}
+.ck-rond{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;animation:ck-in .8s ease-out}.ck-rond span{width:82px;height:82px;border-radius:50%;background:#17171a;display:grid;place-content:center;text-align:center;font-size:24px;font-weight:700}.ck-rond small{font-size:10px;color:#a2a2aa}
+.ck-pret{grid-column:1/-1;border-top:1px solid #2b2b30;padding-top:12px;display:grid;gap:4px}.ck-main small,.ck-carte small{color:#a2a2aa;font-size:12px}
+.ck-carte{display:grid;gap:8px;padding:18px}.ck-ligne{display:flex;justify-content:space-between;gap:12px}.ck-ligne em{font-style:normal;color:#ff7a1a;font-size:13px;white-space:nowrap}
+.ck-reco{display:grid;gap:4px;padding:18px;border-radius:24px;background:linear-gradient(135deg,#ff8c33,#d95a00);color:#140800;font-size:17px}.ck-reco small{font-size:12px}
+@keyframes ck-in{from{transform:scale(.6) rotate(-90deg);opacity:0}}
 }
