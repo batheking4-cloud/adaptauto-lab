@@ -123,3 +123,7 @@ Ne pas modifier les photos publiques sans mon accord. Ne publier ni réalisation
 ## V33 (1er janvier 2027)
 - Étiquette « Version V33 » en haut de chaque écran mobile ; `https://<le-site>/version.txt` indique la version en ligne (tout appareil). À changer à chaque livraison (`app/layout.tsx` et `public/version.txt`).
 - Le propriétaire n’a vu aucun changement après la V32 : déploiement à confirmer.
+
+## V34 (1er janvier 2027) : module 2, coach élève
+- `/eleve/coach` (bouton 💬) : réponses tirées des leçons publiées, avec liens ; sinon « information non disponible ». IA gratuites seulement (Gemini/Groq). Historique sur l’appareil (10 conversations). 20 questions par heure et par élève (en mémoire).
+- Reste : réglages du coach dans l’administration (limite par jour, sources), séance de révision préparée (module 3), essai avec la vraie IA.
