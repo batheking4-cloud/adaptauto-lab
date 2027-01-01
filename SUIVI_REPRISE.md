@@ -119,3 +119,7 @@ Ne pas modifier les photos publiques sans mon accord. Ne publier ni réalisation
 - Cockpit mobile : progression des cours séparée de l’estimation d’examen (moyenne des 5 derniers examens), reprise de la dernière page (sur l’appareil), 3 difficultés, recommandation, objectif. `components/mobile/Cockpit.tsx`, `Reprendre.tsx`.
 - Ordre des modules suivants : AutoBot, révisions, statistiques, gamification, simulateur, carnet, réservations, notifications, hors connexion, conduite adaptée. Attendre la validation visuelle du cockpit.
 - Existant réutilisable : AutoBot (bot_config, bot_knowledge, bot_messages), attempt_answers, adapt_items / adapt_demandes. Aucune table pour carnet, réservations, notifications.
+
+## V33 (1er janvier 2027)
+- Étiquette « Version V33 » en haut de chaque écran mobile ; `https://<le-site>/version.txt` indique la version en ligne (tout appareil). À changer à chaque livraison (`app/layout.tsx` et `public/version.txt`).
+- Le propriétaire n’a vu aucun changement après la V32 : déploiement à confirmer.

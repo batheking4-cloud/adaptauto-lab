@@ -1,4 +1,4 @@
-.mnav,.m-home,.pwa,.m-land,.pwa-btn,.au-m,.m-off,.m-slides,.m-pubnav{display:none}
+.mnav,.m-home,.pwa,.m-land,.m-ver,.pwa-btn,.au-m,.m-off,.m-slides,.m-pubnav{display:none}
 /* Tactile seulement : un ordinateur, même fenêtre étroite, ne change pas */
 @media (max-width:1366px) and (hover:none) and (pointer:coarse){
 html body :is(.shell:not(.admin),.lg){--bg:#000;--t-bg:#000;--t-card:#17171a;--card:#17171a;--text:#fff;--t-text:#fff;--muted:#a2a2aa;--line:#2b2b30;--t-btn:#ff7a1a;--t-on:#140800;--accent:#ff7a1a;--t-s:#ff7a1a;background:#000;color:#fff;color-scheme:dark}
@@ -41,7 +41,7 @@ html body .gwrap .gfb{background:#fff;border-radius:22px}
 .m-title{font-size:32px;line-height:1.1;font-weight:700}
 .m-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.m-stats a{background:#17171a;border:1px solid #26262b;border-radius:22px;padding:16px 4px;text-align:center;font-size:12px;color:#a2a2aa}.m-stats b{display:block;font-size:28px;color:#ff7a1a}
 .m-land{display:flex;flex-direction:column;gap:18px;min-height:100dvh;padding:calc(18px + env(safe-area-inset-top)) 18px 26px;background:#000;color:#fff;overflow:hidden}
-body:not(.m-full) .m-land~*:not(.pwa){display:none!important}
+body:not(.m-full) .m-land~*:not(.pwa,.m-ver){display:none!important}
 .m-land header{display:flex;justify-content:space-between;align-items:center}
 .m-land summary{list-style:none;width:48px;height:48px;border-radius:50%;background:#17171a;display:grid;place-items:center;font-size:22px}
 .m-land details div{position:absolute;right:18px;left:18px;z-index:5;background:#17171a;border-radius:24px;padding:10px;display:grid}.m-land details a,.m-land details button{padding:14px;text-align:left}
@@ -128,4 +128,5 @@ body:has(.m-pubnav,.m-land,.au) .bot-bulle{display:none!important}
 .ck-carte{display:grid;gap:8px;padding:18px}.ck-ligne{display:flex;justify-content:space-between;gap:12px}.ck-ligne em{font-style:normal;color:#ff7a1a;font-size:13px;white-space:nowrap}
 .ck-reco{display:grid;gap:4px;padding:18px;border-radius:24px;background:linear-gradient(135deg,#ff8c33,#d95a00);color:#140800;font-size:17px}.ck-reco small{font-size:12px}
 @keyframes ck-in{from{transform:scale(.6) rotate(-90deg);opacity:0}}
+html body .m-ver{display:block!important;position:fixed;z-index:90;top:calc(2px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:2px 10px;border-radius:99px;background:#ff7a1a;color:#140800;font:700 10px system-ui;pointer-events:none}
 }
